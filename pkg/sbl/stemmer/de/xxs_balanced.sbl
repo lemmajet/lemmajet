@@ -8,6 +8,8 @@
           /             License : MIT (Please retain this header)
 ============================================================================
 */
+/* Pipeline: normalize -> lookup -> prefix -> suffix -> bridge */
+/* ModelInfo: name=general_xxs-balanced, language=de, language_name=German, mode=stem, size=, variant=, created_at=2026-12-08T14:03:31.898659+00:00, vocabulary_size=291153, unique_exceptions=25, precision=0.9506, recall=0.8449, f1=0.8946 */
 
 stringescapes {}
 
@@ -25,7 +27,6 @@ routines (
     strip_prefix
     strip_enclitics
     apply_suffix_trie
-    normalize_tail
     op_0_0
     op_0_1
     op_0_2
@@ -51,7 +52,7 @@ routines (
 externals ( lemmatize stem )
 
 backwardmode (
-    /* Stage 1: Suppletive / Irregular Exceptions Lookup */
+    /* Step: lookup (Suppletive / Irregular Exceptions Lookup) */
     define exceptions as (
         [substring] atlimit among (
   'befinde' (<- 'bef')
@@ -82,7 +83,7 @@ backwardmode (
         )
     )
 
-    /* Stage 2b: Movable Enclitic Stripping */
+    /* Step: prefix (Movable Enclitic Stripping) */
     define strip_enclitics as (false)
 
     define op_0_0 as ($cutv = 0 set pfx_changed)
@@ -106,269 +107,267 @@ backwardmode (
     define op_4_7 as (test hop 4 $cutv = 7 set pfx_changed)
     define op_4_8 as (test hop 4 $cutv = 8 set pfx_changed)
 
-    /* Stage 3: Pruned Reversed Suffix-Trie CutAdd Transducer */
+    /* Step: suffix (Pruned Reversed Suffix-Trie CutAdd Transducer) */
     define apply_suffix_trie as (
         $cutv = 0
         (
             [ test substring hop cutv ] among (
-                'aate' op_0_1 'abte' op_0_1 'adien' op_0_2 'ads' op_0_1 'afte' op_0_1 'aftet' op_0_1
-                'agere' op_0_1 'ahle' op_0_1 'ahm' op_2_3 'ahre' op_0_1 'aien' op_0_2 'akte' op_0_1
-                'aler' op_0_2 'allem' op_0_1 'aloge' op_0_1 'alte' op_0_1 'altet' op_0_1 'amals' op_0_2
-                'amens' op_0_2 'amine' op_0_1 'ammen' op_0_2 'ams' op_0_1 'anden' op_2_5 'ands' op_0_1
-                'ange' op_0_1 'ankt' op_0_1 'ans' op_0_1 'ante' op_0_1 'anter' op_0_2 'arate' op_0_1
-                'arer' op_0_2 'arfen' op_0_2 'arkte' op_0_1 'arme' op_0_1 'armer' op_0_2 'artet' op_0_1
-                'arze' op_0_1 'asen' op_0_1 'atet' op_0_1 'athen' op_0_1 'ats' op_0_1 'atten' op_0_1
-                'atze' op_0_1 'atzen' op_0_1 'aue' op_0_1 'auert' op_0_1 'auet' op_0_2 'aufe' op_0_1
-                'auges' op_0_1 'aume' op_0_1 'aunt' op_0_1 'aute' op_0_2 'auten' op_0_3 'auter' op_0_2
-                'a{u00df}t' op_1_2 'bachs' op_0_1 'bale' op_0_1 'bare' op_0_1 'barte' op_0_1 'baus' op_0_1
-                'baute' op_0_1 'beim' op_0_1 'bener' op_0_2 'berne' op_0_1 'best' op_1_3 'beste' op_0_2
-                'bet' op_1_2 'bette' op_0_1 'biger' op_0_2 'bilde' op_0_1 'bile' op_0_1 'biler' op_0_2
-                'blen' op_1_3 'bler' op_1_3 'bles' op_1_3 'blieb' op_0_3 'boten' op_0_1 'brach' op_0_3
-                'bste' op_0_1 'bys' op_0_1 'b{u00f6}sen' op_0_1 'chaut' op_0_1 'chet' op_0_2 'chnen' op_0_1
-                'ckt' op_0_1 'ckten' op_0_3 'dend' op_0_2 'dende' op_0_3 'dene' op_0_1 'dener' op_0_2
-                'derem' op_0_1 'deren' op_0_1 'deres' op_0_1 'deret' op_0_2 'derne' op_0_1 'derst' op_0_2
-                'dest' op_0_2 'deten' op_0_3 'deter' op_0_2 'diene' op_0_1 'dient' op_0_1 'diese' op_0_1
-                'diger' op_0_2 'dlen' op_1_3 'dles' op_1_3 'dnete' op_0_1 'dons' op_0_1 'doxen' op_0_2
-                'drang' op_0_3 'dste' op_4_6 'dsten' op_4_7 'dts' op_0_1 'd{u00e4}re' op_0_1 'eale' op_0_1
-                'ebend' op_0_3 'ebst' op_0_2 'ebt' op_0_1 'ebten' op_0_3 'ebuch' op_0_3 'echte' op_0_1
-                'ecken' op_0_2 'edern' op_0_3 'edet' op_0_1 'edite' op_0_1 'edle' op_0_2 'eds' op_0_1
-                'ees' op_0_1 'efand' op_0_3 'efen' op_0_2 'efone' op_0_1 'ege' op_0_1 'ehend' op_2_5
-                'ehet' op_0_2 'ehlt' op_0_1 'ehme' op_2_4 'ehrt' op_0_1 'eht' op_2_3 'eiben' op_2_5
-                'eibt' op_2_4 'eie' op_0_1 'eien' op_0_2 'eies' op_0_2 'eihet' op_0_2 'eilet' op_0_2
-                'eilt' op_0_1 'eime' op_0_1 'eine' op_0_1 'einer' op_0_2 'eisen' op_0_1 'eisse' op_0_3
-                'eisst' op_0_2 'eize' op_0_1 'ekte' op_0_1 'elben' op_4_7 'elber' op_0_1 'ele' op_0_1
-                'elest' op_2_5 'eller' op_0_2 'eln' op_0_1 'elst' op_2_4 'elten' op_0_3 'elter' op_0_2
-                'eltet' op_2_5 'em' op_2_2 'emdet' op_0_1 'eme' op_0_1 'emen' op_0_2 'emmen' op_0_2
-                'ems' op_0_1 'end' op_2_3 'ende' op_0_1 'ender' op_0_2 'engen' op_0_1 'enkt' op_0_1
-                'ens' op_0_1 'ente' op_0_1 'enter' op_0_2 'eons' op_0_1 'epten' op_0_2 'ere' op_0_1
-                'erens' op_0_3 'erges' op_0_2 'erief' op_0_3 'erke' op_0_1 'ern' op_0_1 'erner' op_0_2
-                'ersen' op_0_1 'erten' op_0_3 'erter' op_0_2 'erthe' op_0_1 'es' op_2_2 'este' op_2_4
-                'esten' op_2_5 'esund' op_0_3 'ets' op_0_1 'etten' op_0_1 'etze' op_0_1 'euet' op_0_2
-                'euge' op_0_1 'eure' op_0_1 'eurs' op_0_1 'euten' op_0_1 'ewann' op_0_3 'ewen' op_0_2
-                'exen' op_0_2 'fache' op_0_1 'facht' op_0_1 'fa{u00df}te' op_0_3 'fehle' op_0_1 'fele' op_1_3
-                'felte' op_1_4 'fene' op_0_1 'fener' op_0_2 'ferde' op_0_1 'feste' op_0_1 'fet' op_1_2
-                'fiel' op_1_3 'fiele' op_1_4 'figer' op_0_2 'fixen' op_0_2 'fle' op_1_2 'flegt' op_0_3
-                'flog' op_0_2 'fnen' op_0_1 'fs' op_1_1 'fst' op_1_2 'fsten' op_1_4 'fter' op_0_2
-                'ftere' op_0_3 'fts' op_0_1 'fugen' op_0_1 'funde' op_0_1 'f{u00fc}ge' op_0_1 'f{u00fc}hle' op_0_1
-                'gab' op_1_2 'gale' op_0_1 'gann' op_1_3 'ganze' op_0_1 'gase' op_0_1 'gasen' op_0_2
-                'gates' op_0_1 'gaus' op_0_1 'geben' op_3_6 'gehe' op_1_3 'gehen' op_1_4 'gen' op_1_2
-                'gene' op_0_1 'gener' op_0_2 'gere' op_1_3 'gerem' op_1_4 'geren' op_1_4 'gerer' op_1_4
-                'geres' op_1_4 'geret' op_0_2 'gerst' op_0_2 'gert' op_0_1 'gest' op_1_3 'get' op_1_2
-                'gete' op_1_3 'gien' op_0_1 'gie{u00df}t' op_0_2 'giger' op_0_2 'gimes' op_0_1 'ging' op_1_3
-                'gmen' op_0_2 'gnen' op_0_1 'gnend' op_0_2 'gnest' op_0_2 'gogen' op_0_1 'goten' op_0_1
-                'grade' op_0_1 'gro{u00df}' op_0_2 'gs' op_1_1 'gst' op_1_2 'gsten' op_1_4 'gster' op_1_4
-                'gstes' op_1_4 'gszug' op_0_2 'gt' op_1_1 'gten' op_1_3 'gter' op_0_2 'haben' op_0_3
-                'haden' op_0_2 'hatte' op_0_3 'hause' op_0_1 'hbuch' op_0_3 'hefte' op_0_1 'heile' op_0_1
-                'heint' op_1_4 'heits' op_0_1 'hei{u00df}t' op_0_2 'heken' op_0_2 'hema' op_0_1 'hen' op_1_2
-                'hene' op_0_1 'here' op_1_3 'heren' op_1_4 'heres' op_1_4 'hesen' op_0_1 'hest' op_1_3
-                'heuer' op_0_2 'heute' op_0_3 'hexen' op_0_1 'hgeht' op_0_2 'hien' op_0_1 'hie{u00df}t' op_0_1
-                'higer' op_0_2 'hinen' op_0_1 'hlie{u00df}' op_0_3 'hlter' op_0_2 'hmend' op_3_6 'hmest' op_3_6
-                'hmten' op_0_2 'hmter' op_0_2 'hmus' op_0_2 'hnhof' op_0_2 'hns' op_0_1 'hnst' op_0_2
-                'hnt' op_0_1 'hnten' op_0_3 'hoch' op_0_2 'hohe' op_0_2 'hohem' op_0_3 'hohen' op_0_3
-                'hoher' op_0_3 'hohes' op_0_3 'holt' op_0_1 'hreib' op_0_3 'hrene' op_0_1 'hret' op_0_2
-                'hrieb' op_0_3 'hrone' op_0_1 'hrst' op_0_2 'hrter' op_0_2 'hs' op_1_1 'hst' op_1_2
-                'hsten' op_1_4 'hster' op_1_4 'hstes' op_3_6 'htere' op_0_3 'htet' op_0_1 'hts' op_0_1
-                'hunde' op_0_1 'h{u00e4}fte' op_0_1 'h{u00e4}ren' op_0_1 'h{u00f6}ne' op_0_1 'h{u00f6}pfe' op_0_1 'h{u00fc}tze' op_0_1
-                'iale' op_0_1 'ibel' op_0_2 'ibend' op_3_6 'ibens' op_3_6 'ibet' op_3_5 'ible' op_0_2
-                'ibs' op_0_1 'ibst' op_0_2 'ibt' op_0_1 'iche' op_0_1 'icher' op_0_2 'icke' op_0_1
-                'icken' op_0_2 'icts' op_0_1 'iden' op_0_1 'idend' op_3_6 'idet' op_0_1 'ids' op_0_1
-                'iebs' op_0_1 'ieder' op_0_2 'ieft' op_0_1 'iehen' op_2_5 'ieht' op_2_4 'ielle' op_0_1
-                'ielt' op_2_4 'ienet' op_0_2 'ieret' op_0_2 'ierst' op_0_2 'iert' op_0_1 'ieser' op_0_2
-                'iete' op_0_1 'ietet' op_0_1 'ie{u00df}en' op_2_5 'ie{u00df}t' op_2_4 'ifeln' op_0_3 'iffe' op_0_1
-                'iffen' op_0_2 'ifte' op_0_1 'ige' op_0_1 'iken' op_0_2 'ikos' op_0_1 'ikte' op_0_1
-                'ilben' op_0_1 'ilden' op_0_1 'illas' op_0_1 'ilze' op_0_1 'ilzt' op_2_4 'imen' op_0_2
-                'immen' op_0_2 'ims' op_0_1 'inden' op_0_1 'inend' op_0_2 'inge' op_0_1 'ingst' op_2_5
-                'ingte' op_0_1 'inkt' op_0_1 'innen' op_0_3 'innt' op_2_4 'inos' op_0_1 'ins' op_0_1
-                'inste' op_0_3 'iome' op_0_1 'iomen' op_0_2 'ipien' op_0_3 'irke' op_0_1 'irkt' op_0_1
-                'irme' op_0_1 'irre' op_0_1 'ische' op_0_1 'isse' op_0_2 'issen' op_0_3 'isser' op_1_4
-                'isses' op_0_3 'isten' op_0_2 'itere' op_0_3 'itest' op_0_2 'itet' op_0_1 'itime' op_0_1
-                'itzt' op_0_1 'ive' op_0_1 'iven' op_0_2 'iver' op_0_2 'i{u00df}e' op_0_1 'i{u00f6}ser' op_0_2
-                'jedem' op_0_1 'jeden' op_0_1 'jeder' op_0_1 'jedes' op_0_1 'jenem' op_0_1 'jenen' op_0_1
-                'jener' op_0_1 'jenes' op_0_1 'junge' op_0_1 'kale' op_0_1 'kam' op_1_2 'kannt' op_1_4
-                'kas' op_0_1 'kate' op_0_1 'kelt' op_0_1 'kende' op_1_4 'kenne' op_0_1 'keren' op_0_1
-                'kerne' op_0_1 'kest' op_1_3 'ket' op_1_2 'kete' op_0_1 'konto' op_0_1 'kopen' op_0_2
-                'kops' op_0_1 'kraut' op_0_3 'krete' op_0_1 'ks' op_1_1 'kst' op_1_2 'kter' op_0_2
-                'kts' op_0_1 'kurse' op_0_1 'laien' op_0_1 'lande' op_0_1 'lare' op_0_1 'latz' op_1_3
-                'laute' op_0_1 'laven' op_0_1 'lchem' op_0_1 'lcher' op_0_1 'lches' op_0_1 'lder' op_0_2
-                'ldern' op_0_3 'lds' op_0_1 'leare' op_0_1 'lebe' op_0_1 'len' op_1_2 'lende' op_1_4
-                'lere' op_1_3 'leren' op_1_4 'leres' op_1_4 'lest' op_1_3 'lete' op_1_3 'lfen' op_0_1
-                'lften' op_0_1 'liede' op_0_1 'lie{u00df}e' op_1_4 'liger' op_0_2 'limas' op_0_1 'litze' op_0_1
-                'liven' op_0_1 'llens' op_0_2 'llet' op_0_2 'llten' op_0_3 'llter' op_0_2 'lme' op_0_1
-                'lmen' op_0_2 'lms' op_0_1 'lmt' op_0_1 'lnd' op_1_2 'lnde' op_1_3 'lnden' op_1_4
-                'lns' op_0_1 'logen' op_0_1 'lohn' op_1_3 'lons' op_0_1 'lose' op_0_1 'losen' op_0_2
-                'loss' op_1_3 'lo{u00df}e' op_0_1 'ls' op_1_1 'lsche' op_0_1 'lst' op_1_2 'lsten' op_1_4
-                'ltend' op_3_6 'ltere' op_0_2 'lts' op_0_1 'luge' op_0_1 'lute' op_0_1 'l{u00e4}nen' op_1_4
-                'l{u00e4}re' op_0_1 'male' op_0_1 'mane' op_0_1 'ma{u00df}e' op_0_1 'ma{u00df}en' op_0_3 'mbte' op_0_1
-                'mder' op_0_2 'melle' op_0_1 'melte' op_1_4 'mende' op_1_4 'mene' op_0_1 'mener' op_0_2
-                'meras' op_0_1 'mere' op_1_3 'meren' op_1_4 'meres' op_1_4 'mest' op_1_3 'mien' op_0_1
-                'miger' op_0_2 'mle' op_1_2 'mmert' op_0_1 'mmet' op_0_2 'mmlet' op_0_3 'mms' op_0_1
-                'mmt' op_0_1 'mnen' op_0_1 'monde' op_0_1 'morde' op_0_1 'mst' op_1_2 'msten' op_1_4
-                'mster' op_1_4 'mten' op_1_3 'mts' op_0_1 'munen' op_0_1 'muss' op_0_2 'muten' op_0_1
-                'mu{u00df}' op_0_1 'mu{u00df}te' op_0_3 'naden' op_0_1 'nale' op_0_1 'namen' op_0_1 'nannt' op_1_4
-                'nas' op_0_1 'nate' op_0_1 'nbart' op_0_1 'ncen' op_0_1 'nchem' op_0_1 'nden' op_0_2
-                'ndet' op_0_1 'nelle' op_0_1 'nen' op_1_2 'nene' op_4_6 'nens' op_1_3 'nere' op_1_3
-                'neren' op_1_4 'nerer' op_1_4 'neres' op_1_4 'nert' op_0_1 'nest' op_1_3 'neter' op_0_2
-                'netzt' op_0_1 'neue' op_0_1 'neuer' op_0_2 'nfall' op_0_3 'nfte' op_3_5 'ngend' op_3_6
-                'ngest' op_3_6 'nhaus' op_0_3 'nies' op_0_1 'nie{u00df}t' op_0_1 'nimmt' op_1_4 'nitte' op_0_1
-                'nke' op_0_1 'nken' op_0_2 'nklen' op_0_3 'nkmal' op_0_2 'nnere' op_0_1 'nnet' op_0_2
-                'nns' op_0_1 'nnst' op_0_2 'nnt' op_0_1 'nnte' op_0_1 'nnter' op_0_2 'nome' op_0_1
-                'nomen' op_0_2 'nons' op_0_1 'nraum' op_0_3 'nres' op_0_1 'nste' op_0_1 'nsten' op_1_4
-                'ntere' op_0_3 'nterm' op_0_1 'ntone' op_0_1 'ntrum' op_0_2 'nts' op_0_1 'nuten' op_0_1
-                'nwalt' op_0_3 'nymen' op_0_2 'nzog' op_0_2 'nzt' op_0_1 'n{u00e4}re' op_0_1 'n{u00fc}ge' op_0_1
-                'obs' op_0_1 'obt' op_0_1 'obten' op_0_3 'odes' op_0_1 'odex' op_0_2 'ods' op_0_1
-                'ofe' op_0_1 'offe' op_0_1 'offen' op_0_2 'ogle' op_0_2 'ohre' op_0_1 'oht' op_0_1
-                'ohten' op_0_3 'oide' op_0_1 'oiden' op_0_2 'oiren' op_0_1 'olgen' op_0_1 'oller' op_0_2
-                'olze' op_0_1 'omme' op_0_1 'oms' op_0_1 'onnen' op_0_1 'oomt' op_0_1 'ophen' op_0_1
-                'oppen' op_0_2 'oreas' op_0_1 'orien' op_0_1 'orme' op_0_1 'orte' op_0_1 'ortet' op_0_1
-                'oser' op_0_2 'oste' op_0_1 'othen' op_0_1 'otos' op_0_1 'ots' op_0_1 'outen' op_0_1
-                'o{u00df}er' op_0_2 'pare' op_0_1 'pas' op_0_1 'peten' op_0_1 'pfe' op_0_1 'pfen' op_0_2
-                'pfest' op_0_3 'pft' op_0_1 'pften' op_0_3 'pielt' op_0_1 'pien' op_0_1 'poren' op_0_1
-                'ppelt' op_0_1 'ppest' op_0_3 'pps' op_0_1 'ppst' op_0_2 'ppt' op_0_1 'ppte' op_0_2
-                'prang' op_0_3 'pruch' op_0_3 'pste' op_0_1 'pte' op_0_1 'pts' op_0_1 'p{u00e4}ter' op_0_2
-                'p{u00fc}rt' op_0_1 'rafen' op_0_2 'rale' op_0_1 'ramen' op_0_2 'ramme' op_0_1 'rande' op_0_1
-                'raune' op_0_1 'raut' op_0_1 'ra{u00df}en' op_0_1 'rbene' op_0_1 'rbes' op_0_1 'rbs' op_0_1
-                'rbuch' op_0_3 'rcke' op_0_1 'rdem' op_4_6 'rdert' op_0_1 'rds' op_0_1 'reben' op_0_2
-                'reden' op_0_1 'reges' op_0_1 'rehen' op_0_2 'reht' op_0_1 'reier' op_0_2 'rei{u00df}t' op_0_1
-                'relle' op_0_1 'ren' op_1_2 'rende' op_1_4 'rener' op_0_2 'rere' op_1_3 'reren' op_1_4
-                'rest' op_1_3 'reut' op_0_1 'reute' op_0_2 'reuze' op_0_1 'rften' op_0_3 'rgane' op_0_1
-                'rges' op_0_1 'rgibt' op_0_3 'riebe' op_0_1 'riger' op_0_2 'ringt' op_1_4 'rinnt' op_0_1
-                'risen' op_0_1 'risse' op_0_1 'ritte' op_0_1 'rken' op_0_2 'rkten' op_3_6 'rlege' op_0_1
-                'rlegt' op_0_1 'rlor' op_0_2 'rmen' op_0_2 'rmet' op_0_2 'rmone' op_0_1 'rms' op_0_1
-                'rmt' op_0_1 'rnd' op_1_2 'rnde' op_1_3 'rnden' op_1_4 'rnder' op_1_4 'rndes' op_1_4
-                'rns' op_0_1 'rnt' op_0_1 'roben' op_0_1 'roden' op_0_1 'rohe' op_0_1 'rons' op_0_1
-                'rote' op_0_1 'ro{u00df}e' op_1_3 'ro{u00df}em' op_1_4 'ro{u00df}en' op_1_4 'ro{u00df}er' op_1_4 'rrad' op_0_2
-                'rret' op_0_2 'rrn' op_0_1 'rrst' op_0_2 'rrt' op_0_1 'rrten' op_0_3 'rr{u00e4}te' op_0_3
-                'rs' op_1_1 'rtrag' op_0_2 'rtrug' op_0_2 'rts' op_0_1 'rufe' op_0_1 'ruft' op_1_3
-                'r{u00e4}der' op_1_4 'r{u00e4}ts' op_0_1 'r{u00fc}nde' op_1_4 'sah' op_1_2 'sale' op_0_1 'same' op_0_1
-                'samen' op_0_2 'samer' op_0_2 'samte' op_0_1 'scher' op_0_2 'scht' op_0_1 'seen' op_0_1
-                'sellt' op_0_1 'selt' op_0_1 'sene' op_0_1 'sener' op_0_2 'sert' op_0_1 'sest' op_1_3
-                'seyn' op_0_1 'siger' op_0_2 'sinen' op_0_1 'sinne' op_0_1 'sitze' op_0_1 'smen' op_0_2
-                'solle' op_0_1 'sons' op_0_1 'sraum' op_0_3 'ssatz' op_0_3 'sset' op_0_2 'sst' op_0_1
-                'sste' op_0_2 'ssten' op_0_3 'sster' op_0_2 'sstet' op_0_3 'ste' op_2_3 'sts' op_0_1
-                'tabel' op_0_2 'taben' op_0_1 'tage' op_0_1 'tale' op_0_1 'talle' op_0_1 'tande' op_0_1
-                'tane' op_0_1 'tare' op_0_1 'tarke' op_0_1 'te' op_2_2 'tecke' op_0_1 'tehe' op_1_3
-                'tehen' op_1_4 'tehet' op_1_4 'teile' op_0_1 'telt' op_0_1 'ten' op_1_2 'tend' op_0_2
-                'tene' op_0_1 'tener' op_0_2 'teren' op_1_4 'terer' op_1_4 'teres' op_1_4 'teret' op_1_4
-                'terne' op_0_1 'terst' op_0_2 'tert' op_0_1 'test' op_2_4 'tet' op_2_3 'teten' op_0_3
-                'teter' op_0_2 'thmen' op_0_2 'tiger' op_0_2 'tile' op_0_1 'timer' op_0_2 'tmen' op_0_1
-                'tode' op_0_1 'todes' op_0_2 'tome' op_0_1 'tomen' op_0_2 'tons' op_0_1 'tont' op_0_1
-                'tops' op_0_1 'toten' op_0_1 'tplan' op_0_2 'trage' op_0_1 'trat' op_0_2 'tsche' op_0_1
-                'tsten' op_1_4 'ttest' op_0_2 'ttet' op_0_1 'ttos' op_0_1 'ttre' op_0_2 'tts' op_0_1
-                'tufen' op_0_1 'tute' op_0_1 'twa' op_1_2 't{u00e4}re' op_0_1 't{u00fc}mer' op_1_4 't{u00fc}nde' op_1_4
-                'uale' op_0_1 'ubs' op_0_1 'ubst' op_0_2 'ubt' op_0_1 'ubten' op_0_3 'uche' op_0_1
-                'ucke' op_0_1 'ucken' op_0_2 'uden' op_0_1 'udes' op_0_1 'udios' op_0_1 'uen' op_1_2
-                'ueres' op_1_4 'uest' op_1_3 'uften' op_0_3 'ugnet' op_0_1 'uht' op_0_1 'uhten' op_0_3
-                'ukte' op_0_1 'ulen' op_0_1 'ulse' op_0_1 'ummen' op_0_2 'ums' op_0_1 'umt' op_0_1
-                'unds' op_0_1 'unkle' op_0_2 'unkte' op_0_1 'uoten' op_0_1 'upten' op_0_1 'uptet' op_0_1
-                'urken' op_0_1 'urme' op_0_1 'ursen' op_0_2 'urven' op_0_1 'urze' op_0_1 'usche' op_0_1
-                'usern' op_3_6 'usse' op_0_1 'usste' op_0_1 'uste' op_0_1 'utet' op_0_1 'uthen' op_0_1
-                'utos' op_0_1 'uts' op_0_1 'utze' op_0_1 'u{u00df}ern' op_1_4 'u{u00e4}lt' op_0_1 'vate' op_0_1
-                'venen' op_0_1 'vere' op_1_3 'veren' op_1_4 'veres' op_1_4 'virus' op_0_2 'volle' op_0_1
-                'vom' op_0_1 'vs' op_1_1 'vsten' op_1_4 'v{u00e4}ter' op_1_4 'wacht' op_0_1 'wahrt' op_0_1
-                'wale' op_0_1 'wande' op_0_1 'wandt' op_1_4 'wang' op_1_3 'wbt' op_0_1 'weben' op_0_1
-                'wecke' op_0_1 'wehe' op_0_1 'wehre' op_0_1 'weite' op_0_1 'werer' op_0_2 'werte' op_0_1
-                'winde' op_0_1 'wirte' op_0_1 'wisse' op_0_1 'wolt' op_0_2 'wungs' op_0_1 'w{u00e4}gen' op_0_2
-                'w{u00e4}ren' op_0_1 'xe' op_1_1 'xons' op_0_1 'xte' op_0_1 'yds' op_0_1 'yme' op_0_1
-                'yps' op_0_1 'ytes' op_0_1 'zelne' op_0_1 'zen' op_1_2 'zende' op_1_4 'zesse' op_0_1
-                'zest' op_1_3 'zet' op_1_2 'zide' op_0_1 'ziden' op_0_2 'ziehe' op_1_4 'zielt' op_0_1
-                'zite' op_0_1 'zits' op_0_1 'zohen' op_0_1 'zonen' op_0_1 'zonte' op_0_1 'zten' op_1_3
-                'zter' op_0_2 'zuge' op_0_1 'zum' op_0_1 'zur' op_0_1 'z{u00e4}hlt' op_0_1 'z{u00fc}gen' op_1_4
-                '{u00df}end' op_4_6 '{u00df}eres' op_3_6 '{u00df}erst' op_2_5 '{u00df}est' op_4_6 '{u00df}iger' op_0_2 '{u00df}stab' op_0_2
-                '{u00e4}be' op_2_3 '{u00e4}chen' op_0_1 '{u00e4}chte' op_2_5 '{u00e4}dern' op_2_5 '{u00e4}dte' op_2_4 '{u00e4}dten' op_2_5
-                '{u00e4}fte' op_2_4 '{u00e4}ften' op_2_5 '{u00e4}ge' op_2_3 '{u00e4}gen' op_2_4 '{u00e4}her' op_1_3 '{u00e4}here' op_0_1
-                '{u00e4}hle' op_0_1 '{u00e4}hrt' op_0_1 '{u00e4}lder' op_2_5 '{u00e4}ler' op_2_4 '{u00e4}lle' op_2_4 '{u00e4}llen' op_2_5
-                '{u00e4}llt' op_2_4 '{u00e4}lt' op_2_3 '{u00e4}lte' op_2_4 '{u00e4}mpfe' op_2_5 '{u00e4}nde' op_2_4 '{u00e4}nden' op_2_5
-                '{u00e4}nen' op_0_1 '{u00e4}nner' op_2_5 '{u00e4}rer' op_0_2 '{u00e4}rfen' op_0_2 '{u00e4}rft' op_0_1 '{u00e4}rkt' op_0_1
-                '{u00e4}rkte' op_2_5 '{u00e4}te' op_0_1 '{u00e4}tere' op_0_3 '{u00e4}then' op_0_1 '{u00e4}tten' op_0_1 '{u00e4}tze' op_2_4
-                '{u00e4}tzen' op_2_5 '{u00e4}tzt' op_0_1 '{u00e4}uben' op_0_2 '{u00e4}ume' op_2_4 '{u00e4}uren' op_0_1 '{u00e4}user' op_2_5
-                '{u00e4}{u00df}e' op_0_1 '{u00e4}{u00df}en' op_0_2 '{u00e4}{u00df}er' op_0_2 '{u00f6}chte' op_1_4 '{u00f6}den' op_0_1 '{u00f6}dien' op_0_1
-                '{u00f6}fe' op_2_3 '{u00f6}fen' op_2_4 '{u00f6}ge' op_2_3 '{u00f6}gest' op_2_5 '{u00f6}get' op_2_4 '{u00f6}hen' op_0_1
-                '{u00f6}hlen' op_0_1 '{u00f6}hmen' op_0_1 '{u00f6}hren' op_0_1 '{u00f6}ht' op_0_1 '{u00f6}mt' op_0_1 '{u00f6}nche' op_0_1
-                '{u00f6}ner' op_0_2 '{u00f6}nne' op_0_1 '{u00f6}nnte' op_0_2 '{u00f6}nt' op_0_1 '{u00f6}pfe' op_2_4 '{u00f6}rden' op_0_1
-                '{u00f6}re' op_0_1 '{u00f6}ret' op_0_2 '{u00f6}rst' op_0_2 '{u00f6}rt' op_0_1 '{u00f6}rten' op_0_3 '{u00f6}rter' op_2_5
-                '{u00f6}se' op_0_1 '{u00f6}sen' op_0_2 '{u00f6}ten' op_0_1 '{u00f6}wen' op_0_1 '{u00f6}{u00df}en' op_0_1 '{u00f6}{u00df}ere' op_2_5
-                '{u00f6}{u00df}ten' op_0_1 '{u00fc}ben' op_0_2 '{u00fc}bt' op_0_1 '{u00fc}bten' op_0_3 '{u00fc}che' op_2_4 '{u00fc}chen' op_2_5
-                '{u00fc}cher' op_2_5 '{u00fc}cke' op_0_1 '{u00fc}cken' op_0_2 '{u00fc}fen' op_0_2 '{u00fc}ge' op_2_3 '{u00fc}her' op_0_2
-                '{u00fc}hmte' op_0_1 '{u00fc}hre' op_0_1 '{u00fc}hrt' op_0_1 '{u00fc}ht' op_0_1 '{u00fc}hten' op_0_3 '{u00fc}nden' op_0_1
-                '{u00fc}ne' op_0_1 '{u00fc}ner' op_0_2 '{u00fc}nste' op_2_5 '{u00fc}rfen' op_2_5 '{u00fc}rken' op_0_1 '{u00fc}rzt' op_0_1
-                '{u00fc}rzte' op_0_2 '{u00fc}sen' op_0_1 '{u00fc}sse' op_2_4 '{u00fc}ten' op_0_1 '{u00fc}ter' op_2_4 '{u00fc}tern' op_2_5
-                '{u00fc}tet' op_0_1 '{u00fc}tzt' op_0_1 '{u00fc}{u00df}t' op_0_1
+'aate' op_0_1 'abte' op_0_1 'adien' op_0_2 'ads' op_0_1 'afte' op_0_1 'aftet' op_0_1
+'agere' op_0_1 'ahle' op_0_1 'ahm' op_2_3 'ahre' op_0_1 'aien' op_0_2 'akte' op_0_1
+'aler' op_0_2 'allem' op_0_1 'aloge' op_0_1 'alte' op_0_1 'altet' op_0_1 'amals' op_0_2
+'amens' op_0_2 'amine' op_0_1 'ammen' op_0_2 'ams' op_0_1 'anden' op_2_5 'ands' op_0_1
+'ange' op_0_1 'ankt' op_0_1 'ans' op_0_1 'ante' op_0_1 'anter' op_0_2 'arate' op_0_1
+'arer' op_0_2 'arfen' op_0_2 'arkte' op_0_1 'arme' op_0_1 'armer' op_0_2 'artet' op_0_1
+'arze' op_0_1 'asen' op_0_1 'atet' op_0_1 'athen' op_0_1 'ats' op_0_1 'atten' op_0_1
+'atze' op_0_1 'atzen' op_0_1 'aue' op_0_1 'auert' op_0_1 'auet' op_0_2 'aufe' op_0_1
+'auges' op_0_1 'aume' op_0_1 'aunt' op_0_1 'aute' op_0_2 'auten' op_0_3 'auter' op_0_2
+'a{u00df}t' op_1_2 'bachs' op_0_1 'bale' op_0_1 'bare' op_0_1 'barte' op_0_1 'baus' op_0_1
+'baute' op_0_1 'beim' op_0_1 'bener' op_0_2 'berne' op_0_1 'best' op_1_3 'beste' op_0_2
+'bet' op_1_2 'bette' op_0_1 'biger' op_0_2 'bilde' op_0_1 'bile' op_0_1 'biler' op_0_2
+'blen' op_1_3 'bler' op_1_3 'bles' op_1_3 'blieb' op_0_3 'boten' op_0_1 'brach' op_0_3
+'bste' op_0_1 'bys' op_0_1 'b{u00f6}sen' op_0_1 'chaut' op_0_1 'chet' op_0_2 'chnen' op_0_1
+'ckt' op_0_1 'ckten' op_0_3 'dend' op_0_2 'dende' op_0_3 'dene' op_0_1 'dener' op_0_2
+'derem' op_0_1 'deren' op_0_1 'deres' op_0_1 'deret' op_0_2 'derne' op_0_1 'derst' op_0_2
+'dest' op_0_2 'deten' op_0_3 'deter' op_0_2 'diene' op_0_1 'dient' op_0_1 'diese' op_0_1
+'diger' op_0_2 'dlen' op_1_3 'dles' op_1_3 'dnete' op_0_1 'dons' op_0_1 'doxen' op_0_2
+'drang' op_0_3 'dste' op_4_6 'dsten' op_4_7 'dts' op_0_1 'd{u00e4}re' op_0_1 'eale' op_0_1
+'ebend' op_0_3 'ebst' op_0_2 'ebt' op_0_1 'ebten' op_0_3 'ebuch' op_0_3 'echte' op_0_1
+'ecken' op_0_2 'edern' op_0_3 'edet' op_0_1 'edite' op_0_1 'edle' op_0_2 'eds' op_0_1
+'ees' op_0_1 'efand' op_0_3 'efen' op_0_2 'efone' op_0_1 'ege' op_0_1 'ehend' op_2_5
+'ehet' op_0_2 'ehlt' op_0_1 'ehme' op_2_4 'ehrt' op_0_1 'eht' op_2_3 'eiben' op_2_5
+'eibt' op_2_4 'eie' op_0_1 'eien' op_0_2 'eies' op_0_2 'eihet' op_0_2 'eilet' op_0_2
+'eilt' op_0_1 'eime' op_0_1 'eine' op_0_1 'einer' op_0_2 'eisen' op_0_1 'eisse' op_0_3
+'eisst' op_0_2 'eize' op_0_1 'ekte' op_0_1 'elben' op_4_7 'elber' op_0_1 'ele' op_0_1
+'elest' op_2_5 'eller' op_0_2 'eln' op_0_1 'elst' op_2_4 'elten' op_0_3 'elter' op_0_2
+'eltet' op_2_5 'em' op_2_2 'emdet' op_0_1 'eme' op_0_1 'emen' op_0_2 'emmen' op_0_2
+'ems' op_0_1 'end' op_2_3 'ende' op_0_1 'ender' op_0_2 'engen' op_0_1 'enkt' op_0_1
+'ens' op_0_1 'ente' op_0_1 'enter' op_0_2 'eons' op_0_1 'epten' op_0_2 'ere' op_0_1
+'erens' op_0_3 'erges' op_0_2 'erief' op_0_3 'erke' op_0_1 'ern' op_0_1 'erner' op_0_2
+'ersen' op_0_1 'erten' op_0_3 'erter' op_0_2 'erthe' op_0_1 'es' op_2_2 'este' op_2_4
+'esten' op_2_5 'esund' op_0_3 'ets' op_0_1 'etten' op_0_1 'etze' op_0_1 'euet' op_0_2
+'euge' op_0_1 'eure' op_0_1 'eurs' op_0_1 'euten' op_0_1 'ewann' op_0_3 'ewen' op_0_2
+'exen' op_0_2 'fache' op_0_1 'facht' op_0_1 'fa{u00df}te' op_0_3 'fehle' op_0_1 'fele' op_1_3
+'felte' op_1_4 'fene' op_0_1 'fener' op_0_2 'ferde' op_0_1 'feste' op_0_1 'fet' op_1_2
+'fiel' op_1_3 'fiele' op_1_4 'figer' op_0_2 'fixen' op_0_2 'fle' op_1_2 'flegt' op_0_3
+'flog' op_0_2 'fnen' op_0_1 'fs' op_1_1 'fst' op_1_2 'fsten' op_1_4 'fter' op_0_2
+'ftere' op_0_3 'fts' op_0_1 'fugen' op_0_1 'funde' op_0_1 'f{u00fc}ge' op_0_1 'f{u00fc}hle' op_0_1
+'gab' op_1_2 'gale' op_0_1 'gann' op_1_3 'ganze' op_0_1 'gase' op_0_1 'gasen' op_0_2
+'gates' op_0_1 'gaus' op_0_1 'geben' op_3_6 'gehe' op_1_3 'gehen' op_1_4 'gen' op_1_2
+'gene' op_0_1 'gener' op_0_2 'gere' op_1_3 'gerem' op_1_4 'geren' op_1_4 'gerer' op_1_4
+'geres' op_1_4 'geret' op_0_2 'gerst' op_0_2 'gert' op_0_1 'gest' op_1_3 'get' op_1_2
+'gete' op_1_3 'gien' op_0_1 'gie{u00df}t' op_0_2 'giger' op_0_2 'gimes' op_0_1 'ging' op_1_3
+'gmen' op_0_2 'gnen' op_0_1 'gnend' op_0_2 'gnest' op_0_2 'gogen' op_0_1 'goten' op_0_1
+'grade' op_0_1 'gro{u00df}' op_0_2 'gs' op_1_1 'gst' op_1_2 'gsten' op_1_4 'gster' op_1_4
+'gstes' op_1_4 'gszug' op_0_2 'gt' op_1_1 'gten' op_1_3 'gter' op_0_2 'haben' op_0_3
+'haden' op_0_2 'hatte' op_0_3 'hause' op_0_1 'hbuch' op_0_3 'hefte' op_0_1 'heile' op_0_1
+'heint' op_1_4 'heits' op_0_1 'hei{u00df}t' op_0_2 'heken' op_0_2 'hema' op_0_1 'hen' op_1_2
+'hene' op_0_1 'here' op_1_3 'heren' op_1_4 'heres' op_1_4 'hesen' op_0_1 'hest' op_1_3
+'heuer' op_0_2 'heute' op_0_3 'hexen' op_0_1 'hgeht' op_0_2 'hien' op_0_1 'hie{u00df}t' op_0_1
+'higer' op_0_2 'hinen' op_0_1 'hlie{u00df}' op_0_3 'hlter' op_0_2 'hmend' op_3_6 'hmest' op_3_6
+'hmten' op_0_2 'hmter' op_0_2 'hmus' op_0_2 'hnhof' op_0_2 'hns' op_0_1 'hnst' op_0_2
+'hnt' op_0_1 'hnten' op_0_3 'hoch' op_0_2 'hohe' op_0_2 'hohem' op_0_3 'hohen' op_0_3
+'hoher' op_0_3 'hohes' op_0_3 'holt' op_0_1 'hreib' op_0_3 'hrene' op_0_1 'hret' op_0_2
+'hrieb' op_0_3 'hrone' op_0_1 'hrst' op_0_2 'hrter' op_0_2 'hs' op_1_1 'hst' op_1_2
+'hsten' op_1_4 'hster' op_1_4 'hstes' op_3_6 'htere' op_0_3 'htet' op_0_1 'hts' op_0_1
+'hunde' op_0_1 'h{u00e4}fte' op_0_1 'h{u00e4}ren' op_0_1 'h{u00f6}ne' op_0_1 'h{u00f6}pfe' op_0_1 'h{u00fc}tze' op_0_1
+'iale' op_0_1 'ibel' op_0_2 'ibend' op_3_6 'ibens' op_3_6 'ibet' op_3_5 'ible' op_0_2
+'ibs' op_0_1 'ibst' op_0_2 'ibt' op_0_1 'iche' op_0_1 'icher' op_0_2 'icke' op_0_1
+'icken' op_0_2 'icts' op_0_1 'iden' op_0_1 'idend' op_3_6 'idet' op_0_1 'ids' op_0_1
+'iebs' op_0_1 'ieder' op_0_2 'ieft' op_0_1 'iehen' op_2_5 'ieht' op_2_4 'ielle' op_0_1
+'ielt' op_2_4 'ienet' op_0_2 'ieret' op_0_2 'ierst' op_0_2 'iert' op_0_1 'ieser' op_0_2
+'iete' op_0_1 'ietet' op_0_1 'ie{u00df}en' op_2_5 'ie{u00df}t' op_2_4 'ifeln' op_0_3 'iffe' op_0_1
+'iffen' op_0_2 'ifte' op_0_1 'ige' op_0_1 'iken' op_0_2 'ikos' op_0_1 'ikte' op_0_1
+'ilben' op_0_1 'ilden' op_0_1 'illas' op_0_1 'ilze' op_0_1 'ilzt' op_2_4 'imen' op_0_2
+'immen' op_0_2 'ims' op_0_1 'inden' op_0_1 'inend' op_0_2 'inge' op_0_1 'ingst' op_2_5
+'ingte' op_0_1 'inkt' op_0_1 'innen' op_0_3 'innt' op_2_4 'inos' op_0_1 'ins' op_0_1
+'inste' op_0_3 'iome' op_0_1 'iomen' op_0_2 'ipien' op_0_3 'irke' op_0_1 'irkt' op_0_1
+'irme' op_0_1 'irre' op_0_1 'ische' op_0_1 'isse' op_0_2 'issen' op_0_3 'isser' op_1_4
+'isses' op_0_3 'isten' op_0_2 'itere' op_0_3 'itest' op_0_2 'itet' op_0_1 'itime' op_0_1
+'itzt' op_0_1 'ive' op_0_1 'iven' op_0_2 'iver' op_0_2 'i{u00df}e' op_0_1 'i{u00f6}ser' op_0_2
+'jedem' op_0_1 'jeden' op_0_1 'jeder' op_0_1 'jedes' op_0_1 'jenem' op_0_1 'jenen' op_0_1
+'jener' op_0_1 'jenes' op_0_1 'junge' op_0_1 'kale' op_0_1 'kam' op_1_2 'kannt' op_1_4
+'kas' op_0_1 'kate' op_0_1 'kelt' op_0_1 'kende' op_1_4 'kenne' op_0_1 'keren' op_0_1
+'kerne' op_0_1 'kest' op_1_3 'ket' op_1_2 'kete' op_0_1 'konto' op_0_1 'kopen' op_0_2
+'kops' op_0_1 'kraut' op_0_3 'krete' op_0_1 'ks' op_1_1 'kst' op_1_2 'kter' op_0_2
+'kts' op_0_1 'kurse' op_0_1 'laien' op_0_1 'lande' op_0_1 'lare' op_0_1 'latz' op_1_3
+'laute' op_0_1 'laven' op_0_1 'lchem' op_0_1 'lcher' op_0_1 'lches' op_0_1 'lder' op_0_2
+'ldern' op_0_3 'lds' op_0_1 'leare' op_0_1 'lebe' op_0_1 'len' op_1_2 'lende' op_1_4
+'lere' op_1_3 'leren' op_1_4 'leres' op_1_4 'lest' op_1_3 'lete' op_1_3 'lfen' op_0_1
+'lften' op_0_1 'liede' op_0_1 'lie{u00df}e' op_1_4 'liger' op_0_2 'limas' op_0_1 'litze' op_0_1
+'liven' op_0_1 'llens' op_0_2 'llet' op_0_2 'llten' op_0_3 'llter' op_0_2 'lme' op_0_1
+'lmen' op_0_2 'lms' op_0_1 'lmt' op_0_1 'lnd' op_1_2 'lnde' op_1_3 'lnden' op_1_4
+'lns' op_0_1 'logen' op_0_1 'lohn' op_1_3 'lons' op_0_1 'lose' op_0_1 'losen' op_0_2
+'loss' op_1_3 'lo{u00df}e' op_0_1 'ls' op_1_1 'lsche' op_0_1 'lst' op_1_2 'lsten' op_1_4
+'ltend' op_3_6 'ltere' op_0_2 'lts' op_0_1 'luge' op_0_1 'lute' op_0_1 'l{u00e4}nen' op_1_4
+'l{u00e4}re' op_0_1 'male' op_0_1 'mane' op_0_1 'ma{u00df}e' op_0_1 'ma{u00df}en' op_0_3 'mbte' op_0_1
+'mder' op_0_2 'melle' op_0_1 'melte' op_1_4 'mende' op_1_4 'mene' op_0_1 'mener' op_0_2
+'meras' op_0_1 'mere' op_1_3 'meren' op_1_4 'meres' op_1_4 'mest' op_1_3 'mien' op_0_1
+'miger' op_0_2 'mle' op_1_2 'mmert' op_0_1 'mmet' op_0_2 'mmlet' op_0_3 'mms' op_0_1
+'mmt' op_0_1 'mnen' op_0_1 'monde' op_0_1 'morde' op_0_1 'mst' op_1_2 'msten' op_1_4
+'mster' op_1_4 'mten' op_1_3 'mts' op_0_1 'munen' op_0_1 'muss' op_0_2 'muten' op_0_1
+'mu{u00df}' op_0_1 'mu{u00df}te' op_0_3 'naden' op_0_1 'nale' op_0_1 'namen' op_0_1 'nannt' op_1_4
+'nas' op_0_1 'nate' op_0_1 'nbart' op_0_1 'ncen' op_0_1 'nchem' op_0_1 'nden' op_0_2
+'ndet' op_0_1 'nelle' op_0_1 'nen' op_1_2 'nene' op_4_6 'nens' op_1_3 'nere' op_1_3
+'neren' op_1_4 'nerer' op_1_4 'neres' op_1_4 'nert' op_0_1 'nest' op_1_3 'neter' op_0_2
+'netzt' op_0_1 'neue' op_0_1 'neuer' op_0_2 'nfall' op_0_3 'nfte' op_3_5 'ngend' op_3_6
+'ngest' op_3_6 'nhaus' op_0_3 'nies' op_0_1 'nie{u00df}t' op_0_1 'nimmt' op_1_4 'nitte' op_0_1
+'nke' op_0_1 'nken' op_0_2 'nklen' op_0_3 'nkmal' op_0_2 'nnere' op_0_1 'nnet' op_0_2
+'nns' op_0_1 'nnst' op_0_2 'nnt' op_0_1 'nnte' op_0_1 'nnter' op_0_2 'nome' op_0_1
+'nomen' op_0_2 'nons' op_0_1 'nraum' op_0_3 'nres' op_0_1 'nste' op_0_1 'nsten' op_1_4
+'ntere' op_0_3 'nterm' op_0_1 'ntone' op_0_1 'ntrum' op_0_2 'nts' op_0_1 'nuten' op_0_1
+'nwalt' op_0_3 'nymen' op_0_2 'nzog' op_0_2 'nzt' op_0_1 'n{u00e4}re' op_0_1 'n{u00fc}ge' op_0_1
+'obs' op_0_1 'obt' op_0_1 'obten' op_0_3 'odes' op_0_1 'odex' op_0_2 'ods' op_0_1
+'ofe' op_0_1 'offe' op_0_1 'offen' op_0_2 'ogle' op_0_2 'ohre' op_0_1 'oht' op_0_1
+'ohten' op_0_3 'oide' op_0_1 'oiden' op_0_2 'oiren' op_0_1 'olgen' op_0_1 'oller' op_0_2
+'olze' op_0_1 'omme' op_0_1 'oms' op_0_1 'onnen' op_0_1 'oomt' op_0_1 'ophen' op_0_1
+'oppen' op_0_2 'oreas' op_0_1 'orien' op_0_1 'orme' op_0_1 'orte' op_0_1 'ortet' op_0_1
+'oser' op_0_2 'oste' op_0_1 'othen' op_0_1 'otos' op_0_1 'ots' op_0_1 'outen' op_0_1
+'o{u00df}er' op_0_2 'pare' op_0_1 'pas' op_0_1 'peten' op_0_1 'pfe' op_0_1 'pfen' op_0_2
+'pfest' op_0_3 'pft' op_0_1 'pften' op_0_3 'pielt' op_0_1 'pien' op_0_1 'poren' op_0_1
+'ppelt' op_0_1 'ppest' op_0_3 'pps' op_0_1 'ppst' op_0_2 'ppt' op_0_1 'ppte' op_0_2
+'prang' op_0_3 'pruch' op_0_3 'pste' op_0_1 'pte' op_0_1 'pts' op_0_1 'p{u00e4}ter' op_0_2
+'p{u00fc}rt' op_0_1 'rafen' op_0_2 'rale' op_0_1 'ramen' op_0_2 'ramme' op_0_1 'rande' op_0_1
+'raune' op_0_1 'raut' op_0_1 'ra{u00df}en' op_0_1 'rbene' op_0_1 'rbes' op_0_1 'rbs' op_0_1
+'rbuch' op_0_3 'rcke' op_0_1 'rdem' op_4_6 'rdert' op_0_1 'rds' op_0_1 'reben' op_0_2
+'reden' op_0_1 'reges' op_0_1 'rehen' op_0_2 'reht' op_0_1 'reier' op_0_2 'rei{u00df}t' op_0_1
+'relle' op_0_1 'ren' op_1_2 'rende' op_1_4 'rener' op_0_2 'rere' op_1_3 'reren' op_1_4
+'rest' op_1_3 'reut' op_0_1 'reute' op_0_2 'reuze' op_0_1 'rften' op_0_3 'rgane' op_0_1
+'rges' op_0_1 'rgibt' op_0_3 'riebe' op_0_1 'riger' op_0_2 'ringt' op_1_4 'rinnt' op_0_1
+'risen' op_0_1 'risse' op_0_1 'ritte' op_0_1 'rken' op_0_2 'rkten' op_3_6 'rlege' op_0_1
+'rlegt' op_0_1 'rlor' op_0_2 'rmen' op_0_2 'rmet' op_0_2 'rmone' op_0_1 'rms' op_0_1
+'rmt' op_0_1 'rnd' op_1_2 'rnde' op_1_3 'rnden' op_1_4 'rnder' op_1_4 'rndes' op_1_4
+'rns' op_0_1 'rnt' op_0_1 'roben' op_0_1 'roden' op_0_1 'rohe' op_0_1 'rons' op_0_1
+'rote' op_0_1 'ro{u00df}e' op_1_3 'ro{u00df}em' op_1_4 'ro{u00df}en' op_1_4 'ro{u00df}er' op_1_4 'rrad' op_0_2
+'rret' op_0_2 'rrn' op_0_1 'rrst' op_0_2 'rrt' op_0_1 'rrten' op_0_3 'rr{u00e4}te' op_0_3
+'rs' op_1_1 'rtrag' op_0_2 'rtrug' op_0_2 'rts' op_0_1 'rufe' op_0_1 'ruft' op_1_3
+'r{u00e4}der' op_1_4 'r{u00e4}ts' op_0_1 'r{u00fc}nde' op_1_4 'sah' op_1_2 'sale' op_0_1 'same' op_0_1
+'samen' op_0_2 'samer' op_0_2 'samte' op_0_1 'scher' op_0_2 'scht' op_0_1 'seen' op_0_1
+'sellt' op_0_1 'selt' op_0_1 'sene' op_0_1 'sener' op_0_2 'sert' op_0_1 'sest' op_1_3
+'seyn' op_0_1 'siger' op_0_2 'sinen' op_0_1 'sinne' op_0_1 'sitze' op_0_1 'smen' op_0_2
+'solle' op_0_1 'sons' op_0_1 'sraum' op_0_3 'ssatz' op_0_3 'sset' op_0_2 'sst' op_0_1
+'sste' op_0_2 'ssten' op_0_3 'sster' op_0_2 'sstet' op_0_3 'ste' op_2_3 'sts' op_0_1
+'tabel' op_0_2 'taben' op_0_1 'tage' op_0_1 'tale' op_0_1 'talle' op_0_1 'tande' op_0_1
+'tane' op_0_1 'tare' op_0_1 'tarke' op_0_1 'te' op_2_2 'tecke' op_0_1 'tehe' op_1_3
+'tehen' op_1_4 'tehet' op_1_4 'teile' op_0_1 'telt' op_0_1 'ten' op_1_2 'tend' op_0_2
+'tene' op_0_1 'tener' op_0_2 'teren' op_1_4 'terer' op_1_4 'teres' op_1_4 'teret' op_1_4
+'terne' op_0_1 'terst' op_0_2 'tert' op_0_1 'test' op_2_4 'tet' op_2_3 'teten' op_0_3
+'teter' op_0_2 'thmen' op_0_2 'tiger' op_0_2 'tile' op_0_1 'timer' op_0_2 'tmen' op_0_1
+'tode' op_0_1 'todes' op_0_2 'tome' op_0_1 'tomen' op_0_2 'tons' op_0_1 'tont' op_0_1
+'tops' op_0_1 'toten' op_0_1 'tplan' op_0_2 'trage' op_0_1 'trat' op_0_2 'tsche' op_0_1
+'tsten' op_1_4 'ttest' op_0_2 'ttet' op_0_1 'ttos' op_0_1 'ttre' op_0_2 'tts' op_0_1
+'tufen' op_0_1 'tute' op_0_1 'twa' op_1_2 't{u00e4}re' op_0_1 't{u00fc}mer' op_1_4 't{u00fc}nde' op_1_4
+'uale' op_0_1 'ubs' op_0_1 'ubst' op_0_2 'ubt' op_0_1 'ubten' op_0_3 'uche' op_0_1
+'ucke' op_0_1 'ucken' op_0_2 'uden' op_0_1 'udes' op_0_1 'udios' op_0_1 'uen' op_1_2
+'ueres' op_1_4 'uest' op_1_3 'uften' op_0_3 'ugnet' op_0_1 'uht' op_0_1 'uhten' op_0_3
+'ukte' op_0_1 'ulen' op_0_1 'ulse' op_0_1 'ummen' op_0_2 'ums' op_0_1 'umt' op_0_1
+'unds' op_0_1 'unkle' op_0_2 'unkte' op_0_1 'uoten' op_0_1 'upten' op_0_1 'uptet' op_0_1
+'urken' op_0_1 'urme' op_0_1 'ursen' op_0_2 'urven' op_0_1 'urze' op_0_1 'usche' op_0_1
+'usern' op_3_6 'usse' op_0_1 'usste' op_0_1 'uste' op_0_1 'utet' op_0_1 'uthen' op_0_1
+'utos' op_0_1 'uts' op_0_1 'utze' op_0_1 'u{u00df}ern' op_1_4 'u{u00e4}lt' op_0_1 'vate' op_0_1
+'venen' op_0_1 'vere' op_1_3 'veren' op_1_4 'veres' op_1_4 'virus' op_0_2 'volle' op_0_1
+'vom' op_0_1 'vs' op_1_1 'vsten' op_1_4 'v{u00e4}ter' op_1_4 'wacht' op_0_1 'wahrt' op_0_1
+'wale' op_0_1 'wande' op_0_1 'wandt' op_1_4 'wang' op_1_3 'wbt' op_0_1 'weben' op_0_1
+'wecke' op_0_1 'wehe' op_0_1 'wehre' op_0_1 'weite' op_0_1 'werer' op_0_2 'werte' op_0_1
+'winde' op_0_1 'wirte' op_0_1 'wisse' op_0_1 'wolt' op_0_2 'wungs' op_0_1 'w{u00e4}gen' op_0_2
+'w{u00e4}ren' op_0_1 'xe' op_1_1 'xons' op_0_1 'xte' op_0_1 'yds' op_0_1 'yme' op_0_1
+'yps' op_0_1 'ytes' op_0_1 'zelne' op_0_1 'zen' op_1_2 'zende' op_1_4 'zesse' op_0_1
+'zest' op_1_3 'zet' op_1_2 'zide' op_0_1 'ziden' op_0_2 'ziehe' op_1_4 'zielt' op_0_1
+'zite' op_0_1 'zits' op_0_1 'zohen' op_0_1 'zonen' op_0_1 'zonte' op_0_1 'zten' op_1_3
+'zter' op_0_2 'zuge' op_0_1 'zum' op_0_1 'zur' op_0_1 'z{u00e4}hlt' op_0_1 'z{u00fc}gen' op_1_4
+'{u00df}end' op_4_6 '{u00df}eres' op_3_6 '{u00df}erst' op_2_5 '{u00df}est' op_4_6 '{u00df}iger' op_0_2 '{u00df}stab' op_0_2
+'{u00e4}be' op_2_3 '{u00e4}chen' op_0_1 '{u00e4}chte' op_2_5 '{u00e4}dern' op_2_5 '{u00e4}dte' op_2_4 '{u00e4}dten' op_2_5
+'{u00e4}fte' op_2_4 '{u00e4}ften' op_2_5 '{u00e4}ge' op_2_3 '{u00e4}gen' op_2_4 '{u00e4}her' op_1_3 '{u00e4}here' op_0_1
+'{u00e4}hle' op_0_1 '{u00e4}hrt' op_0_1 '{u00e4}lder' op_2_5 '{u00e4}ler' op_2_4 '{u00e4}lle' op_2_4 '{u00e4}llen' op_2_5
+'{u00e4}llt' op_2_4 '{u00e4}lt' op_2_3 '{u00e4}lte' op_2_4 '{u00e4}mpfe' op_2_5 '{u00e4}nde' op_2_4 '{u00e4}nden' op_2_5
+'{u00e4}nen' op_0_1 '{u00e4}nner' op_2_5 '{u00e4}rer' op_0_2 '{u00e4}rfen' op_0_2 '{u00e4}rft' op_0_1 '{u00e4}rkt' op_0_1
+'{u00e4}rkte' op_2_5 '{u00e4}te' op_0_1 '{u00e4}tere' op_0_3 '{u00e4}then' op_0_1 '{u00e4}tten' op_0_1 '{u00e4}tze' op_2_4
+'{u00e4}tzen' op_2_5 '{u00e4}tzt' op_0_1 '{u00e4}uben' op_0_2 '{u00e4}ume' op_2_4 '{u00e4}uren' op_0_1 '{u00e4}user' op_2_5
+'{u00e4}{u00df}e' op_0_1 '{u00e4}{u00df}en' op_0_2 '{u00e4}{u00df}er' op_0_2 '{u00f6}chte' op_1_4 '{u00f6}den' op_0_1 '{u00f6}dien' op_0_1
+'{u00f6}fe' op_2_3 '{u00f6}fen' op_2_4 '{u00f6}ge' op_2_3 '{u00f6}gest' op_2_5 '{u00f6}get' op_2_4 '{u00f6}hen' op_0_1
+'{u00f6}hlen' op_0_1 '{u00f6}hmen' op_0_1 '{u00f6}hren' op_0_1 '{u00f6}ht' op_0_1 '{u00f6}mt' op_0_1 '{u00f6}nche' op_0_1
+'{u00f6}ner' op_0_2 '{u00f6}nne' op_0_1 '{u00f6}nnte' op_0_2 '{u00f6}nt' op_0_1 '{u00f6}pfe' op_2_4 '{u00f6}rden' op_0_1
+'{u00f6}re' op_0_1 '{u00f6}ret' op_0_2 '{u00f6}rst' op_0_2 '{u00f6}rt' op_0_1 '{u00f6}rten' op_0_3 '{u00f6}rter' op_2_5
+'{u00f6}se' op_0_1 '{u00f6}sen' op_0_2 '{u00f6}ten' op_0_1 '{u00f6}wen' op_0_1 '{u00f6}{u00df}en' op_0_1 '{u00f6}{u00df}ere' op_2_5
+'{u00f6}{u00df}ten' op_0_1 '{u00fc}ben' op_0_2 '{u00fc}bt' op_0_1 '{u00fc}bten' op_0_3 '{u00fc}che' op_2_4 '{u00fc}chen' op_2_5
+'{u00fc}cher' op_2_5 '{u00fc}cke' op_0_1 '{u00fc}cken' op_0_2 '{u00fc}fen' op_0_2 '{u00fc}ge' op_2_3 '{u00fc}her' op_0_2
+'{u00fc}hmte' op_0_1 '{u00fc}hre' op_0_1 '{u00fc}hrt' op_0_1 '{u00fc}ht' op_0_1 '{u00fc}hten' op_0_3 '{u00fc}nden' op_0_1
+'{u00fc}ne' op_0_1 '{u00fc}ner' op_0_2 '{u00fc}nste' op_2_5 '{u00fc}rfen' op_2_5 '{u00fc}rken' op_0_1 '{u00fc}rzt' op_0_1
+'{u00fc}rzte' op_0_2 '{u00fc}sen' op_0_1 '{u00fc}sse' op_2_4 '{u00fc}ten' op_0_1 '{u00fc}ter' op_2_4 '{u00fc}tern' op_2_5
+'{u00fc}tet' op_0_1 '{u00fc}tzt' op_0_1 '{u00fc}{u00df}t' op_0_1
                     (delete)
-                'drest' op_0_4 'dret' op_0_3 'trest' op_0_4
+'drest' op_0_4 'dret' op_0_3 'trest' op_0_4
                     (<- 'er')
-                'bauen' op_3_7
+'bauen' op_3_7
                     (<- 'gebaut')
-                'sei' op_0_0
+'sei' op_0_0
                     (<- 'n')
-                '{u00f6}here' op_1_5
+'{u00f6}here' op_1_5
                     (<- 'o')
-                'kamen' op_0_4
+'kamen' op_0_4
                     (<- 'omm')
-                'reten' op_4_8
+'reten' op_4_8
                     (<- 'tr')
-                'zogen' op_3_7
+'zogen' op_3_7
                     (<- 'z')
-                'abet' 'achs' 'acten' 'adams' 'adem' 'agert'
-                'ahren' 'aids' 'akes' 'aket' 'allen' 'alten'
-                'ameln' 'amien' 'amte' 'amten' 'anate' 'anes'
-                'angen' 'anke' 'annt' 'anzt' 'arte' 'arten'
-                'aste' 'ate' 'augen' 'auren' 'bahnt' 'bchen'
-                'beere' 'bend' 'bete' 'bibel' 'blem' 'braut'
-                'b{u00f6}se' 'b{u00fc}hrt' 'cem' 'cens' 'cern' 'ces'
-                'chema' 'cte' 'dante' 'dards' 'dchen' 'degen'
-                'dere' 'dget' 'dgs' 'dings' 'dte' 'dten'
-                'dtet' 'eans' 'ebes' 'ebste' 'echen' 'echst'
-                'edem' 'eele' 'egab' 'ehem' 'ehen' 'emens'
-                'emst' 'ermes' 'erste' 'esagt' 'esend' 'eurem'
-                'falen' 'falls' 'faren' 'fchen' 'feige' 'ffet'
-                'forte' 'fraue' 'gebet' 'gegen' 'ggen' 'ghts'
-                'giebt' 'gnes' 'gruft' 'hagen' 'haler' 'hals'
-                'ha{u00df}t' 'hdem' 'hickt' 'horen' 'hrem' 'hrere'
-                'h{u00e4}rte' 'iante' 'iars' 'ichte' 'ides' 'ieln'
-                'ies' 'ifend' 'igens' 'ihen' 'ihren' 'ihres'
-                'illen' 'illes' 'ills' 'indem' 'ingen' 'inte'
-                'inten' 'irale' 'irds' 'irem' 'isem' 'iste'
-                'ite' 'james' 'katze' 'kchen' 'kehrt' 'kins'
-                'kles' 'k{u00fc}che' 'lagen' 'lbern' 'lchen' 'lchs'
-                'lege' 'legt' 'leine' 'lelen' 'lfte' 'lgen'
-                'live' 'liver' 'ltern' 'lues' 'l{u00e4}nde' 'l{u00fc}ge'
-                'magen' 'mals' 'manen' 'mkern' 'monte' 'moses'
-                'nchen' 'ncket' 'nebst' 'nemen' 'nfels' 'ngien'
-                'ngst' 'nmale' 'nnem' 'nnes' 'norts' 'noten'
-                'nsens' 'nsern' 'nsers' 'nzeln' 'n{u00df}ers' 'obere'
-                'ochen' 'odem' 'oes' 'ofern' 'ogen' 'ogt'
-                'ohlen' 'ohs' 'oks' 'onas' 'onem' 'ones'
-                'orest' 'orgen' 'orks' 'ote' 'otest' 'pes'
-                'pete' 'ples' 'polen' 'pr{u00e4}gt' 'pten' 'puls'
-                'quem' 'ques' 'ragen' 'rchen' 'rcket' 'rdigs'
-                'reste' 'rete' 'ricks' 'riden' 'rkste' 'rles'
-                'rl{u00f6}se' 'rorts' 'ruckt' 'ruste' 'rzte' 'r{u00e4}ge'
-                'r{u00fc}cke' 'salem' 'sammt' 'sechs' 'segen' 'selen'
-                'seren' 'stem' 'sten' 'stet' 'suche' 'suen'
-                'szen' 'tante' 'tauen' 'taufe' 'tchen' 'tdem'
-                'tens' 'tets' 'them' 'thend' 'thern' 'trem'
-                'trend' 'tres' 'tte' 'tten' 'udem' 'uebt'
-                'ugend' 'ules' 'unden' 'ungs' 'unken' 'unten'
-                'ures' 'urs' 'usend' 'usive' 'usst' 'utage'
-                'ute' 'utive' 'wagen' 'waren' 'wegen' 'wegs'
-                'weils' 'wende' 'where' 'worms' 'wtet' 'wulst'
-                'yes' 'yls' 'ynes' 'ypern' 'yphen' 'yses'
-                'yte' 'ytet' 'zdem' 'zehnt' 'zenen' 'ztere'
-                'zyten' '{u00df}ere' '{u00df}te' '{u00df}ten' '{u00e4}chst' '{u00e4}ngs'
-                '{u00e4}rts' '{u00e4}ste' '{u00f6}chst' '{u00f6}gen' '{u00f6}llen' '{u00f6}te'
-                '{u00f6}tet' '{u00fc}chte' '{u00fc}mpfe' '{u00fc}nzen' '{u00fc}ste' '{u00fc}te'
+'abet' 'achs' 'acten' 'adams' 'adem' 'agert'
+'ahren' 'aids' 'akes' 'aket' 'allen' 'alten'
+'ameln' 'amien' 'amte' 'amten' 'anate' 'anes'
+'angen' 'anke' 'annt' 'anzt' 'arte' 'arten'
+'aste' 'ate' 'augen' 'auren' 'bahnt' 'bchen'
+'beere' 'bend' 'bete' 'bibel' 'blem' 'braut'
+'b{u00f6}se' 'b{u00fc}hrt' 'cem' 'cens' 'cern' 'ces'
+'chema' 'cte' 'dante' 'dards' 'dchen' 'degen'
+'dere' 'dget' 'dgs' 'dings' 'dte' 'dten'
+'dtet' 'eans' 'ebes' 'ebste' 'echen' 'echst'
+'edem' 'eele' 'egab' 'ehem' 'ehen' 'emens'
+'emst' 'ermes' 'erste' 'esagt' 'esend' 'eurem'
+'falen' 'falls' 'faren' 'fchen' 'feige' 'ffet'
+'forte' 'fraue' 'gebet' 'gegen' 'ggen' 'ghts'
+'giebt' 'gnes' 'gruft' 'hagen' 'haler' 'hals'
+'ha{u00df}t' 'hdem' 'hickt' 'horen' 'hrem' 'hrere'
+'h{u00e4}rte' 'iante' 'iars' 'ichte' 'ides' 'ieln'
+'ies' 'ifend' 'igens' 'ihen' 'ihren' 'ihres'
+'illen' 'illes' 'ills' 'indem' 'ingen' 'inte'
+'inten' 'irale' 'irds' 'irem' 'isem' 'iste'
+'ite' 'james' 'katze' 'kchen' 'kehrt' 'kins'
+'kles' 'k{u00fc}che' 'lagen' 'lbern' 'lchen' 'lchs'
+'lege' 'legt' 'leine' 'lelen' 'lfte' 'lgen'
+'live' 'liver' 'ltern' 'lues' 'l{u00e4}nde' 'l{u00fc}ge'
+'magen' 'mals' 'manen' 'mkern' 'monte' 'moses'
+'nchen' 'ncket' 'nebst' 'nemen' 'nfels' 'ngien'
+'ngst' 'nmale' 'nnem' 'nnes' 'norts' 'noten'
+'nsens' 'nsern' 'nsers' 'nzeln' 'n{u00df}ers' 'obere'
+'ochen' 'odem' 'oes' 'ofern' 'ogen' 'ogt'
+'ohlen' 'ohs' 'oks' 'onas' 'onem' 'ones'
+'orest' 'orgen' 'orks' 'ote' 'otest' 'pes'
+'pete' 'ples' 'polen' 'pr{u00e4}gt' 'pten' 'puls'
+'quem' 'ques' 'ragen' 'rchen' 'rcket' 'rdigs'
+'reste' 'rete' 'ricks' 'riden' 'rkste' 'rles'
+'rl{u00f6}se' 'rorts' 'ruckt' 'ruste' 'rzte' 'r{u00e4}ge'
+'r{u00fc}cke' 'salem' 'sammt' 'sechs' 'segen' 'selen'
+'seren' 'stem' 'sten' 'stet' 'suche' 'suen'
+'szen' 'tante' 'tauen' 'taufe' 'tchen' 'tdem'
+'tens' 'tets' 'them' 'thend' 'thern' 'trem'
+'trend' 'tres' 'tte' 'tten' 'udem' 'uebt'
+'ugend' 'ules' 'unden' 'ungs' 'unken' 'unten'
+'ures' 'urs' 'usend' 'usive' 'usst' 'utage'
+'ute' 'utive' 'wagen' 'waren' 'wegen' 'wegs'
+'weils' 'wende' 'where' 'worms' 'wtet' 'wulst'
+'yes' 'yls' 'ynes' 'ypern' 'yphen' 'yses'
+'yte' 'ytet' 'zdem' 'zehnt' 'zenen' 'ztere'
+'zyten' '{u00df}ere' '{u00df}te' '{u00df}ten' '{u00e4}chst' '{u00e4}ngs'
+'{u00e4}rts' '{u00e4}ste' '{u00f6}chst' '{u00f6}gen' '{u00f6}llen' '{u00f6}te'
+'{u00f6}tet' '{u00fc}chte' '{u00fc}mpfe' '{u00fc}nzen' '{u00fc}ste' '{u00fc}te'
                     ()
             )
         )
     )
-
-    /* Stage 4: Stem-End Morphophonemic Tail Normalization */
-    define normalize_tail as (false)
 )
 
-/* Stage 2a: Forward Prefix Stripping */
+/* Step: prefix (Forward Prefix Stripping) */
 define strip_prefix as (false)
 
+/* Pipeline: normalize -> prefix -> lookup -> suffix -> bridge */
 define lemmatize as (
     unset pfx_changed
     do strip_prefix
@@ -379,7 +378,7 @@ define lemmatize as (
             ( pfx_changed exceptions ) or (
                 unset pfx_changed
                 do apply_suffix_trie
-                ( pfx_changed exceptions ) or do normalize_tail
+                do ( pfx_changed exceptions )
             )
         )
     )

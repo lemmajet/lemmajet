@@ -98,14 +98,21 @@ import { stem } from "lemmajet/stemmer/pl/xl_recall";
 import { lemmatize } from "lemmajet/lemmatizer/fr/xs_balanced";
 ```
 
-### 4. Metadata Constants
+### 4. Package & `ModelInfo` Metadata (`0.9.0`)
 
 ```javascript
 import { VERSION, SUPPORTED_LANGUAGES, DEFAULT_PROFILE } from "lemmajet";
+import { MODEL_INFO } from "lemmajet/lemmatizer/pl";
 
-console.log(`LemmaJet v${VERSION}`);
+console.log(`LemmaJet v${VERSION}`); // "LemmaJet v0.9.0"
 console.log(`Supported: ${SUPPORTED_LANGUAGES.join(", ")}`);
+console.log(`Default: ${DEFAULT_PROFILE}`);
+
+// Each emitted stemmer/lemmatizer module exports MODEL_INFO (typed as ModelInfo in .d.ts)
+console.log(MODEL_INFO.name, MODEL_INFO.mode, MODEL_INFO.version, MODEL_INFO.f1);
 ```
+
+`ModelInfo` fields: `name`, `language`, `language_name`, `mode`, `size`, `variant`, `version`, `created_at`, `vocabulary_size`, `unique_exceptions`, `precision`, `recall`, and `f1`.
 
 ---
 

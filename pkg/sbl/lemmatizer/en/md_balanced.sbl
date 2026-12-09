@@ -8,6 +8,8 @@
           /             License : MIT (Please retain this header)
 ============================================================================
 */
+/* Pipeline: normalize -> lookup -> prefix -> suffix -> bridge */
+/* ModelInfo: name=general_md-balanced, language=en, language_name=English, mode=lemma, size=, variant=, created_at=2026-12-08T14:29:24.897197+00:00, vocabulary_size=98749, unique_exceptions=650, precision=0.9939, recall=0.9985, f1=0.9962 */
 
 integers ( cutv )
 
@@ -18,7 +20,6 @@ routines (
     strip_prefix
     strip_enclitics
     apply_suffix_trie
-    normalize_tail
     op_0_0
     op_0_1
     op_0_2
@@ -47,7 +48,7 @@ routines (
 externals ( lemmatize stem )
 
 backwardmode (
-    /* Stage 1: Suppletive / Irregular Exceptions Lookup */
+    /* Step: lookup (Suppletive / Irregular Exceptions Lookup) */
     define exceptions as (
         [substring] atlimit among (
   'abated' (<- 'abate')
@@ -703,7 +704,7 @@ backwardmode (
         )
     )
 
-    /* Stage 2b: Movable Enclitic Stripping */
+    /* Step: prefix (Movable Enclitic Stripping) */
     define strip_enclitics as (false)
 
     define op_0_0 as ($cutv = 0 set pfx_changed)
@@ -730,908 +731,906 @@ backwardmode (
     define op_3_5 as (test hop 3 $cutv = 5 set pfx_changed)
     define op_8_13 as (test hop 8 $cutv = 13 set pfx_changed)
 
-    /* Stage 3: Pruned Reversed Suffix-Trie CutAdd Transducer */
+    /* Step: suffix (Pruned Reversed Suffix-Trie CutAdd Transducer) */
     define apply_suffix_trie as (
         $cutv = 0
         (
             [ test substring hop cutv ] among (
-                'abcs' op_0_1 'abined' op_0_2 'abining' op_0_3 'abler' op_0_1 'abred' op_0_1 'abuses' op_0_1
-                'achings' op_0_4 'acider' op_0_2 'acuses' op_0_2 'adas' op_0_1 'aded' op_0_1 'adited' op_0_1
-                'adres' op_0_1 'adrilled' op_0_1 'aed' op_2_2 'aelis' op_0_1 'afering' op_0_3 'afest' op_0_2
-                'affected' op_0_2 'agas' op_0_1 'agest' op_0_2 'agned' op_0_1 'agreed' op_0_1 'agrees' op_0_1
-                'aguest' op_0_2 'aided' op_0_2 'aied' op_1_2 'aighted' op_0_2 'aighter' op_0_2 'aigned' op_0_2
-                'aigning' op_0_3 'ailed' op_0_2 'ailing' op_0_3 'ained' op_0_2 'ainest' op_0_3 'airer' op_0_2
-                'aited' op_0_2 'aitest' op_0_3 'akos' op_0_1 'alamed' op_0_2 'alanched' op_0_1 'alanches' op_0_1
-                'alest' op_0_2 'alided' op_0_2 'aliding' op_0_3 'alied' op_0_1 'alighted' op_0_2 'alles' op_0_1
-                'allider' op_0_2 'allower' op_0_2 'ambering' op_0_3 'amed' op_0_1 'amedics' op_0_1 'amest' op_0_2
-                'amning' op_0_3 'amoused' op_0_2 'amouses' op_0_2 'amousing' op_0_3 'ampest' op_0_3 'ampler' op_0_1
-                'analing' op_0_3 'anelling' op_0_4 'aner' op_1_2 'anest' op_1_3 'angest' op_0_2 'angings' op_0_4
-                'angoing' op_0_3 'aniels' op_0_1 'aning' op_1_3 'anings' op_1_4 'anneling' op_0_3 'annings' op_1_5
-                'anoed' op_0_1 'anos' op_0_1 'anss' op_1_2 'aohs' op_0_1 'aolers' op_0_1 'apcs' op_0_1
-                'apest' op_1_3 'apsi' op_0_1 'aqs' op_1_1 'arabs' op_0_1 'arbed' op_0_2 'arced' op_0_2
-                'arcer' op_0_1 'arcing' op_0_3 'arcs' op_0_1 'areas' op_0_1 'ared' op_0_1 'arest' op_1_3
-                'aretted' op_0_1 'arfer' op_0_2 'arfest' op_0_3 'arger' op_0_1 'arioting' op_0_3 'aritas' op_0_1
-                'arkins' op_0_1 'arlands' op_0_1 'armes' op_0_1 'arnt' op_0_1 'aroled' op_0_1 'arolled' op_0_3
-                'arolling' op_0_4 'arshed' op_0_2 'arther' op_1_4 'arthest' op_1_5 'asars' op_0_1 'ashings' op_0_4
-                'asonings' op_0_4 'assest' op_1_4 'astoned' op_0_2 'astoning' op_0_3 'astored' op_0_2 'astoring' op_0_3
-                'atas' op_0_1 'atenest' op_1_5 'atest' op_0_2 'athises' op_0_1 'aubed' op_0_2 'auled' op_0_2
-                'auling' op_0_3 'aunter' op_0_2 'avest' op_0_2 'awd' op_1_1 'awings' op_1_4 'azas' op_0_1
-                'azeed' op_0_2 'azoned' op_0_2 'badder' op_0_3 'baed' op_0_1 'baes' op_0_1 'baked' op_0_1
-                'balder' op_0_2 'banged' op_0_2 'banging' op_0_3 'bankers' op_0_1 'bannered' op_0_2 'barbies' op_0_1
-                'barer' op_0_1 'barest' op_0_2 'baser' op_0_1 'basted' op_0_1 'batoned' op_0_2 'batoning' op_0_3
-                'battened' op_0_2 'bayous' op_0_1 'bbas' op_0_1 'bbed' op_2_3 'bbering' op_0_3 'bbest' op_2_4
-                'bbing' op_2_4 'bbis' op_0_1 'beaded' op_0_2 'beaten' op_0_2 'beddings' op_0_5 'belies' op_0_1
-                'belled' op_0_3 'belles' op_0_1 'belling' op_0_4 'benner' op_0_3 'berer' op_0_2 'berest' op_0_3
-                'best' op_2_3 'beyers' op_0_1 'bezes' op_0_2 'bidden' op_0_3 'bigger' op_0_3 'bises' op_0_2
-                'bishing' op_0_3 'bited' op_0_2 'bleeds' op_0_1 'bleming' op_0_3 'blest' op_0_2 'bliged' op_0_1
-                'blinder' op_0_2 'blos' op_0_1 'blown' op_0_1 'bogger' op_0_3 'bogies' op_0_1 'boilers' op_0_1
-                'bolder' op_0_2 'boled' op_0_2 'boling' op_0_3 'boned' op_0_1 'boos' op_0_1 'bordered' op_0_2
-                'borned' op_0_2 'borner' op_0_2 'bounds' op_0_1 'boured' op_0_2 'bowens' op_0_1 'bpos' op_0_1
-                'branders' op_0_1 'brawls' op_0_1 'breaded' op_0_2 'breas' op_0_1 'brochs' op_0_1 'brookes' op_0_1
-                'brupted' op_0_2 'btaining' op_0_3 'btler' op_0_1 'buffing' op_0_3 'bumed' op_0_2 'bummer' op_0_3
-                'bunged' op_0_2 'buntings' op_0_4 'burged' op_0_2 'burging' op_0_3 'burked' op_0_1 'buses' op_0_2
-                'bussed' op_0_3 'bussing' op_0_4 'byed' op_0_1 'bysses' op_0_2 'byways' op_0_1 'cached' op_0_1
-                'caches' op_0_1 'caddied' op_0_1 'cafs' op_0_1 'caked' op_0_1 'calmers' op_0_1 'calming' op_0_3
-                'calves' op_0_1 'caned' op_0_1 'canoes' op_0_1 'caped' op_0_1 'cargos' op_0_1 'castings' op_0_4
-                'cbds' op_0_1 'ccas' op_0_1 'cced' op_2_3 'ccented' op_0_2 'ccing' op_2_4 'ccouring' op_0_3
-                'ccustoms' op_0_1 'cdos' op_0_1 'ceeded' op_0_2 'celeted' op_0_2 'celled' op_0_3 'cened' op_0_1
-                'ceos' op_0_1 'cerest' op_0_2 'ceroses' op_0_2 'certs' op_0_1 'cest' op_1_2 'cestored' op_0_2
-                'chaired' op_0_2 'changed' op_0_1 'chars' op_0_1 'chas' op_0_1 'chening' op_0_3 'ches' op_1_2
-                'chieves' op_0_1 'chines' op_0_1 'choes' op_0_2 'chos' op_0_1 'chted' op_0_2 'cias' op_0_1
-                'cilled' op_0_3 'cilling' op_0_4 'ckeyes' op_0_1 'ckos' op_0_1 'cleated' op_0_1 'cluses' op_0_1
-                'cobbs' op_0_1 'coded' op_0_1 'coes' op_1_2 'coffing' op_0_3 'colder' op_0_2 'coled' op_0_2
-                'coling' op_0_3 'colled' op_0_3 'comas' op_0_1 'comed' op_0_1 'comest' op_0_3 'conses' op_0_2
-                'coped' op_0_1 'cordered' op_0_2 'cored' op_0_1 'cotted' op_0_2 'cotting' op_0_3 'coured' op_0_2
-                'courges' op_0_1 'coyer' op_0_2 'cpus' op_0_1 'crabs' op_0_1 'crawls' op_0_1 'crees' op_0_1
-                'creted' op_0_1 'cruder' op_0_1 'cted' op_1_2 'cuffing' op_0_3 'curbed' op_0_2 'curbing' op_0_3
-                'cuter' op_0_1 'daches' op_0_1 'daddying' op_0_3 'daining' op_0_3 'daled' op_0_2 'daling' op_0_3
-                'dalled' op_0_3 'dalling' op_0_4 'damed' op_0_2 'dames' op_0_1 'damper' op_0_2 'daner' op_0_1
-                'danest' op_0_2 'darker' op_0_2 'dbutting' op_0_3 'dded' op_2_3 'ddest' op_2_4 'dding' op_2_4
-                'deaded' op_0_2 'deader' op_0_2 'deafs' op_0_1 'dearer' op_0_2 'deas' op_0_1 'ded' op_2_2
-                'deeded' op_0_2 'deeper' op_0_2 'delled' op_0_3 'delling' op_0_4 'denser' op_0_1 'deos' op_0_1
-                'derest' op_0_3 'dest' op_2_3 'deviling' op_0_3 'dgies' op_0_1 'dhas' op_0_1 'dhered' op_0_1
-                'dhis' op_0_1 'dider' op_0_2 'dieux' op_0_1 'dimed' op_0_1 'dimmer' op_0_3 'dinged' op_0_2
-                'direst' op_0_2 'dironing' op_0_3 'disced' op_0_2 'dishing' op_0_3 'dissed' op_0_3 'disses' op_0_3
-                'dissing' op_0_4 'dleys' op_0_1 'dmas' op_0_1 'dmost' op_2_4 'dnt' op_2_2 'does' op_1_2
-                'dolas' op_0_1 'domed' op_0_1 'donors' op_0_1 'doos' op_0_1 'doped' op_0_1 'doper' op_0_1
-                'dored' op_0_1 'douches' op_0_1 'dounds' op_0_1 'dpas' op_0_1 'drawls' op_0_1 'drawn' op_0_1
-                'dreader' op_0_2 'dren' op_2_3 'dsomed' op_0_1 'dtracked' op_0_2 'duded' op_0_1 'duetted' op_0_3
-                'dumber' op_0_2 'duped' op_0_1 'dused' op_0_2 'duses' op_0_2 'dusing' op_0_3 'dyed' op_0_1
-                'eafer' op_0_2 'eafest' op_0_3 'eafing' op_0_3 'eakings' op_0_4 'ealed' op_0_2 'ealing' op_0_3
-                'ealised' op_0_1 'ealt' op_0_1 'eamed' op_0_2 'eanders' op_0_1 'eaper' op_0_2 'eaping' op_0_3
-                'eapt' op_0_1 'eared' op_0_2 'earles' op_0_1 'eatest' op_0_3 'eathens' op_0_1 'eaus' op_0_1
-                'eavored' op_0_2 'eavoured' op_0_2 'ebae' op_0_1 'eballing' op_0_3 'ebbest' op_0_3 'ebbing' op_0_3
-                'ebler' op_0_1 'ebrae' op_0_1 'ebucks' op_0_1 'ebuted' op_0_2 'ebuting' op_0_3 'ecamping' op_0_3
-                'echies' op_0_1 'ecording' op_0_3 'ecovered' op_0_2 'ecrates' op_0_1 'ecreed' op_0_1 'ed' op_2_1
-                'eded' op_0_1 'edias' op_0_1 'edn' op_1_1 'edone' op_0_2 'edoomed' op_0_2 'edos' op_0_1
-                'eening' op_0_3 'eenings' op_0_4 'eerest' op_0_3 'eest' op_1_2 'eeter' op_0_2 'eeties' op_0_1
-                'efest' op_1_3 'effing' op_0_3 'efiting' op_0_3 'egas' op_0_1 'eggs' op_0_1 'egos' op_0_1
-                'egrees' op_0_1 'egros' op_0_1 'ehooves' op_0_1 'eigned' op_0_2 'eigning' op_0_3 'eimers' op_0_1
-                'eined' op_0_2 'eining' op_0_3 'elcos' op_0_1 'eldest' op_0_2 'eled' op_1_2 'elessed' op_0_2
-                'eleted' op_0_1 'elevens' op_0_1 'eliced' op_0_2 'elicing' op_0_3 'elied' op_0_1 'eling' op_1_3
-                'ellised' op_0_2 'ellower' op_0_2 'elming' op_0_3 'emas' op_0_1 'emises' op_0_1 'emored' op_0_2
-                'emoring' op_0_3 'emoter' op_0_1 'enar' op_1_2 'enat' op_1_2 'enciled' op_0_2 'enderer' op_0_2
-                'enest' op_1_3 'enies' op_0_1 'enjoined' op_0_2 'enmost' op_1_4 'enss' op_1_2 'eoes' op_1_2
-                'epainted' op_0_2 'epairing' op_0_3 'epealing' op_0_3 'epest' op_1_3 'eracted' op_0_2 'eralled' op_0_3
-                'eralling' op_0_4 'erawed' op_0_1 'erbanks' op_0_1 'erbed' op_0_2 'ereases' op_0_2 'ereed' op_0_1
-                'erees' op_0_1 'erilled' op_0_3 'eriting' op_0_3 'eroned' op_0_1 'erouted' op_0_1 'erres' op_0_1
-                'errupted' op_0_2 'erself' op_1_4 'erser' op_0_1 'erupted' op_0_2 'eruses' op_0_1 'esars' op_0_1
-                'escented' op_0_2 'esces' op_0_1 'esos' op_0_1 'estas' op_0_1 'etae' op_0_1 'etalled' op_0_3
-                'etalling' op_0_4 'etas' op_0_1 'eted' op_1_2 'etended' op_0_2 'ethed' op_0_1 'etined' op_0_2
-                'etings' op_1_4 'etining' op_0_3 'etracted' op_0_2 'etricked' op_0_3 'ettos' op_0_1 'eutics' op_0_1
-                'evas' op_0_1 'evented' op_0_2 'everer' op_0_1 'evives' op_0_1 'ewelled' op_0_3 'ewelling' op_0_4
-                'ewest' op_1_3 'ewises' op_0_2 'ewn' op_1_1 'ewsed' op_0_2 'ewses' op_0_2 'ewsing' op_0_3
-                'eyll' op_1_2 'fabber' op_0_3 'fader' op_0_1 'fadest' op_0_2 'fainter' op_0_2 'faked' op_0_1
-                'fallen' op_0_2 'fames' op_0_1 'faned' op_0_1 'fanged' op_0_2 'fanging' op_0_3 'farced' op_0_1
-                'fas' op_1_1 'faster' op_0_2 'fattened' op_0_2 'fatter' op_0_3 'favoring' op_0_3 'feater' op_0_2
-                'fed' op_2_2 'feited' op_0_2 'feted' op_0_1 'fetimes' op_0_1 'fewer' op_0_2 'ffest' op_1_3
-                'ffeted' op_0_2 'ffined' op_0_2 'ffining' op_0_3 'fforting' op_0_3 'fias' op_0_1 'ficked' op_0_3
-                'ficking' op_0_4 'finer' op_0_1 'fired' op_0_1 'fishing' op_0_3 'fited' op_0_2 'fitter' op_0_3
-                'fixt' op_0_1 'flanged' op_0_1 'flatter' op_0_3 'flected' op_0_2 'fleurs' op_0_1 'flipper' op_0_3
-                'floes' op_0_1 'flooded' op_0_2 'flowered' op_0_2 'fonder' op_0_2 'fonting' op_0_3 'fos' op_1_1
-                'founds' op_0_1 'fowler' op_0_2 'frailer' op_0_2 'freed' op_0_1 'freer' op_0_1 'frees' op_0_1
-                'ftas' op_0_1 'fted' op_1_2 'ftener' op_0_2 'gae' op_1_1 'gaining' op_0_3 'galas' op_0_1
-                'galias' op_0_1 'galis' op_0_1 'games' op_0_1 'ganders' op_0_1 'ganelles' op_0_1 'ganged' op_0_2
-                'ganging' op_0_3 'ganised' op_0_1 'gaped' op_0_1 'gardened' op_0_2 'gared' op_0_2 'gases' op_0_2
-                'gassed' op_0_3 'gasser' op_0_3 'gasses' op_0_3 'gassing' op_0_4 'gayer' op_0_2 'gelled' op_0_3
-                'gelling' op_0_4 'geos' op_0_1 'gerer' op_0_2 'gerest' op_0_3 'gest' op_2_3 'ggards' op_0_1
-                'gged' op_2_3 'ggest' op_2_4 'ggies' op_0_1 'gging' op_2_4 'gher' op_1_2 'gicked' op_0_3
-                'gicking' op_0_4 'gidas' op_0_1 'ginnings' op_0_5 'gited' op_0_2 'givings' op_0_1 'gleys' op_0_1
-                'glidest' op_0_2 'glos' op_0_1 'gmas' op_0_1 'gnest' op_1_3 'gnored' op_0_1 'goes' op_1_2
-                'goldened' op_0_2 'goofed' op_0_2 'goos' op_0_1 'gored' op_0_1 'gpied' op_0_1 'gpies' op_0_1
-                'grabs' op_0_1 'gramed' op_0_2 'graming' op_0_3 'gred' op_0_1 'griming' op_0_3 'grined' op_0_2
-                'growling' op_0_3 'gthens' op_0_1 'guering' op_0_3 'gurus' op_0_1 'guses' op_0_2 'gutans' op_0_1
-                'haches' op_0_1 'hafed' op_0_1 'hailer' op_0_2 'haining' op_0_3 'hais' op_0_1 'haken' op_0_1
-                'halled' op_0_3 'halling' op_0_4 'halos' op_0_1 'halted' op_0_2 'handers' op_0_1 'hanging' op_0_3
-                'haped' op_0_1 'hapses' op_0_2 'harder' op_0_2 'harlies' op_0_1 'harped' op_0_2 'hasted' op_0_1
-                'healings' op_0_4 'heard' op_0_1 'hearings' op_0_4 'heated' op_0_2 'hed' op_2_2 'heffed' op_0_3
-                'heffing' op_0_4 'helped' op_0_2 'hemed' op_0_1 'herches' op_0_1 'herfords' op_0_1 'heros' op_0_1
-                'herts' op_0_1 'hest' op_2_3 'heyre' op_0_2 'hias' op_0_1 'hicker' op_0_2 'hilies' op_0_2
-                'himed' op_0_1 'hinder' op_0_2 'hindus' op_0_1 'hinner' op_0_3 'hintings' op_0_4 'hired' op_0_1
-                'hishing' op_0_3 'hiter' op_0_1 'hizzed' op_0_3 'hlias' op_0_1 'hlighted' op_0_2 'hmas' op_0_1
-                'hmmmm' op_0_2 'hokings' op_0_1 'hollower' op_0_2 'hom' op_1_1 'homed' op_0_1 'honed' op_0_1
-                'hooners' op_0_1 'hoos' op_0_1 'hootings' op_0_4 'hoped' op_0_1 'horter' op_0_2 'hotter' op_0_3
-                'hounds' op_0_1 'hown' op_0_1 'hreaded' op_0_2 'hreated' op_0_2 'hredding' op_0_4 'hrees' op_0_1
-                'hroes' op_0_1 'hroned' op_0_1 'hrown' op_0_1 'hties' op_0_1 'htways' op_0_1 'huger' op_0_1
-                'huis' op_0_1 'hymed' op_0_1 'iae' op_1_1 'ialed' op_0_2 'ialing' op_0_3 'ialled' op_0_3
-                'ialling' op_0_4 'iased' op_0_2 'iases' op_0_2 'iasing' op_0_3 'iassed' op_0_3 'ibeling' op_0_3
-                'ibms' op_0_1 'ibused' op_0_2 'ibusing' op_0_3 'icas' op_0_1 'icensed' op_0_1 'iceros' op_0_1
-                'icher' op_0_2 'icited' op_0_2 'ickened' op_0_2 'ickies' op_0_1 'icos' op_0_1 'icter' op_0_2
-                'iddies' op_0_1 'ided' op_0_1 'idos' op_0_1 'idowing' op_0_3 'iening' op_0_3 'iercer' op_0_1
-                'ieus' op_0_1 'ifis' op_0_1 'ifuller' op_0_3 'ifullest' op_0_4 'iggings' op_1_5 'igms' op_0_1
-                'ihaded' op_0_2 'ihading' op_0_3 'iiis' op_0_1 'iked' op_0_1 'ikest' op_0_2 'ildings' op_0_4
-                'ileys' op_0_1 'ilipses' op_0_3 'ilored' op_0_2 'iloring' op_0_3 'ilos' op_0_1 'ilways' op_0_1
-                'imanding' op_0_3 'imest' op_0_2 'impasses' op_0_1 'imper' op_0_2 'impest' op_0_3 'imums' op_0_1
-                'inaling' op_0_3 'inalised' op_0_1 'indering' op_0_3 'indies' op_0_1 'ined' op_0_1 'inest' op_0_2
-                'infilled' op_0_2 'ing' op_3_3 'inging' op_0_3 'inis' op_0_1 'innes' op_0_1 'inored' op_0_2
-                'inos' op_0_1 'inses' op_0_2 'intents' op_0_1 'inused' op_0_2 'iolas' op_0_1 'ios' op_1_1
-                'ioted' op_0_2 'iouses' op_0_2 'ipest' op_0_2 'iphoning' op_0_3 'ipos' op_0_1 'iposted' op_0_1
-                'ippies' op_0_1 'ippings' op_1_5 'iquer' op_0_1 'iquest' op_0_2 'iralled' op_0_3 'irder' op_0_2
-                'irees' op_0_1 'irest' op_1_3 'irises' op_0_2 'irising' op_0_3 'irmer' op_0_2 'irreled' op_0_2
-                'irrings' op_1_5 'irsted' op_0_2 'iscing' op_0_3 'iseling' op_0_3 'isen' op_0_1 'istas' op_0_1
-                'istening' op_0_3 'istoned' op_0_2 'istoning' op_0_3 'isuses' op_0_1 'itae' op_0_1 'itared' op_0_2
-                'itaring' op_0_3 'itected' op_0_2 'itest' op_0_2 'ithed' op_0_1 'iticked' op_0_3 'iticking' op_0_4
-                'itos' op_0_1 'ittened' op_0_2 'ittening' op_0_3 'ittings' op_1_5 'iuses' op_0_2 'ivas' op_0_1
-                'iven' op_0_1 'iveted' op_0_2 'ivider' op_0_2 'ivoted' op_0_2 'ivoting' op_0_3 'iwis' op_0_1
-                'izarded' op_0_2 'izzes' op_1_3 'jabis' op_0_1 'jaked' op_0_1 'jamas' op_0_1 'janis' op_0_1
-                'jointed' op_0_2 'jousting' op_0_3 'kalled' op_0_3 'kalling' op_0_4 'kas' op_1_1 'kaxed' op_0_1
-                'keas' op_0_1 'ked' op_2_2 'kedest' op_2_5 'kennings' op_0_1 'kest' op_2_3 'ketings' op_0_1
-                'khas' op_0_1 'kiffing' op_0_3 'killings' op_0_4 'kinder' op_0_2 'kinged' op_0_2 'kippings' op_0_1
-                'kis' op_1_1 'kked' op_2_3 'kking' op_2_4 'kneed' op_0_1 'knotting' op_0_4 'kpointed' op_0_2
-                'krised' op_0_2 'krises' op_0_2 'krising' op_0_3 'kroner' op_0_1 'krupted' op_0_2 'kses' op_2_3
-                'kstairs' op_0_1 'kties' op_0_1 'lacker' op_0_2 'laden' op_0_1 'ladens' op_0_2 'lae' op_1_1
-                'lainer' op_0_2 'laked' op_0_1 'lamas' op_0_1 'lamer' op_0_1 'lames' op_0_1 'lammer' op_0_3
-                'lamoured' op_0_2 'landers' op_0_1 'laned' op_0_1 'laner' op_0_1 'lanest' op_0_2 'langed' op_0_2
-                'langer' op_0_2 'langest' op_0_3 'langing' op_0_3 'lanis' op_0_1 'lantas' op_0_1 'lantes' op_0_1
-                'lastings' op_0_1 'later' op_0_1 'lauding' op_0_3 'laughts' op_0_1 'lavas' op_0_1 'lavs' op_0_1
-                'lbed' op_1_2 'lberts' op_0_1 'lbos' op_0_1 'lcanoes' op_0_2 'ldas' op_0_1 'ldening' op_0_3
-                'ldies' op_0_1 'leaded' op_0_2 'leadings' op_0_4 'leaker' op_0_2 'leanings' op_0_1 'leant' op_0_1
-                'learer' op_0_2 'learings' op_0_4 'leas' op_0_1 'leated' op_0_2 'leaux' op_0_1 'leeker' op_0_2
-                'leles' op_0_1 'lematics' op_0_1 'lendings' op_0_4 'lener' op_0_2 'lensed' op_0_2 'lenses' op_0_2
-                'lensing' op_0_3 'leos' op_0_1 'leros' op_0_1 'lerts' op_0_1 'leses' op_0_2 'lest' op_2_3
-                'leter' op_0_2 'levered' op_0_2 'leverer' op_0_2 'leverest' op_0_3 'levering' op_0_3 'lfies' op_0_1
-                'lfilled' op_0_3 'lfilling' op_0_4 'lgrimed' op_0_2 'libus' op_0_1 'liches' op_0_1 'lickings' op_0_4
-                'liens' op_0_1 'lighter' op_0_2 'limas' op_0_1 'limed' op_0_1 'limer' op_0_1 'linans' op_0_1
-                'lingest' op_0_3 'lishing' op_0_3 'lisses' op_0_1 'liter' op_0_1 'lither' op_0_1 'littles' op_0_1
-                'lkies' op_0_1 'llacking' op_0_4 'lladed' op_0_2 'llading' op_0_3 'llaing' op_0_3 'llared' op_0_2
-                'llas' op_0_1 'lled' op_1_2 'lleys' op_0_1 'llias' op_0_1 'llinated' op_0_1 'lling' op_1_3
-                'llingest' op_1_6 'llos' op_0_1 'loded' op_0_1 'loes' op_1_2 'lomas' op_0_1 'londer' op_0_2
-                'londes' op_0_1 'loned' op_0_1 'lored' op_0_1 'lories' op_0_1 'loser' op_0_1 'losings' op_0_1
-                'loted' op_0_2 'lowered' op_0_4 'lowsing' op_0_3 'lpses' op_0_2 'lsars' op_0_1 'lseas' op_0_1
-                'ltas' op_0_1 'lted' op_1_2 'ltis' op_0_1 'ltos' op_0_1 'luded' op_0_1 'luer' op_0_1
-                'luest' op_0_2 'luffer' op_0_2 'luffing' op_0_3 'lunter' op_0_2 'lused' op_0_2 'luses' op_0_2
-                'lusher' op_0_2 'lusing' op_0_3 'lussed' op_0_3 'lussing' op_0_4 'lynching' op_0_3 'madams' op_0_1
-                'madder' op_0_3 'mahawks' op_0_1 'maiding' op_0_3 'maining' op_0_3 'makin' op_0_2 'maled' op_0_2
-                'maling' op_0_3 'malis' op_0_1 'maller' op_0_2 'mamas' op_0_1 'manders' op_0_1 'manias' op_0_1
-                'mappings' op_0_5 'maris' op_0_1 'marter' op_0_2 'masoning' op_0_3 'mayas' op_0_1 'mbated' op_0_2
-                'mbating' op_0_3 'mbed' op_1_2 'mbies' op_0_1 'mbolling' op_0_4 'mbos' op_0_1 'mbred' op_0_1
-                'meant' op_0_1 'med' op_2_2 'meeker' op_0_2 'melled' op_0_3 'mening' op_0_3 'menis' op_0_1
-                'menser' op_0_1 'menus' op_0_1 'meos' op_0_1 'merer' op_0_1 'merest' op_0_2 'merited' op_0_2
-                'mest' op_2_3 'mias' op_0_1 'micked' op_0_3 'micking' op_0_4 'middens' op_0_1 'mider' op_0_2
-                'migas' op_0_1 'mighter' op_0_2 'milder' op_0_2 'minged' op_0_2 'minoids' op_0_1 'mired' op_0_1
-                'miris' op_0_1 'mishing' op_0_3 'mited' op_0_2 'mithed' op_0_2 'mithing' op_0_3 'mmae' op_0_1
-                'mmas' op_0_1 'mmed' op_2_3 'mmest' op_2_4 'mming' op_2_4 'mmured' op_0_1 'mnae' op_0_1
-                'mndest' op_1_4 'moded' op_0_1 'moes' op_1_2 'mondes' op_0_1 'monest' op_0_3 'monses' op_0_2
-                'moothed' op_0_2 'moothing' op_0_3 'mos' op_1_1 'motest' op_0_2 'mothered' op_0_2 'mottos' op_0_1
-                'mounds' op_0_1 'mounties' op_0_1 'mouring' op_0_3 'mourned' op_0_2 'mown' op_0_1 'mpires' op_0_1
-                'mpos' op_0_1 'mposited' op_0_1 'mptus' op_0_1 'msayers' op_0_1 'mugger' op_0_3 'munis' op_0_1
-                'mured' op_0_2 'musings' op_0_1 'mussels' op_0_1 'mzas' op_0_1 'nados' op_0_1 'naired' op_0_1
-                'naled' op_0_2 'nalled' op_0_3 'nalling' op_0_4 'names' op_0_1 'namis' op_0_1 'namites' op_0_1
-                'nappings' op_0_5 'nas' op_1_1 'nawings' op_0_1 'nazim' op_0_1 'ncas' op_0_1 'ncelling' op_0_4
-                'nchies' op_0_1 'nchoring' op_0_3 'nchus' op_0_1 'ncos' op_0_1 'ndanes' op_0_1 'ndared' op_0_2
-                'ndaring' op_0_3 'ndas' op_0_1 'ndaus' op_0_1 'nderlies' op_0_1 'ndited' op_0_2 'ndone' op_0_2
-                'ndored' op_0_2 'ndoring' op_0_3 'ndos' op_0_1 'neaded' op_0_2 'nearer' op_0_2 'neas' op_0_1
-                'neater' op_0_2 'necas' op_0_1 'ned' op_2_2 'nelled' op_0_3 'nellings' op_0_5 'neos' op_0_1
-                'nesed' op_0_2 'neses' op_0_2 'nesias' op_0_1 'nesing' op_0_3 'newer' op_0_2 'nflicted' op_0_2
-                'nfounded' op_0_2 'ngos' op_0_1 'nhas' op_0_1 'nicer' op_0_1 'niched' op_0_1 'niches' op_0_1
-                'nicked' op_0_3 'nicking' op_0_4 'nifed' op_0_1 'nighted' op_0_2 'niped' op_0_1 'nisced' op_0_1
-                'nishing' op_0_3 'njos' op_0_1 'nnae' op_0_1 'nned' op_2_3 'nnelling' op_0_4 'nnest' op_2_4
-                'nning' op_2_4 'nnised' op_0_2 'nnises' op_0_2 'nnising' op_0_3 'noas' op_0_1 'nobos' op_0_1
-                'noes' op_1_2 'noped' op_0_1 'nouring' op_0_3 'npointed' op_0_2 'nselled' op_0_3 'nselling' op_0_4
-                'nsigned' op_0_2 'nsigning' op_0_3 'nstilled' op_0_3 'nsused' op_0_2 'nsusing' op_0_3 'nted' op_1_2
-                'ntelled' op_0_3 'ntelling' op_0_4 'nthemed' op_0_2 'ntheming' op_0_3 'nthetics' op_0_1 'ntied' op_0_1
-                'ntler' op_0_1 'ntracted' op_0_2 'ntrics' op_0_1 'nuded' op_0_1 'nuder' op_0_1 'nugger' op_0_3
-                'nulled' op_0_3 'nulling' op_0_4 'number' op_0_2 'nundated' op_0_1 'nuses' op_0_2 'nusing' op_0_3
-                'nuter' op_0_1 'nvases' op_0_2 'nveloped' op_0_1 'nvened' op_0_1 'nzas' op_0_1 'oaded' op_0_2
-                'oader' op_0_2 'oalas' op_0_1 'oaled' op_0_2 'oaler' op_0_2 'oalest' op_0_3 'oalies' op_0_1
-                'oaling' op_0_3 'oamed' op_0_2 'oared' op_0_2 'oarser' op_0_1 'oated' op_0_2 'oathed' op_0_1
-                'obering' op_0_3 'obias' op_0_1 'obler' op_0_1 'ockes' op_0_1 'ocos' op_0_1 'ocused' op_0_2
-                'ocuses' op_0_2 'ocusing' op_0_3 'odas' op_0_1 'odis' op_0_1 'odwards' op_0_1 'oed' op_2_2
-                'offering' op_0_3 'ofounder' op_0_2 'ofter' op_0_2 'oged' op_1_2 'oging' op_1_3 'ogos' op_0_1
-                'ohered' op_0_1 'ohols' op_0_1 'oicer' op_0_1 'oided' op_0_2 'oidered' op_0_2 'oiding' op_0_3
-                'oiled' op_0_2 'oiling' op_0_3 'oined' op_0_2 'oining' op_0_3 'oited' op_0_2 'oked' op_0_1
-                'okening' op_0_3 'okied' op_0_1 'okies' op_0_1 'okings' op_1_4 'olastics' op_0_1 'oler' op_1_2
-                'olers' op_1_3 'oleted' op_0_1 'olicking' op_0_4 'olined' op_0_2 'olining' op_0_3 'olises' op_0_2
-                'olos' op_0_1 'omantics' op_0_1 'omest' op_0_2 'ominos' op_0_1 'omises' op_0_1 'ompacted' op_0_2
-                'omys' op_0_1 'onastics' op_0_1 'onbills' op_0_1 'ondoned' op_0_1 'onformed' op_0_2 'onged' op_0_2
-                'onger' op_0_2 'onias' op_0_1 'oning' op_1_3 'onsed' op_0_2 'ontended' op_0_2 'onused' op_0_2
-                'onvented' op_0_2 'ooder' op_0_2 'oodest' op_0_3 'ooings' op_1_4 'ooked' op_0_2 'ookier' op_0_1
-                'ookiest' op_0_2 'ooking' op_0_3 'ooled' op_0_2 'ooling' op_0_3 'ooner' op_0_2 'oonest' op_0_3
-                'oorer' op_0_2 'oorest' op_0_3 'ooser' op_0_1 'ooted' op_0_2 'oothed' op_0_1 'oother' op_0_2
-                'oovering' op_0_3 'opening' op_0_3 'opest' op_0_2 'opsed' op_0_2 'opses' op_0_2 'opsing' op_0_3
-                'oquer' op_0_1 'oquest' op_0_2 'orbed' op_0_2 'ordoned' op_0_2 'oreas' op_0_1 'orgos' op_0_1
-                'orises' op_0_2 'ormas' op_0_1 'ormoned' op_0_1 'ornest' op_0_3 'orser' op_0_1 'orst' op_0_1
-                'orties' op_0_1 'orused' op_0_2 'orusing' op_0_3 'orwards' op_0_1 'osos' op_0_1 'osser' op_0_2
-                'ossiers' op_0_1 'otalled' op_0_3 'otalling' op_0_4 'otas' op_0_1 'otoped' op_0_1 'otos' op_0_1
-                'ouder' op_0_2 'oudest' op_0_3 'oued' op_1_2 'ouled' op_0_2 'ouler' op_0_2 'ouling' op_0_3
-                'oull' op_1_2 'ouned' op_0_2 'ounger' op_0_2 'ouning' op_0_3 'ourest' op_0_3 'outed' op_0_2
-                'outest' op_0_3 'outing' op_0_3 'outta' op_0_2 'ouve' op_1_2 'ovas' op_0_1 'ovies' op_0_1
-                'owelled' op_0_3 'owest' op_1_3 'oyas' op_0_1 'oyings' op_1_4 'oyos' op_0_1 'pacas' op_0_1
-                'paches' op_0_1 'pae' op_1_1 'pagnes' op_0_1 'paining' op_0_3 'paler' op_0_1 'palis' op_0_1
-                'palled' op_0_3 'palling' op_0_4 'palmers' op_0_1 'palming' op_0_3 'paned' op_0_1 'panged' op_0_2
-                'panging' op_0_3 'papas' op_0_1 'parer' op_0_1 'parest' op_0_2 'parmas' op_0_1 'parroted' op_0_2
-                'parrots' op_0_1 'pasted' op_0_1 'patias' op_0_1 'pazes' op_0_2 'pdas' op_0_1 'peares' op_0_1
-                'peas' op_0_1 'peated' op_0_2 'ped' op_2_2 'pelled' op_0_3 'pelling' op_0_4 'pellings' op_0_4
-                'penos' op_0_1 'perber' op_0_2 'perts' op_0_1 'peted' op_0_1 'phas' op_0_1 'phds' op_0_1
-                'pias' op_0_1 'pinged' op_0_2 'pinker' op_0_2 'pinnings' op_0_5 'piped' op_0_1 'pired' op_0_1
-                'pis' op_1_1 'plest' op_0_2 'pleted' op_0_1 'pletest' op_0_2 'plighted' op_0_2 'poilers' op_0_1
-                'polas' op_0_1 'pondered' op_0_2 'poned' op_0_1 'ponging' op_0_3 'poped' op_0_1 'pored' op_0_1
-                'pounds' op_0_1 'poured' op_0_2 'pouring' op_0_3 'pped' op_2_3 'ppest' op_2_4 'pping' op_2_4
-                'ppliers' op_0_1 'ppos' op_0_1 'prawls' op_0_1 'pred' op_0_1 'preed' op_0_1 'prees' op_0_1
-                'premed' op_0_1 'pris' op_0_1 'proofed' op_0_2 'prower' op_0_2 'prowling' op_0_3 'psias' op_0_1
-                'psus' op_0_1 'ptaining' op_0_3 'ptas' op_0_1 'pted' op_1_2 'ptoed' op_0_1 'ptoes' op_0_1
-                'punker' op_0_2 'purer' op_0_1 'pused' op_0_2 'puses' op_0_2 'pusing' op_0_3 'putted' op_0_2
-                'qis' op_1_1 'quae' op_0_1 'quelled' op_0_2 'quelling' op_0_3 'quited' op_0_1 'rabouts' op_0_1
-                'racians' op_0_1 'radays' op_0_1 'rados' op_0_1 'radys' op_0_1 'ragger' op_0_3 'raiding' op_0_3
-                'railings' op_0_4 'raining' op_0_3 'rairies' op_0_1 'raiter' op_0_2 'raked' op_0_1 'raled' op_0_2
-                'raling' op_0_3 'ralytics' op_0_1 'ramas' op_0_1 'rames' op_0_1 'ramics' op_0_1 'rampings' op_0_4
-                'rander' op_0_2 'randes' op_0_1 'raned' op_0_1 'rangered' op_0_2 'ranites' op_0_1 'ranker' op_0_2
-                'ransed' op_0_2 'ranses' op_0_2 'ransing' op_0_3 'raped' op_0_1 'rarer' op_0_1 'rarest' op_0_2
-                'raris' op_0_1 'ras' op_1_1 'rashings' op_0_1 'raver' op_0_1 'ravings' op_0_1 'rballed' op_0_3
-                'rballing' op_0_4 'rbering' op_0_3 'rberts' op_0_1 'rbis' op_0_1 'rbouring' op_0_3 'rcas' op_0_1
-                'rceled' op_0_2 'rcepted' op_0_2 'rcepting' op_0_3 'rchanted' op_0_2 'rcused' op_0_2 'rcuses' op_0_2
-                'rcusing' op_0_3 'rdening' op_0_3 'rdied' op_0_1 'rdies' op_0_1 'rdone' op_0_2 'rdoning' op_0_3
-                'rdos' op_0_1 'readings' op_0_4 'reater' op_0_2 'reathed' op_0_1 'rebes' op_0_1 'red' op_2_2
-                'redest' op_1_4 'reeded' op_0_2 'reefing' op_0_3 'reener' op_0_2 'reezers' op_0_1 'reffed' op_0_3
-                'reffing' op_0_4 'regone' op_0_2 'relled' op_0_3 'relling' op_0_4 'rened' op_0_1 'reos' op_0_1
-                'reros' op_0_1 'resher' op_0_2 'resides' op_0_1 'ressings' op_0_4 'reved' op_0_2 'revered' op_0_1
-                'reviled' op_0_1 'rewelled' op_0_2 'reyer' op_0_2 'rfered' op_0_1 'rgest' op_0_2 'rgined' op_0_2
-                'rgining' op_0_3 'rglared' op_0_2 'rglaring' op_0_3 'rglars' op_0_1 'rgone' op_0_2 'rheaded' op_0_2
-                'rheading' op_0_3 'rhines' op_0_1 'rialised' op_0_1 'rias' op_0_1 'ricker' op_0_2 'ridas' op_0_1
-                'riefer' op_0_2 'riffing' op_0_3 'riffins' op_0_1 'rigger' op_0_3 'righted' op_0_2 'righter' op_0_2
-                'riled' op_0_2 'riling' op_0_3 'rilles' op_0_1 'rimed' op_0_1 'rimers' op_0_1 'rimmer' op_0_3
-                'rimms' op_0_1 'riped' op_0_1 'riper' op_0_1 'rishing' op_0_3 'risker' op_0_2 'risoning' op_0_3
-                'risper' op_0_2 'ritics' op_0_1 'rled' op_1_2 'rleys' op_0_1 'rlicked' op_0_3 'rlicking' op_0_4
-                'rling' op_1_3 'rlinger' op_0_2 'rlours' op_0_1 'rminding' op_0_3 'rmis' op_0_1 'rmises' op_0_1
-                'rnaling' op_0_3 'rnested' op_0_2 'rnesting' op_0_3 'rnias' op_0_1 'rning' op_1_3 'rockings' op_0_4
-                'roded' op_0_1 'roes' op_1_2 'romas' op_0_1 'ronging' op_0_3 'roofing' op_0_3 'rooker' op_0_2
-                'roos' op_0_1 'roped' op_0_1 'ros' op_1_1 'rounds' op_0_1 'rparting' op_0_3 'rpest' op_1_3
-                'rralling' op_0_4 'rred' op_2_3 'rreting' op_0_3 'rring' op_2_4 'rrised' op_0_2 'rrises' op_0_2
-                'rrising' op_0_3 'rrower' op_0_2 'rruped' op_0_2 'rself' op_3_5 'rsevered' op_0_1 'rsher' op_0_2
-                'rsigned' op_0_2 'rsimmons' op_0_1 'rtakings' op_0_1 'rtared' op_0_2 'rtas' op_0_1 'rted' op_1_2
-                'rtos' op_0_1 'rtyred' op_0_2 'rtyring' op_0_3 'rubbings' op_0_1 'ruded' op_0_1 'ruelling' op_0_4
-                'ruer' op_0_1 'ruest' op_0_2 'ruggs' op_0_1 'ruses' op_0_2 'ruvians' op_0_1 'rvened' op_0_1
-                'rvenus' op_0_1 'rvives' op_0_1 'rwatered' op_0_2 'ryos' op_0_1 's' op_3_1 'sadder' op_0_3
-                'safed' op_0_1 'safer' op_0_1 'saked' op_0_1 'saken' op_0_1 'salas' op_0_1 'salled' op_0_3
-                'salling' op_0_4 'salming' op_0_3 'samis' op_0_1 'saner' op_0_1 'sanest' op_0_2 'santer' op_0_2
-                'saos' op_0_1 'sas' op_1_1 'savored' op_0_2 'savoring' op_0_3 'sawn' op_0_1 'scanned' op_0_3
-                'scerned' op_0_2 'sches' op_0_1 'schilds' op_0_1 'scos' op_0_1 'scours' op_0_1 'scuses' op_0_2
-                'seasoned' op_0_2 'seated' op_0_2 'seeming' op_0_3 'seen' op_0_1 'seined' op_0_1 'selected' op_0_2
-                'seos' op_0_1 'serts' op_0_1 'sest' op_1_2 'severest' op_0_2 'shades' op_0_1 'shaled' op_0_2
-                'shames' op_0_1 'sharper' op_0_2 'sharpers' op_0_3 'shas' op_0_1 'shes' op_1_2 'shilled' op_0_2
-                'shilling' op_0_3 'shines' op_0_1 'shis' op_0_1 'shoed' op_0_1 'shoped' op_0_2 'shoping' op_0_3
-                'shored' op_0_1 'shriller' op_0_2 'sicked' op_0_3 'sicking' op_0_4 'silled' op_0_3 'silling' op_0_4
-                'sined' op_0_2 'sining' op_0_3 'sired' op_0_1 'sises' op_0_2 'sited' op_0_2 'sitings' op_0_1
-                'skiller' op_0_2 'slicker' op_0_2 'slighted' op_0_2 'slimmer' op_0_3 'sloped' op_0_1 'slower' op_0_2
-                'smas' op_0_1 'smears' op_0_1 'smelled' op_0_2 'snaked' op_0_1 'snored' op_0_1 'soas' op_0_1
-                'sobbings' op_0_5 'soes' op_1_2 'somer' op_0_1 'sonest' op_0_3 'sorer' op_0_1 'sorest' op_0_2
-                'sounder' op_0_2 'sounds' op_0_1 'soured' op_0_2 'sourer' op_0_2 'souring' op_0_3 'sown' op_0_1
-                'spas' op_0_1 'spected' op_0_2 'specting' op_0_3 'spelling' op_0_3 'spest' op_1_3 'sphered' op_0_1
-                'spires' op_0_1 'sponged' op_0_1 'squalled' op_0_2 'squer' op_0_1 'squest' op_0_2 'ssacred' op_0_1
-                'ssailed' op_0_2 'ssailing' op_0_3 'ssars' op_0_1 'ssed' op_1_2 'sselled' op_0_3 'sselling' op_0_4
-                'sses' op_1_2 'ssest' op_1_3 'ssigned' op_0_2 'ssigning' op_0_3 'ssing' op_1_3 'ssled' op_0_1
-                'ssoning' op_0_3 'sss' op_1_1 'staches' op_0_1 'staining' op_0_3 'sted' op_1_2 'sticker' op_0_2
-                'stilles' op_0_1 'stmarks' op_0_1 'stored' op_0_1 'strolled' op_0_2 'sufis' op_0_1 'surae' op_0_1
-                'suses' op_0_2 'swapping' op_0_4 'syches' op_0_1 'synched' op_0_3 'tacos' op_0_1 'taikos' op_0_1
-                'taked' op_0_1 'taken' op_0_1 'talinas' op_0_1 'taling' op_0_3 'taller' op_0_2 'tamer' op_0_1
-                'tames' op_0_1 'tanders' op_0_1 'tandings' op_0_4 'tanged' op_0_2 'tanging' op_0_3 'tanis' op_0_1
-                'tankers' op_0_1 'tanner' op_0_3 'taped' op_0_1 'tappings' op_0_5 'tarker' op_0_2 'tarves' op_0_1
-                'tasted' op_0_1 'taxies' op_0_2 'taxis' op_0_1 'tdone' op_0_2 'teaded' op_0_2 'teaux' op_0_1
-                'teeper' op_0_2 'tenser' op_0_1 'terlands' op_0_1 'ternest' op_0_3 'test' op_2_3 'tgone' op_0_2
-                'tgrown' op_0_1 'thearts' op_0_1 'theed' op_0_1 'thinged' op_0_2 'thises' op_0_2 'thomed' op_0_2
-                'thoming' op_0_3 'thoned' op_0_2 'thoning' op_0_3 'thoring' op_0_3 'thorned' op_0_2 'thous' op_0_1
-                'tias' op_0_1 'tiffer' op_0_2 'tighter' op_0_2 'tilas' op_0_1 'timed' op_0_1 'timers' op_0_1
-                'tinged' op_0_2 'tired' op_0_1 'tlases' op_0_2 'tlest' op_0_2 'tleys' op_0_1 'tlighted' op_0_2
-                'toes' op_1_2 'toled' op_0_2 'toling' op_0_3 'toned' op_0_1 'tonging' op_0_3 'tonnes' op_0_1
-                'toos' op_0_1 'toured' op_0_2 'touring' op_0_3 'touter' op_0_2 'tpointed' op_0_2 'tramped' op_0_2
-                'tranches' op_0_1 'tranger' op_0_1 'travened' op_0_1 'treated' op_0_2 'tred' op_0_1 'treed' op_0_1
-                'trees' op_0_1 'tris' op_0_1 'trolled' op_0_3 'trolling' op_0_4 'tronised' op_0_1 'trots' op_0_1
-                'troubles' op_0_1 'truggles' op_0_1 'tsis' op_0_1 'ttaining' op_0_3 'ttas' op_0_1 'tted' op_2_3
-                'tterer' op_0_2 'tterest' op_0_3 'ttest' op_2_4 'tting' op_2_4 'ttoned' op_0_2 'ttoning' op_0_3
-                'tuded' op_0_1 'tuses' op_0_2 'tweets' op_0_1 'tzed' op_1_2 'tzes' op_1_2 'tzim' op_1_2
-                'uainter' op_0_2 'uaked' op_0_1 'ualed' op_0_2 'ualing' op_0_3 'ualled' op_0_3 'ualling' op_0_4
-                'uarer' op_0_1 'uarest' op_0_2 'uarreled' op_0_2 'uatter' op_0_3 'ubbings' op_1_5 'uberts' op_0_1
-                'ubted' op_0_2 'ucases' op_0_2 'ucuses' op_0_2 'udest' op_0_2 'udis' op_0_1 'udited' op_0_2
-                'udys' op_0_1 'ueathing' op_0_3 'ueerer' op_0_2 'uelled' op_0_3 'uellest' op_0_4 'uetted' op_0_1
-                'ugest' op_0_2 'ughted' op_0_2 'ugusted' op_0_2 'ugusting' op_0_3 'uicker' op_0_2 'uiler' op_0_2
-                'uired' op_0_1 'uishing' op_0_3 'uited' op_0_2 'uizzed' op_0_3 'uizzing' op_0_4 'uked' op_0_1
-                'ukos' op_0_1 'ulared' op_0_2 'ulas' op_0_1 'ulfing' op_0_3 'ulicked' op_0_3 'ulicking' op_0_4
-                'uller' op_0_2 'umaned' op_0_2 'umas' op_0_1 'umbering' op_0_3 'umed' op_0_1 'umoured' op_0_2
-                'umpeted' op_0_2 'umpeting' op_0_3 'unabled' op_0_1 'uned' op_0_1 'unitas' op_0_1 'unkies' op_0_1
-                'unneled' op_0_2 'unsurer' op_0_1 'untained' op_0_2 'uos' op_1_1 'upas' op_0_1 'uponed' op_0_2
-                'uponing' op_0_3 'urbans' op_0_1 'urcos' op_0_1 'ured' op_0_1 'ureed' op_0_1 'urest' op_0_2
-                'urkes' op_0_1 'urnes' op_0_1 'urter' op_0_2 'usae' op_0_1 'usest' op_1_3 'usker' op_0_2
-                'ussedest' op_0_5 'ussies' op_0_1 'ustlings' op_0_1 'utest' op_0_2 'utos' op_0_1 'uttings' op_1_5
-                'uuming' op_0_3 'uvres' op_0_1 'uyas' op_0_1 'vae' op_1_1 'vaguer' op_0_1 'valed' op_0_2
-                'valented' op_0_2 'valling' op_0_4 'valves' op_0_1 'varnas' op_0_1 'vased' op_0_2 'vasing' op_0_3
-                'vasses' op_0_3 'velled' op_0_3 'velles' op_0_1 'velling' op_0_4 'veloped' op_0_2 'vening' op_0_3
-                'verlands' op_0_1 'verts' op_0_1 'vetailed' op_0_2 'viled' op_0_2 'viler' op_0_1 'vilest' op_0_2
-                'villed' op_0_3 'vishing' op_0_3 'vocked' op_0_3 'vocking' op_0_4 'voes' op_1_2 'vos' op_1_1
-                'voured' op_0_2 'vouring' op_0_3 'voused' op_0_2 'vouses' op_0_2 'vousing' op_0_3 'vred' op_0_1
-                'vved' op_2_3 'vving' op_2_4 'wacker' op_0_2 'waining' op_0_3 'waives' op_0_1 'waked' op_0_1
-                'wallowed' op_0_2 'wanders' op_0_1 'waned' op_0_1 'wanged' op_0_2 'wanging' op_0_3 'wanings' op_0_1
-                'warmer' op_0_2 'wasted' op_0_1 'wathed' op_0_1 'wavings' op_0_1 'wbies' op_0_1 'weaker' op_0_2
-                'weated' op_0_2 'weatings' op_0_4 'webbing' op_0_4 'wed' op_2_2 'weeded' op_0_2 'weer' op_0_1
-                'wetter' op_0_3 'whacker' op_0_2 'whines' op_0_1 'whos' op_0_1 'whose' op_0_2 'wider' op_0_1
-                'widest' op_0_2 'wies' op_0_1 'wifter' op_0_2 'wilder' op_0_2 'willies' op_0_1 'windings' op_0_4
-                'winged' op_0_2 'wiped' op_0_1 'wired' op_0_1 'wiser' op_0_1 'wishing' op_0_3 'witts' op_0_1
-                'wkwards' op_0_1 'wled' op_1_2 'wling' op_1_3 'wning' op_1_3 'wolfing' op_0_3 'wonging' op_0_3
-                'woos' op_0_1 'worse' op_0_1 'wos' op_1_1 'wounds' op_0_1 'wracked' op_0_2 'wracking' op_0_3
-                'xanders' op_0_1 'xases' op_0_2 'xcelling' op_0_4 'xcepted' op_0_2 'xeced' op_0_2 'xecing' op_0_3
-                'xed' op_2_2 'xerts' op_0_1 'xes' op_2_2 'xied' op_1_2 'xited' op_0_2 'xpires' op_0_1
-                'xpos' op_0_1 'xted' op_1_2 'xtending' op_0_3 'xtolled' op_0_3 'xtracted' op_0_2 'yanged' op_0_2
-                'yanging' op_0_3 'ycer' op_1_2 'ycest' op_1_3 'yched' op_0_1 'yeas' op_0_1 'yed' op_2_2
-                'yelped' op_0_2 'yeses' op_0_2 'yessed' op_0_3 'yessing' op_0_4 'yest' op_2_3 'yked' op_0_1
-                'ylighted' op_0_2 'ymied' op_0_1 'ymies' op_0_1 'ymning' op_0_3 'ynching' op_0_4 'your' op_0_1
-                'yours' op_0_2 'yped' op_0_1 'ypos' op_0_1 'yred' op_0_1 'ysayers' op_0_1 'yve' op_2_2
-                'zerlands' op_0_1 'zeros' op_0_1 'zetted' op_0_1 'zinced' op_0_2 'zincing' op_0_3 'zinged' op_0_2
-                'zis' op_1_1 'zoned' op_0_1 'zoos' op_0_1 'zos' op_1_1 'zzas' op_0_1 'zzed' op_1_2
-                'zzes' op_1_2
+'abcs' op_0_1 'abined' op_0_2 'abining' op_0_3 'abler' op_0_1 'abred' op_0_1 'abuses' op_0_1
+'achings' op_0_4 'acider' op_0_2 'acuses' op_0_2 'adas' op_0_1 'aded' op_0_1 'adited' op_0_1
+'adres' op_0_1 'adrilled' op_0_1 'aed' op_2_2 'aelis' op_0_1 'afering' op_0_3 'afest' op_0_2
+'affected' op_0_2 'agas' op_0_1 'agest' op_0_2 'agned' op_0_1 'agreed' op_0_1 'agrees' op_0_1
+'aguest' op_0_2 'aided' op_0_2 'aied' op_1_2 'aighted' op_0_2 'aighter' op_0_2 'aigned' op_0_2
+'aigning' op_0_3 'ailed' op_0_2 'ailing' op_0_3 'ained' op_0_2 'ainest' op_0_3 'airer' op_0_2
+'aited' op_0_2 'aitest' op_0_3 'akos' op_0_1 'alamed' op_0_2 'alanched' op_0_1 'alanches' op_0_1
+'alest' op_0_2 'alided' op_0_2 'aliding' op_0_3 'alied' op_0_1 'alighted' op_0_2 'alles' op_0_1
+'allider' op_0_2 'allower' op_0_2 'ambering' op_0_3 'amed' op_0_1 'amedics' op_0_1 'amest' op_0_2
+'amning' op_0_3 'amoused' op_0_2 'amouses' op_0_2 'amousing' op_0_3 'ampest' op_0_3 'ampler' op_0_1
+'analing' op_0_3 'anelling' op_0_4 'aner' op_1_2 'anest' op_1_3 'angest' op_0_2 'angings' op_0_4
+'angoing' op_0_3 'aniels' op_0_1 'aning' op_1_3 'anings' op_1_4 'anneling' op_0_3 'annings' op_1_5
+'anoed' op_0_1 'anos' op_0_1 'anss' op_1_2 'aohs' op_0_1 'aolers' op_0_1 'apcs' op_0_1
+'apest' op_1_3 'apsi' op_0_1 'aqs' op_1_1 'arabs' op_0_1 'arbed' op_0_2 'arced' op_0_2
+'arcer' op_0_1 'arcing' op_0_3 'arcs' op_0_1 'areas' op_0_1 'ared' op_0_1 'arest' op_1_3
+'aretted' op_0_1 'arfer' op_0_2 'arfest' op_0_3 'arger' op_0_1 'arioting' op_0_3 'aritas' op_0_1
+'arkins' op_0_1 'arlands' op_0_1 'armes' op_0_1 'arnt' op_0_1 'aroled' op_0_1 'arolled' op_0_3
+'arolling' op_0_4 'arshed' op_0_2 'arther' op_1_4 'arthest' op_1_5 'asars' op_0_1 'ashings' op_0_4
+'asonings' op_0_4 'assest' op_1_4 'astoned' op_0_2 'astoning' op_0_3 'astored' op_0_2 'astoring' op_0_3
+'atas' op_0_1 'atenest' op_1_5 'atest' op_0_2 'athises' op_0_1 'aubed' op_0_2 'auled' op_0_2
+'auling' op_0_3 'aunter' op_0_2 'avest' op_0_2 'awd' op_1_1 'awings' op_1_4 'azas' op_0_1
+'azeed' op_0_2 'azoned' op_0_2 'badder' op_0_3 'baed' op_0_1 'baes' op_0_1 'baked' op_0_1
+'balder' op_0_2 'banged' op_0_2 'banging' op_0_3 'bankers' op_0_1 'bannered' op_0_2 'barbies' op_0_1
+'barer' op_0_1 'barest' op_0_2 'baser' op_0_1 'basted' op_0_1 'batoned' op_0_2 'batoning' op_0_3
+'battened' op_0_2 'bayous' op_0_1 'bbas' op_0_1 'bbed' op_2_3 'bbering' op_0_3 'bbest' op_2_4
+'bbing' op_2_4 'bbis' op_0_1 'beaded' op_0_2 'beaten' op_0_2 'beddings' op_0_5 'belies' op_0_1
+'belled' op_0_3 'belles' op_0_1 'belling' op_0_4 'benner' op_0_3 'berer' op_0_2 'berest' op_0_3
+'best' op_2_3 'beyers' op_0_1 'bezes' op_0_2 'bidden' op_0_3 'bigger' op_0_3 'bises' op_0_2
+'bishing' op_0_3 'bited' op_0_2 'bleeds' op_0_1 'bleming' op_0_3 'blest' op_0_2 'bliged' op_0_1
+'blinder' op_0_2 'blos' op_0_1 'blown' op_0_1 'bogger' op_0_3 'bogies' op_0_1 'boilers' op_0_1
+'bolder' op_0_2 'boled' op_0_2 'boling' op_0_3 'boned' op_0_1 'boos' op_0_1 'bordered' op_0_2
+'borned' op_0_2 'borner' op_0_2 'bounds' op_0_1 'boured' op_0_2 'bowens' op_0_1 'bpos' op_0_1
+'branders' op_0_1 'brawls' op_0_1 'breaded' op_0_2 'breas' op_0_1 'brochs' op_0_1 'brookes' op_0_1
+'brupted' op_0_2 'btaining' op_0_3 'btler' op_0_1 'buffing' op_0_3 'bumed' op_0_2 'bummer' op_0_3
+'bunged' op_0_2 'buntings' op_0_4 'burged' op_0_2 'burging' op_0_3 'burked' op_0_1 'buses' op_0_2
+'bussed' op_0_3 'bussing' op_0_4 'byed' op_0_1 'bysses' op_0_2 'byways' op_0_1 'cached' op_0_1
+'caches' op_0_1 'caddied' op_0_1 'cafs' op_0_1 'caked' op_0_1 'calmers' op_0_1 'calming' op_0_3
+'calves' op_0_1 'caned' op_0_1 'canoes' op_0_1 'caped' op_0_1 'cargos' op_0_1 'castings' op_0_4
+'cbds' op_0_1 'ccas' op_0_1 'cced' op_2_3 'ccented' op_0_2 'ccing' op_2_4 'ccouring' op_0_3
+'ccustoms' op_0_1 'cdos' op_0_1 'ceeded' op_0_2 'celeted' op_0_2 'celled' op_0_3 'cened' op_0_1
+'ceos' op_0_1 'cerest' op_0_2 'ceroses' op_0_2 'certs' op_0_1 'cest' op_1_2 'cestored' op_0_2
+'chaired' op_0_2 'changed' op_0_1 'chars' op_0_1 'chas' op_0_1 'chening' op_0_3 'ches' op_1_2
+'chieves' op_0_1 'chines' op_0_1 'choes' op_0_2 'chos' op_0_1 'chted' op_0_2 'cias' op_0_1
+'cilled' op_0_3 'cilling' op_0_4 'ckeyes' op_0_1 'ckos' op_0_1 'cleated' op_0_1 'cluses' op_0_1
+'cobbs' op_0_1 'coded' op_0_1 'coes' op_1_2 'coffing' op_0_3 'colder' op_0_2 'coled' op_0_2
+'coling' op_0_3 'colled' op_0_3 'comas' op_0_1 'comed' op_0_1 'comest' op_0_3 'conses' op_0_2
+'coped' op_0_1 'cordered' op_0_2 'cored' op_0_1 'cotted' op_0_2 'cotting' op_0_3 'coured' op_0_2
+'courges' op_0_1 'coyer' op_0_2 'cpus' op_0_1 'crabs' op_0_1 'crawls' op_0_1 'crees' op_0_1
+'creted' op_0_1 'cruder' op_0_1 'cted' op_1_2 'cuffing' op_0_3 'curbed' op_0_2 'curbing' op_0_3
+'cuter' op_0_1 'daches' op_0_1 'daddying' op_0_3 'daining' op_0_3 'daled' op_0_2 'daling' op_0_3
+'dalled' op_0_3 'dalling' op_0_4 'damed' op_0_2 'dames' op_0_1 'damper' op_0_2 'daner' op_0_1
+'danest' op_0_2 'darker' op_0_2 'dbutting' op_0_3 'dded' op_2_3 'ddest' op_2_4 'dding' op_2_4
+'deaded' op_0_2 'deader' op_0_2 'deafs' op_0_1 'dearer' op_0_2 'deas' op_0_1 'ded' op_2_2
+'deeded' op_0_2 'deeper' op_0_2 'delled' op_0_3 'delling' op_0_4 'denser' op_0_1 'deos' op_0_1
+'derest' op_0_3 'dest' op_2_3 'deviling' op_0_3 'dgies' op_0_1 'dhas' op_0_1 'dhered' op_0_1
+'dhis' op_0_1 'dider' op_0_2 'dieux' op_0_1 'dimed' op_0_1 'dimmer' op_0_3 'dinged' op_0_2
+'direst' op_0_2 'dironing' op_0_3 'disced' op_0_2 'dishing' op_0_3 'dissed' op_0_3 'disses' op_0_3
+'dissing' op_0_4 'dleys' op_0_1 'dmas' op_0_1 'dmost' op_2_4 'dnt' op_2_2 'does' op_1_2
+'dolas' op_0_1 'domed' op_0_1 'donors' op_0_1 'doos' op_0_1 'doped' op_0_1 'doper' op_0_1
+'dored' op_0_1 'douches' op_0_1 'dounds' op_0_1 'dpas' op_0_1 'drawls' op_0_1 'drawn' op_0_1
+'dreader' op_0_2 'dren' op_2_3 'dsomed' op_0_1 'dtracked' op_0_2 'duded' op_0_1 'duetted' op_0_3
+'dumber' op_0_2 'duped' op_0_1 'dused' op_0_2 'duses' op_0_2 'dusing' op_0_3 'dyed' op_0_1
+'eafer' op_0_2 'eafest' op_0_3 'eafing' op_0_3 'eakings' op_0_4 'ealed' op_0_2 'ealing' op_0_3
+'ealised' op_0_1 'ealt' op_0_1 'eamed' op_0_2 'eanders' op_0_1 'eaper' op_0_2 'eaping' op_0_3
+'eapt' op_0_1 'eared' op_0_2 'earles' op_0_1 'eatest' op_0_3 'eathens' op_0_1 'eaus' op_0_1
+'eavored' op_0_2 'eavoured' op_0_2 'ebae' op_0_1 'eballing' op_0_3 'ebbest' op_0_3 'ebbing' op_0_3
+'ebler' op_0_1 'ebrae' op_0_1 'ebucks' op_0_1 'ebuted' op_0_2 'ebuting' op_0_3 'ecamping' op_0_3
+'echies' op_0_1 'ecording' op_0_3 'ecovered' op_0_2 'ecrates' op_0_1 'ecreed' op_0_1 'ed' op_2_1
+'eded' op_0_1 'edias' op_0_1 'edn' op_1_1 'edone' op_0_2 'edoomed' op_0_2 'edos' op_0_1
+'eening' op_0_3 'eenings' op_0_4 'eerest' op_0_3 'eest' op_1_2 'eeter' op_0_2 'eeties' op_0_1
+'efest' op_1_3 'effing' op_0_3 'efiting' op_0_3 'egas' op_0_1 'eggs' op_0_1 'egos' op_0_1
+'egrees' op_0_1 'egros' op_0_1 'ehooves' op_0_1 'eigned' op_0_2 'eigning' op_0_3 'eimers' op_0_1
+'eined' op_0_2 'eining' op_0_3 'elcos' op_0_1 'eldest' op_0_2 'eled' op_1_2 'elessed' op_0_2
+'eleted' op_0_1 'elevens' op_0_1 'eliced' op_0_2 'elicing' op_0_3 'elied' op_0_1 'eling' op_1_3
+'ellised' op_0_2 'ellower' op_0_2 'elming' op_0_3 'emas' op_0_1 'emises' op_0_1 'emored' op_0_2
+'emoring' op_0_3 'emoter' op_0_1 'enar' op_1_2 'enat' op_1_2 'enciled' op_0_2 'enderer' op_0_2
+'enest' op_1_3 'enies' op_0_1 'enjoined' op_0_2 'enmost' op_1_4 'enss' op_1_2 'eoes' op_1_2
+'epainted' op_0_2 'epairing' op_0_3 'epealing' op_0_3 'epest' op_1_3 'eracted' op_0_2 'eralled' op_0_3
+'eralling' op_0_4 'erawed' op_0_1 'erbanks' op_0_1 'erbed' op_0_2 'ereases' op_0_2 'ereed' op_0_1
+'erees' op_0_1 'erilled' op_0_3 'eriting' op_0_3 'eroned' op_0_1 'erouted' op_0_1 'erres' op_0_1
+'errupted' op_0_2 'erself' op_1_4 'erser' op_0_1 'erupted' op_0_2 'eruses' op_0_1 'esars' op_0_1
+'escented' op_0_2 'esces' op_0_1 'esos' op_0_1 'estas' op_0_1 'etae' op_0_1 'etalled' op_0_3
+'etalling' op_0_4 'etas' op_0_1 'eted' op_1_2 'etended' op_0_2 'ethed' op_0_1 'etined' op_0_2
+'etings' op_1_4 'etining' op_0_3 'etracted' op_0_2 'etricked' op_0_3 'ettos' op_0_1 'eutics' op_0_1
+'evas' op_0_1 'evented' op_0_2 'everer' op_0_1 'evives' op_0_1 'ewelled' op_0_3 'ewelling' op_0_4
+'ewest' op_1_3 'ewises' op_0_2 'ewn' op_1_1 'ewsed' op_0_2 'ewses' op_0_2 'ewsing' op_0_3
+'eyll' op_1_2 'fabber' op_0_3 'fader' op_0_1 'fadest' op_0_2 'fainter' op_0_2 'faked' op_0_1
+'fallen' op_0_2 'fames' op_0_1 'faned' op_0_1 'fanged' op_0_2 'fanging' op_0_3 'farced' op_0_1
+'fas' op_1_1 'faster' op_0_2 'fattened' op_0_2 'fatter' op_0_3 'favoring' op_0_3 'feater' op_0_2
+'fed' op_2_2 'feited' op_0_2 'feted' op_0_1 'fetimes' op_0_1 'fewer' op_0_2 'ffest' op_1_3
+'ffeted' op_0_2 'ffined' op_0_2 'ffining' op_0_3 'fforting' op_0_3 'fias' op_0_1 'ficked' op_0_3
+'ficking' op_0_4 'finer' op_0_1 'fired' op_0_1 'fishing' op_0_3 'fited' op_0_2 'fitter' op_0_3
+'fixt' op_0_1 'flanged' op_0_1 'flatter' op_0_3 'flected' op_0_2 'fleurs' op_0_1 'flipper' op_0_3
+'floes' op_0_1 'flooded' op_0_2 'flowered' op_0_2 'fonder' op_0_2 'fonting' op_0_3 'fos' op_1_1
+'founds' op_0_1 'fowler' op_0_2 'frailer' op_0_2 'freed' op_0_1 'freer' op_0_1 'frees' op_0_1
+'ftas' op_0_1 'fted' op_1_2 'ftener' op_0_2 'gae' op_1_1 'gaining' op_0_3 'galas' op_0_1
+'galias' op_0_1 'galis' op_0_1 'games' op_0_1 'ganders' op_0_1 'ganelles' op_0_1 'ganged' op_0_2
+'ganging' op_0_3 'ganised' op_0_1 'gaped' op_0_1 'gardened' op_0_2 'gared' op_0_2 'gases' op_0_2
+'gassed' op_0_3 'gasser' op_0_3 'gasses' op_0_3 'gassing' op_0_4 'gayer' op_0_2 'gelled' op_0_3
+'gelling' op_0_4 'geos' op_0_1 'gerer' op_0_2 'gerest' op_0_3 'gest' op_2_3 'ggards' op_0_1
+'gged' op_2_3 'ggest' op_2_4 'ggies' op_0_1 'gging' op_2_4 'gher' op_1_2 'gicked' op_0_3
+'gicking' op_0_4 'gidas' op_0_1 'ginnings' op_0_5 'gited' op_0_2 'givings' op_0_1 'gleys' op_0_1
+'glidest' op_0_2 'glos' op_0_1 'gmas' op_0_1 'gnest' op_1_3 'gnored' op_0_1 'goes' op_1_2
+'goldened' op_0_2 'goofed' op_0_2 'goos' op_0_1 'gored' op_0_1 'gpied' op_0_1 'gpies' op_0_1
+'grabs' op_0_1 'gramed' op_0_2 'graming' op_0_3 'gred' op_0_1 'griming' op_0_3 'grined' op_0_2
+'growling' op_0_3 'gthens' op_0_1 'guering' op_0_3 'gurus' op_0_1 'guses' op_0_2 'gutans' op_0_1
+'haches' op_0_1 'hafed' op_0_1 'hailer' op_0_2 'haining' op_0_3 'hais' op_0_1 'haken' op_0_1
+'halled' op_0_3 'halling' op_0_4 'halos' op_0_1 'halted' op_0_2 'handers' op_0_1 'hanging' op_0_3
+'haped' op_0_1 'hapses' op_0_2 'harder' op_0_2 'harlies' op_0_1 'harped' op_0_2 'hasted' op_0_1
+'healings' op_0_4 'heard' op_0_1 'hearings' op_0_4 'heated' op_0_2 'hed' op_2_2 'heffed' op_0_3
+'heffing' op_0_4 'helped' op_0_2 'hemed' op_0_1 'herches' op_0_1 'herfords' op_0_1 'heros' op_0_1
+'herts' op_0_1 'hest' op_2_3 'heyre' op_0_2 'hias' op_0_1 'hicker' op_0_2 'hilies' op_0_2
+'himed' op_0_1 'hinder' op_0_2 'hindus' op_0_1 'hinner' op_0_3 'hintings' op_0_4 'hired' op_0_1
+'hishing' op_0_3 'hiter' op_0_1 'hizzed' op_0_3 'hlias' op_0_1 'hlighted' op_0_2 'hmas' op_0_1
+'hmmmm' op_0_2 'hokings' op_0_1 'hollower' op_0_2 'hom' op_1_1 'homed' op_0_1 'honed' op_0_1
+'hooners' op_0_1 'hoos' op_0_1 'hootings' op_0_4 'hoped' op_0_1 'horter' op_0_2 'hotter' op_0_3
+'hounds' op_0_1 'hown' op_0_1 'hreaded' op_0_2 'hreated' op_0_2 'hredding' op_0_4 'hrees' op_0_1
+'hroes' op_0_1 'hroned' op_0_1 'hrown' op_0_1 'hties' op_0_1 'htways' op_0_1 'huger' op_0_1
+'huis' op_0_1 'hymed' op_0_1 'iae' op_1_1 'ialed' op_0_2 'ialing' op_0_3 'ialled' op_0_3
+'ialling' op_0_4 'iased' op_0_2 'iases' op_0_2 'iasing' op_0_3 'iassed' op_0_3 'ibeling' op_0_3
+'ibms' op_0_1 'ibused' op_0_2 'ibusing' op_0_3 'icas' op_0_1 'icensed' op_0_1 'iceros' op_0_1
+'icher' op_0_2 'icited' op_0_2 'ickened' op_0_2 'ickies' op_0_1 'icos' op_0_1 'icter' op_0_2
+'iddies' op_0_1 'ided' op_0_1 'idos' op_0_1 'idowing' op_0_3 'iening' op_0_3 'iercer' op_0_1
+'ieus' op_0_1 'ifis' op_0_1 'ifuller' op_0_3 'ifullest' op_0_4 'iggings' op_1_5 'igms' op_0_1
+'ihaded' op_0_2 'ihading' op_0_3 'iiis' op_0_1 'iked' op_0_1 'ikest' op_0_2 'ildings' op_0_4
+'ileys' op_0_1 'ilipses' op_0_3 'ilored' op_0_2 'iloring' op_0_3 'ilos' op_0_1 'ilways' op_0_1
+'imanding' op_0_3 'imest' op_0_2 'impasses' op_0_1 'imper' op_0_2 'impest' op_0_3 'imums' op_0_1
+'inaling' op_0_3 'inalised' op_0_1 'indering' op_0_3 'indies' op_0_1 'ined' op_0_1 'inest' op_0_2
+'infilled' op_0_2 'ing' op_3_3 'inging' op_0_3 'inis' op_0_1 'innes' op_0_1 'inored' op_0_2
+'inos' op_0_1 'inses' op_0_2 'intents' op_0_1 'inused' op_0_2 'iolas' op_0_1 'ios' op_1_1
+'ioted' op_0_2 'iouses' op_0_2 'ipest' op_0_2 'iphoning' op_0_3 'ipos' op_0_1 'iposted' op_0_1
+'ippies' op_0_1 'ippings' op_1_5 'iquer' op_0_1 'iquest' op_0_2 'iralled' op_0_3 'irder' op_0_2
+'irees' op_0_1 'irest' op_1_3 'irises' op_0_2 'irising' op_0_3 'irmer' op_0_2 'irreled' op_0_2
+'irrings' op_1_5 'irsted' op_0_2 'iscing' op_0_3 'iseling' op_0_3 'isen' op_0_1 'istas' op_0_1
+'istening' op_0_3 'istoned' op_0_2 'istoning' op_0_3 'isuses' op_0_1 'itae' op_0_1 'itared' op_0_2
+'itaring' op_0_3 'itected' op_0_2 'itest' op_0_2 'ithed' op_0_1 'iticked' op_0_3 'iticking' op_0_4
+'itos' op_0_1 'ittened' op_0_2 'ittening' op_0_3 'ittings' op_1_5 'iuses' op_0_2 'ivas' op_0_1
+'iven' op_0_1 'iveted' op_0_2 'ivider' op_0_2 'ivoted' op_0_2 'ivoting' op_0_3 'iwis' op_0_1
+'izarded' op_0_2 'izzes' op_1_3 'jabis' op_0_1 'jaked' op_0_1 'jamas' op_0_1 'janis' op_0_1
+'jointed' op_0_2 'jousting' op_0_3 'kalled' op_0_3 'kalling' op_0_4 'kas' op_1_1 'kaxed' op_0_1
+'keas' op_0_1 'ked' op_2_2 'kedest' op_2_5 'kennings' op_0_1 'kest' op_2_3 'ketings' op_0_1
+'khas' op_0_1 'kiffing' op_0_3 'killings' op_0_4 'kinder' op_0_2 'kinged' op_0_2 'kippings' op_0_1
+'kis' op_1_1 'kked' op_2_3 'kking' op_2_4 'kneed' op_0_1 'knotting' op_0_4 'kpointed' op_0_2
+'krised' op_0_2 'krises' op_0_2 'krising' op_0_3 'kroner' op_0_1 'krupted' op_0_2 'kses' op_2_3
+'kstairs' op_0_1 'kties' op_0_1 'lacker' op_0_2 'laden' op_0_1 'ladens' op_0_2 'lae' op_1_1
+'lainer' op_0_2 'laked' op_0_1 'lamas' op_0_1 'lamer' op_0_1 'lames' op_0_1 'lammer' op_0_3
+'lamoured' op_0_2 'landers' op_0_1 'laned' op_0_1 'laner' op_0_1 'lanest' op_0_2 'langed' op_0_2
+'langer' op_0_2 'langest' op_0_3 'langing' op_0_3 'lanis' op_0_1 'lantas' op_0_1 'lantes' op_0_1
+'lastings' op_0_1 'later' op_0_1 'lauding' op_0_3 'laughts' op_0_1 'lavas' op_0_1 'lavs' op_0_1
+'lbed' op_1_2 'lberts' op_0_1 'lbos' op_0_1 'lcanoes' op_0_2 'ldas' op_0_1 'ldening' op_0_3
+'ldies' op_0_1 'leaded' op_0_2 'leadings' op_0_4 'leaker' op_0_2 'leanings' op_0_1 'leant' op_0_1
+'learer' op_0_2 'learings' op_0_4 'leas' op_0_1 'leated' op_0_2 'leaux' op_0_1 'leeker' op_0_2
+'leles' op_0_1 'lematics' op_0_1 'lendings' op_0_4 'lener' op_0_2 'lensed' op_0_2 'lenses' op_0_2
+'lensing' op_0_3 'leos' op_0_1 'leros' op_0_1 'lerts' op_0_1 'leses' op_0_2 'lest' op_2_3
+'leter' op_0_2 'levered' op_0_2 'leverer' op_0_2 'leverest' op_0_3 'levering' op_0_3 'lfies' op_0_1
+'lfilled' op_0_3 'lfilling' op_0_4 'lgrimed' op_0_2 'libus' op_0_1 'liches' op_0_1 'lickings' op_0_4
+'liens' op_0_1 'lighter' op_0_2 'limas' op_0_1 'limed' op_0_1 'limer' op_0_1 'linans' op_0_1
+'lingest' op_0_3 'lishing' op_0_3 'lisses' op_0_1 'liter' op_0_1 'lither' op_0_1 'littles' op_0_1
+'lkies' op_0_1 'llacking' op_0_4 'lladed' op_0_2 'llading' op_0_3 'llaing' op_0_3 'llared' op_0_2
+'llas' op_0_1 'lled' op_1_2 'lleys' op_0_1 'llias' op_0_1 'llinated' op_0_1 'lling' op_1_3
+'llingest' op_1_6 'llos' op_0_1 'loded' op_0_1 'loes' op_1_2 'lomas' op_0_1 'londer' op_0_2
+'londes' op_0_1 'loned' op_0_1 'lored' op_0_1 'lories' op_0_1 'loser' op_0_1 'losings' op_0_1
+'loted' op_0_2 'lowered' op_0_4 'lowsing' op_0_3 'lpses' op_0_2 'lsars' op_0_1 'lseas' op_0_1
+'ltas' op_0_1 'lted' op_1_2 'ltis' op_0_1 'ltos' op_0_1 'luded' op_0_1 'luer' op_0_1
+'luest' op_0_2 'luffer' op_0_2 'luffing' op_0_3 'lunter' op_0_2 'lused' op_0_2 'luses' op_0_2
+'lusher' op_0_2 'lusing' op_0_3 'lussed' op_0_3 'lussing' op_0_4 'lynching' op_0_3 'madams' op_0_1
+'madder' op_0_3 'mahawks' op_0_1 'maiding' op_0_3 'maining' op_0_3 'makin' op_0_2 'maled' op_0_2
+'maling' op_0_3 'malis' op_0_1 'maller' op_0_2 'mamas' op_0_1 'manders' op_0_1 'manias' op_0_1
+'mappings' op_0_5 'maris' op_0_1 'marter' op_0_2 'masoning' op_0_3 'mayas' op_0_1 'mbated' op_0_2
+'mbating' op_0_3 'mbed' op_1_2 'mbies' op_0_1 'mbolling' op_0_4 'mbos' op_0_1 'mbred' op_0_1
+'meant' op_0_1 'med' op_2_2 'meeker' op_0_2 'melled' op_0_3 'mening' op_0_3 'menis' op_0_1
+'menser' op_0_1 'menus' op_0_1 'meos' op_0_1 'merer' op_0_1 'merest' op_0_2 'merited' op_0_2
+'mest' op_2_3 'mias' op_0_1 'micked' op_0_3 'micking' op_0_4 'middens' op_0_1 'mider' op_0_2
+'migas' op_0_1 'mighter' op_0_2 'milder' op_0_2 'minged' op_0_2 'minoids' op_0_1 'mired' op_0_1
+'miris' op_0_1 'mishing' op_0_3 'mited' op_0_2 'mithed' op_0_2 'mithing' op_0_3 'mmae' op_0_1
+'mmas' op_0_1 'mmed' op_2_3 'mmest' op_2_4 'mming' op_2_4 'mmured' op_0_1 'mnae' op_0_1
+'mndest' op_1_4 'moded' op_0_1 'moes' op_1_2 'mondes' op_0_1 'monest' op_0_3 'monses' op_0_2
+'moothed' op_0_2 'moothing' op_0_3 'mos' op_1_1 'motest' op_0_2 'mothered' op_0_2 'mottos' op_0_1
+'mounds' op_0_1 'mounties' op_0_1 'mouring' op_0_3 'mourned' op_0_2 'mown' op_0_1 'mpires' op_0_1
+'mpos' op_0_1 'mposited' op_0_1 'mptus' op_0_1 'msayers' op_0_1 'mugger' op_0_3 'munis' op_0_1
+'mured' op_0_2 'musings' op_0_1 'mussels' op_0_1 'mzas' op_0_1 'nados' op_0_1 'naired' op_0_1
+'naled' op_0_2 'nalled' op_0_3 'nalling' op_0_4 'names' op_0_1 'namis' op_0_1 'namites' op_0_1
+'nappings' op_0_5 'nas' op_1_1 'nawings' op_0_1 'nazim' op_0_1 'ncas' op_0_1 'ncelling' op_0_4
+'nchies' op_0_1 'nchoring' op_0_3 'nchus' op_0_1 'ncos' op_0_1 'ndanes' op_0_1 'ndared' op_0_2
+'ndaring' op_0_3 'ndas' op_0_1 'ndaus' op_0_1 'nderlies' op_0_1 'ndited' op_0_2 'ndone' op_0_2
+'ndored' op_0_2 'ndoring' op_0_3 'ndos' op_0_1 'neaded' op_0_2 'nearer' op_0_2 'neas' op_0_1
+'neater' op_0_2 'necas' op_0_1 'ned' op_2_2 'nelled' op_0_3 'nellings' op_0_5 'neos' op_0_1
+'nesed' op_0_2 'neses' op_0_2 'nesias' op_0_1 'nesing' op_0_3 'newer' op_0_2 'nflicted' op_0_2
+'nfounded' op_0_2 'ngos' op_0_1 'nhas' op_0_1 'nicer' op_0_1 'niched' op_0_1 'niches' op_0_1
+'nicked' op_0_3 'nicking' op_0_4 'nifed' op_0_1 'nighted' op_0_2 'niped' op_0_1 'nisced' op_0_1
+'nishing' op_0_3 'njos' op_0_1 'nnae' op_0_1 'nned' op_2_3 'nnelling' op_0_4 'nnest' op_2_4
+'nning' op_2_4 'nnised' op_0_2 'nnises' op_0_2 'nnising' op_0_3 'noas' op_0_1 'nobos' op_0_1
+'noes' op_1_2 'noped' op_0_1 'nouring' op_0_3 'npointed' op_0_2 'nselled' op_0_3 'nselling' op_0_4
+'nsigned' op_0_2 'nsigning' op_0_3 'nstilled' op_0_3 'nsused' op_0_2 'nsusing' op_0_3 'nted' op_1_2
+'ntelled' op_0_3 'ntelling' op_0_4 'nthemed' op_0_2 'ntheming' op_0_3 'nthetics' op_0_1 'ntied' op_0_1
+'ntler' op_0_1 'ntracted' op_0_2 'ntrics' op_0_1 'nuded' op_0_1 'nuder' op_0_1 'nugger' op_0_3
+'nulled' op_0_3 'nulling' op_0_4 'number' op_0_2 'nundated' op_0_1 'nuses' op_0_2 'nusing' op_0_3
+'nuter' op_0_1 'nvases' op_0_2 'nveloped' op_0_1 'nvened' op_0_1 'nzas' op_0_1 'oaded' op_0_2
+'oader' op_0_2 'oalas' op_0_1 'oaled' op_0_2 'oaler' op_0_2 'oalest' op_0_3 'oalies' op_0_1
+'oaling' op_0_3 'oamed' op_0_2 'oared' op_0_2 'oarser' op_0_1 'oated' op_0_2 'oathed' op_0_1
+'obering' op_0_3 'obias' op_0_1 'obler' op_0_1 'ockes' op_0_1 'ocos' op_0_1 'ocused' op_0_2
+'ocuses' op_0_2 'ocusing' op_0_3 'odas' op_0_1 'odis' op_0_1 'odwards' op_0_1 'oed' op_2_2
+'offering' op_0_3 'ofounder' op_0_2 'ofter' op_0_2 'oged' op_1_2 'oging' op_1_3 'ogos' op_0_1
+'ohered' op_0_1 'ohols' op_0_1 'oicer' op_0_1 'oided' op_0_2 'oidered' op_0_2 'oiding' op_0_3
+'oiled' op_0_2 'oiling' op_0_3 'oined' op_0_2 'oining' op_0_3 'oited' op_0_2 'oked' op_0_1
+'okening' op_0_3 'okied' op_0_1 'okies' op_0_1 'okings' op_1_4 'olastics' op_0_1 'oler' op_1_2
+'olers' op_1_3 'oleted' op_0_1 'olicking' op_0_4 'olined' op_0_2 'olining' op_0_3 'olises' op_0_2
+'olos' op_0_1 'omantics' op_0_1 'omest' op_0_2 'ominos' op_0_1 'omises' op_0_1 'ompacted' op_0_2
+'omys' op_0_1 'onastics' op_0_1 'onbills' op_0_1 'ondoned' op_0_1 'onformed' op_0_2 'onged' op_0_2
+'onger' op_0_2 'onias' op_0_1 'oning' op_1_3 'onsed' op_0_2 'ontended' op_0_2 'onused' op_0_2
+'onvented' op_0_2 'ooder' op_0_2 'oodest' op_0_3 'ooings' op_1_4 'ooked' op_0_2 'ookier' op_0_1
+'ookiest' op_0_2 'ooking' op_0_3 'ooled' op_0_2 'ooling' op_0_3 'ooner' op_0_2 'oonest' op_0_3
+'oorer' op_0_2 'oorest' op_0_3 'ooser' op_0_1 'ooted' op_0_2 'oothed' op_0_1 'oother' op_0_2
+'oovering' op_0_3 'opening' op_0_3 'opest' op_0_2 'opsed' op_0_2 'opses' op_0_2 'opsing' op_0_3
+'oquer' op_0_1 'oquest' op_0_2 'orbed' op_0_2 'ordoned' op_0_2 'oreas' op_0_1 'orgos' op_0_1
+'orises' op_0_2 'ormas' op_0_1 'ormoned' op_0_1 'ornest' op_0_3 'orser' op_0_1 'orst' op_0_1
+'orties' op_0_1 'orused' op_0_2 'orusing' op_0_3 'orwards' op_0_1 'osos' op_0_1 'osser' op_0_2
+'ossiers' op_0_1 'otalled' op_0_3 'otalling' op_0_4 'otas' op_0_1 'otoped' op_0_1 'otos' op_0_1
+'ouder' op_0_2 'oudest' op_0_3 'oued' op_1_2 'ouled' op_0_2 'ouler' op_0_2 'ouling' op_0_3
+'oull' op_1_2 'ouned' op_0_2 'ounger' op_0_2 'ouning' op_0_3 'ourest' op_0_3 'outed' op_0_2
+'outest' op_0_3 'outing' op_0_3 'outta' op_0_2 'ouve' op_1_2 'ovas' op_0_1 'ovies' op_0_1
+'owelled' op_0_3 'owest' op_1_3 'oyas' op_0_1 'oyings' op_1_4 'oyos' op_0_1 'pacas' op_0_1
+'paches' op_0_1 'pae' op_1_1 'pagnes' op_0_1 'paining' op_0_3 'paler' op_0_1 'palis' op_0_1
+'palled' op_0_3 'palling' op_0_4 'palmers' op_0_1 'palming' op_0_3 'paned' op_0_1 'panged' op_0_2
+'panging' op_0_3 'papas' op_0_1 'parer' op_0_1 'parest' op_0_2 'parmas' op_0_1 'parroted' op_0_2
+'parrots' op_0_1 'pasted' op_0_1 'patias' op_0_1 'pazes' op_0_2 'pdas' op_0_1 'peares' op_0_1
+'peas' op_0_1 'peated' op_0_2 'ped' op_2_2 'pelled' op_0_3 'pelling' op_0_4 'pellings' op_0_4
+'penos' op_0_1 'perber' op_0_2 'perts' op_0_1 'peted' op_0_1 'phas' op_0_1 'phds' op_0_1
+'pias' op_0_1 'pinged' op_0_2 'pinker' op_0_2 'pinnings' op_0_5 'piped' op_0_1 'pired' op_0_1
+'pis' op_1_1 'plest' op_0_2 'pleted' op_0_1 'pletest' op_0_2 'plighted' op_0_2 'poilers' op_0_1
+'polas' op_0_1 'pondered' op_0_2 'poned' op_0_1 'ponging' op_0_3 'poped' op_0_1 'pored' op_0_1
+'pounds' op_0_1 'poured' op_0_2 'pouring' op_0_3 'pped' op_2_3 'ppest' op_2_4 'pping' op_2_4
+'ppliers' op_0_1 'ppos' op_0_1 'prawls' op_0_1 'pred' op_0_1 'preed' op_0_1 'prees' op_0_1
+'premed' op_0_1 'pris' op_0_1 'proofed' op_0_2 'prower' op_0_2 'prowling' op_0_3 'psias' op_0_1
+'psus' op_0_1 'ptaining' op_0_3 'ptas' op_0_1 'pted' op_1_2 'ptoed' op_0_1 'ptoes' op_0_1
+'punker' op_0_2 'purer' op_0_1 'pused' op_0_2 'puses' op_0_2 'pusing' op_0_3 'putted' op_0_2
+'qis' op_1_1 'quae' op_0_1 'quelled' op_0_2 'quelling' op_0_3 'quited' op_0_1 'rabouts' op_0_1
+'racians' op_0_1 'radays' op_0_1 'rados' op_0_1 'radys' op_0_1 'ragger' op_0_3 'raiding' op_0_3
+'railings' op_0_4 'raining' op_0_3 'rairies' op_0_1 'raiter' op_0_2 'raked' op_0_1 'raled' op_0_2
+'raling' op_0_3 'ralytics' op_0_1 'ramas' op_0_1 'rames' op_0_1 'ramics' op_0_1 'rampings' op_0_4
+'rander' op_0_2 'randes' op_0_1 'raned' op_0_1 'rangered' op_0_2 'ranites' op_0_1 'ranker' op_0_2
+'ransed' op_0_2 'ranses' op_0_2 'ransing' op_0_3 'raped' op_0_1 'rarer' op_0_1 'rarest' op_0_2
+'raris' op_0_1 'ras' op_1_1 'rashings' op_0_1 'raver' op_0_1 'ravings' op_0_1 'rballed' op_0_3
+'rballing' op_0_4 'rbering' op_0_3 'rberts' op_0_1 'rbis' op_0_1 'rbouring' op_0_3 'rcas' op_0_1
+'rceled' op_0_2 'rcepted' op_0_2 'rcepting' op_0_3 'rchanted' op_0_2 'rcused' op_0_2 'rcuses' op_0_2
+'rcusing' op_0_3 'rdening' op_0_3 'rdied' op_0_1 'rdies' op_0_1 'rdone' op_0_2 'rdoning' op_0_3
+'rdos' op_0_1 'readings' op_0_4 'reater' op_0_2 'reathed' op_0_1 'rebes' op_0_1 'red' op_2_2
+'redest' op_1_4 'reeded' op_0_2 'reefing' op_0_3 'reener' op_0_2 'reezers' op_0_1 'reffed' op_0_3
+'reffing' op_0_4 'regone' op_0_2 'relled' op_0_3 'relling' op_0_4 'rened' op_0_1 'reos' op_0_1
+'reros' op_0_1 'resher' op_0_2 'resides' op_0_1 'ressings' op_0_4 'reved' op_0_2 'revered' op_0_1
+'reviled' op_0_1 'rewelled' op_0_2 'reyer' op_0_2 'rfered' op_0_1 'rgest' op_0_2 'rgined' op_0_2
+'rgining' op_0_3 'rglared' op_0_2 'rglaring' op_0_3 'rglars' op_0_1 'rgone' op_0_2 'rheaded' op_0_2
+'rheading' op_0_3 'rhines' op_0_1 'rialised' op_0_1 'rias' op_0_1 'ricker' op_0_2 'ridas' op_0_1
+'riefer' op_0_2 'riffing' op_0_3 'riffins' op_0_1 'rigger' op_0_3 'righted' op_0_2 'righter' op_0_2
+'riled' op_0_2 'riling' op_0_3 'rilles' op_0_1 'rimed' op_0_1 'rimers' op_0_1 'rimmer' op_0_3
+'rimms' op_0_1 'riped' op_0_1 'riper' op_0_1 'rishing' op_0_3 'risker' op_0_2 'risoning' op_0_3
+'risper' op_0_2 'ritics' op_0_1 'rled' op_1_2 'rleys' op_0_1 'rlicked' op_0_3 'rlicking' op_0_4
+'rling' op_1_3 'rlinger' op_0_2 'rlours' op_0_1 'rminding' op_0_3 'rmis' op_0_1 'rmises' op_0_1
+'rnaling' op_0_3 'rnested' op_0_2 'rnesting' op_0_3 'rnias' op_0_1 'rning' op_1_3 'rockings' op_0_4
+'roded' op_0_1 'roes' op_1_2 'romas' op_0_1 'ronging' op_0_3 'roofing' op_0_3 'rooker' op_0_2
+'roos' op_0_1 'roped' op_0_1 'ros' op_1_1 'rounds' op_0_1 'rparting' op_0_3 'rpest' op_1_3
+'rralling' op_0_4 'rred' op_2_3 'rreting' op_0_3 'rring' op_2_4 'rrised' op_0_2 'rrises' op_0_2
+'rrising' op_0_3 'rrower' op_0_2 'rruped' op_0_2 'rself' op_3_5 'rsevered' op_0_1 'rsher' op_0_2
+'rsigned' op_0_2 'rsimmons' op_0_1 'rtakings' op_0_1 'rtared' op_0_2 'rtas' op_0_1 'rted' op_1_2
+'rtos' op_0_1 'rtyred' op_0_2 'rtyring' op_0_3 'rubbings' op_0_1 'ruded' op_0_1 'ruelling' op_0_4
+'ruer' op_0_1 'ruest' op_0_2 'ruggs' op_0_1 'ruses' op_0_2 'ruvians' op_0_1 'rvened' op_0_1
+'rvenus' op_0_1 'rvives' op_0_1 'rwatered' op_0_2 'ryos' op_0_1 's' op_3_1 'sadder' op_0_3
+'safed' op_0_1 'safer' op_0_1 'saked' op_0_1 'saken' op_0_1 'salas' op_0_1 'salled' op_0_3
+'salling' op_0_4 'salming' op_0_3 'samis' op_0_1 'saner' op_0_1 'sanest' op_0_2 'santer' op_0_2
+'saos' op_0_1 'sas' op_1_1 'savored' op_0_2 'savoring' op_0_3 'sawn' op_0_1 'scanned' op_0_3
+'scerned' op_0_2 'sches' op_0_1 'schilds' op_0_1 'scos' op_0_1 'scours' op_0_1 'scuses' op_0_2
+'seasoned' op_0_2 'seated' op_0_2 'seeming' op_0_3 'seen' op_0_1 'seined' op_0_1 'selected' op_0_2
+'seos' op_0_1 'serts' op_0_1 'sest' op_1_2 'severest' op_0_2 'shades' op_0_1 'shaled' op_0_2
+'shames' op_0_1 'sharper' op_0_2 'sharpers' op_0_3 'shas' op_0_1 'shes' op_1_2 'shilled' op_0_2
+'shilling' op_0_3 'shines' op_0_1 'shis' op_0_1 'shoed' op_0_1 'shoped' op_0_2 'shoping' op_0_3
+'shored' op_0_1 'shriller' op_0_2 'sicked' op_0_3 'sicking' op_0_4 'silled' op_0_3 'silling' op_0_4
+'sined' op_0_2 'sining' op_0_3 'sired' op_0_1 'sises' op_0_2 'sited' op_0_2 'sitings' op_0_1
+'skiller' op_0_2 'slicker' op_0_2 'slighted' op_0_2 'slimmer' op_0_3 'sloped' op_0_1 'slower' op_0_2
+'smas' op_0_1 'smears' op_0_1 'smelled' op_0_2 'snaked' op_0_1 'snored' op_0_1 'soas' op_0_1
+'sobbings' op_0_5 'soes' op_1_2 'somer' op_0_1 'sonest' op_0_3 'sorer' op_0_1 'sorest' op_0_2
+'sounder' op_0_2 'sounds' op_0_1 'soured' op_0_2 'sourer' op_0_2 'souring' op_0_3 'sown' op_0_1
+'spas' op_0_1 'spected' op_0_2 'specting' op_0_3 'spelling' op_0_3 'spest' op_1_3 'sphered' op_0_1
+'spires' op_0_1 'sponged' op_0_1 'squalled' op_0_2 'squer' op_0_1 'squest' op_0_2 'ssacred' op_0_1
+'ssailed' op_0_2 'ssailing' op_0_3 'ssars' op_0_1 'ssed' op_1_2 'sselled' op_0_3 'sselling' op_0_4
+'sses' op_1_2 'ssest' op_1_3 'ssigned' op_0_2 'ssigning' op_0_3 'ssing' op_1_3 'ssled' op_0_1
+'ssoning' op_0_3 'sss' op_1_1 'staches' op_0_1 'staining' op_0_3 'sted' op_1_2 'sticker' op_0_2
+'stilles' op_0_1 'stmarks' op_0_1 'stored' op_0_1 'strolled' op_0_2 'sufis' op_0_1 'surae' op_0_1
+'suses' op_0_2 'swapping' op_0_4 'syches' op_0_1 'synched' op_0_3 'tacos' op_0_1 'taikos' op_0_1
+'taked' op_0_1 'taken' op_0_1 'talinas' op_0_1 'taling' op_0_3 'taller' op_0_2 'tamer' op_0_1
+'tames' op_0_1 'tanders' op_0_1 'tandings' op_0_4 'tanged' op_0_2 'tanging' op_0_3 'tanis' op_0_1
+'tankers' op_0_1 'tanner' op_0_3 'taped' op_0_1 'tappings' op_0_5 'tarker' op_0_2 'tarves' op_0_1
+'tasted' op_0_1 'taxies' op_0_2 'taxis' op_0_1 'tdone' op_0_2 'teaded' op_0_2 'teaux' op_0_1
+'teeper' op_0_2 'tenser' op_0_1 'terlands' op_0_1 'ternest' op_0_3 'test' op_2_3 'tgone' op_0_2
+'tgrown' op_0_1 'thearts' op_0_1 'theed' op_0_1 'thinged' op_0_2 'thises' op_0_2 'thomed' op_0_2
+'thoming' op_0_3 'thoned' op_0_2 'thoning' op_0_3 'thoring' op_0_3 'thorned' op_0_2 'thous' op_0_1
+'tias' op_0_1 'tiffer' op_0_2 'tighter' op_0_2 'tilas' op_0_1 'timed' op_0_1 'timers' op_0_1
+'tinged' op_0_2 'tired' op_0_1 'tlases' op_0_2 'tlest' op_0_2 'tleys' op_0_1 'tlighted' op_0_2
+'toes' op_1_2 'toled' op_0_2 'toling' op_0_3 'toned' op_0_1 'tonging' op_0_3 'tonnes' op_0_1
+'toos' op_0_1 'toured' op_0_2 'touring' op_0_3 'touter' op_0_2 'tpointed' op_0_2 'tramped' op_0_2
+'tranches' op_0_1 'tranger' op_0_1 'travened' op_0_1 'treated' op_0_2 'tred' op_0_1 'treed' op_0_1
+'trees' op_0_1 'tris' op_0_1 'trolled' op_0_3 'trolling' op_0_4 'tronised' op_0_1 'trots' op_0_1
+'troubles' op_0_1 'truggles' op_0_1 'tsis' op_0_1 'ttaining' op_0_3 'ttas' op_0_1 'tted' op_2_3
+'tterer' op_0_2 'tterest' op_0_3 'ttest' op_2_4 'tting' op_2_4 'ttoned' op_0_2 'ttoning' op_0_3
+'tuded' op_0_1 'tuses' op_0_2 'tweets' op_0_1 'tzed' op_1_2 'tzes' op_1_2 'tzim' op_1_2
+'uainter' op_0_2 'uaked' op_0_1 'ualed' op_0_2 'ualing' op_0_3 'ualled' op_0_3 'ualling' op_0_4
+'uarer' op_0_1 'uarest' op_0_2 'uarreled' op_0_2 'uatter' op_0_3 'ubbings' op_1_5 'uberts' op_0_1
+'ubted' op_0_2 'ucases' op_0_2 'ucuses' op_0_2 'udest' op_0_2 'udis' op_0_1 'udited' op_0_2
+'udys' op_0_1 'ueathing' op_0_3 'ueerer' op_0_2 'uelled' op_0_3 'uellest' op_0_4 'uetted' op_0_1
+'ugest' op_0_2 'ughted' op_0_2 'ugusted' op_0_2 'ugusting' op_0_3 'uicker' op_0_2 'uiler' op_0_2
+'uired' op_0_1 'uishing' op_0_3 'uited' op_0_2 'uizzed' op_0_3 'uizzing' op_0_4 'uked' op_0_1
+'ukos' op_0_1 'ulared' op_0_2 'ulas' op_0_1 'ulfing' op_0_3 'ulicked' op_0_3 'ulicking' op_0_4
+'uller' op_0_2 'umaned' op_0_2 'umas' op_0_1 'umbering' op_0_3 'umed' op_0_1 'umoured' op_0_2
+'umpeted' op_0_2 'umpeting' op_0_3 'unabled' op_0_1 'uned' op_0_1 'unitas' op_0_1 'unkies' op_0_1
+'unneled' op_0_2 'unsurer' op_0_1 'untained' op_0_2 'uos' op_1_1 'upas' op_0_1 'uponed' op_0_2
+'uponing' op_0_3 'urbans' op_0_1 'urcos' op_0_1 'ured' op_0_1 'ureed' op_0_1 'urest' op_0_2
+'urkes' op_0_1 'urnes' op_0_1 'urter' op_0_2 'usae' op_0_1 'usest' op_1_3 'usker' op_0_2
+'ussedest' op_0_5 'ussies' op_0_1 'ustlings' op_0_1 'utest' op_0_2 'utos' op_0_1 'uttings' op_1_5
+'uuming' op_0_3 'uvres' op_0_1 'uyas' op_0_1 'vae' op_1_1 'vaguer' op_0_1 'valed' op_0_2
+'valented' op_0_2 'valling' op_0_4 'valves' op_0_1 'varnas' op_0_1 'vased' op_0_2 'vasing' op_0_3
+'vasses' op_0_3 'velled' op_0_3 'velles' op_0_1 'velling' op_0_4 'veloped' op_0_2 'vening' op_0_3
+'verlands' op_0_1 'verts' op_0_1 'vetailed' op_0_2 'viled' op_0_2 'viler' op_0_1 'vilest' op_0_2
+'villed' op_0_3 'vishing' op_0_3 'vocked' op_0_3 'vocking' op_0_4 'voes' op_1_2 'vos' op_1_1
+'voured' op_0_2 'vouring' op_0_3 'voused' op_0_2 'vouses' op_0_2 'vousing' op_0_3 'vred' op_0_1
+'vved' op_2_3 'vving' op_2_4 'wacker' op_0_2 'waining' op_0_3 'waives' op_0_1 'waked' op_0_1
+'wallowed' op_0_2 'wanders' op_0_1 'waned' op_0_1 'wanged' op_0_2 'wanging' op_0_3 'wanings' op_0_1
+'warmer' op_0_2 'wasted' op_0_1 'wathed' op_0_1 'wavings' op_0_1 'wbies' op_0_1 'weaker' op_0_2
+'weated' op_0_2 'weatings' op_0_4 'webbing' op_0_4 'wed' op_2_2 'weeded' op_0_2 'weer' op_0_1
+'wetter' op_0_3 'whacker' op_0_2 'whines' op_0_1 'whos' op_0_1 'whose' op_0_2 'wider' op_0_1
+'widest' op_0_2 'wies' op_0_1 'wifter' op_0_2 'wilder' op_0_2 'willies' op_0_1 'windings' op_0_4
+'winged' op_0_2 'wiped' op_0_1 'wired' op_0_1 'wiser' op_0_1 'wishing' op_0_3 'witts' op_0_1
+'wkwards' op_0_1 'wled' op_1_2 'wling' op_1_3 'wning' op_1_3 'wolfing' op_0_3 'wonging' op_0_3
+'woos' op_0_1 'worse' op_0_1 'wos' op_1_1 'wounds' op_0_1 'wracked' op_0_2 'wracking' op_0_3
+'xanders' op_0_1 'xases' op_0_2 'xcelling' op_0_4 'xcepted' op_0_2 'xeced' op_0_2 'xecing' op_0_3
+'xed' op_2_2 'xerts' op_0_1 'xes' op_2_2 'xied' op_1_2 'xited' op_0_2 'xpires' op_0_1
+'xpos' op_0_1 'xted' op_1_2 'xtending' op_0_3 'xtolled' op_0_3 'xtracted' op_0_2 'yanged' op_0_2
+'yanging' op_0_3 'ycer' op_1_2 'ycest' op_1_3 'yched' op_0_1 'yeas' op_0_1 'yed' op_2_2
+'yelped' op_0_2 'yeses' op_0_2 'yessed' op_0_3 'yessing' op_0_4 'yest' op_2_3 'yked' op_0_1
+'ylighted' op_0_2 'ymied' op_0_1 'ymies' op_0_1 'ymning' op_0_3 'ynching' op_0_4 'your' op_0_1
+'yours' op_0_2 'yped' op_0_1 'ypos' op_0_1 'yred' op_0_1 'ysayers' op_0_1 'yve' op_2_2
+'zerlands' op_0_1 'zeros' op_0_1 'zetted' op_0_1 'zinced' op_0_2 'zincing' op_0_3 'zinged' op_0_2
+'zis' op_1_1 'zoned' op_0_1 'zoos' op_0_1 'zos' op_1_1 'zzas' op_0_1 'zzed' op_1_2
+'zzes' op_1_2
                     (delete)
-                'ronor' op_0_2
+'ronor' op_0_2
                     (<- 'a')
-                'isled' op_0_1
+'isled' op_0_1
                     (<- 'ad')
-                'sdames' op_2_7
+'sdames' op_2_7
                     (<- 'adame')
-                'selles' op_8_13
+'selles' op_8_13
                     (<- 'ademoiselle')
-                'shook' op_0_3 'sook' op_0_3 'took' op_0_3 'tooked' op_0_5 'woke' op_0_3 'woken' op_0_4
+'shook' op_0_3 'sook' op_0_3 'took' op_0_3 'tooked' op_0_5 'woke' op_0_3 'woken' op_0_4
                     (<- 'ake')
-                'fell' op_0_3
+'fell' op_0_3
                     (<- 'all')
-                'bmen' op_0_2 'cemen' op_0_2 'dmen' op_0_2 'eamen' op_0_2 'eemen' op_0_2 'gmen' op_0_2
-                'hmen' op_0_2 'iamen' op_0_2 'iremen' op_0_2 'kmen' op_0_2 'lemen' op_0_2 'lmen' op_0_2
-                'omens' op_0_3 'ramen' op_0_2 'rmen' op_0_2 'semen' op_0_2 'smen' op_0_2 'tmen' op_0_2
-                'unmen' op_0_2 'wmen' op_0_2 'women' op_0_2 'ymen' op_0_2
+'bmen' op_0_2 'cemen' op_0_2 'dmen' op_0_2 'eamen' op_0_2 'eemen' op_0_2 'gmen' op_0_2
+'hmen' op_0_2 'iamen' op_0_2 'iremen' op_0_2 'kmen' op_0_2 'lemen' op_0_2 'lmen' op_0_2
+'omens' op_0_3 'ramen' op_0_2 'rmen' op_0_2 'semen' op_0_2 'smen' op_0_2 'tmen' op_0_2
+'unmen' op_0_2 'wmen' op_0_2 'women' op_0_2 'ymen' op_0_2
                     (<- 'an')
-                'tood' op_0_3
+'tood' op_0_3
                     (<- 'and')
-                'hung' op_0_3
+'hung' op_0_3
                     (<- 'ang')
-                'rther' op_2_6 'rthest' op_2_7
+'rther' op_2_6 'rthest' op_2_7
                     (<- 'ar')
-                'hose' op_0_3
+'hose' op_0_3
                     (<- 'at')
-                'left' op_0_2
+'left' op_0_2
                     (<- 'ave')
-                'drew' op_0_2
+'drew' op_0_2
                     (<- 'aw')
-                'rsby' op_0_3
+'rsby' op_0_3
                     (<- 'by')
-                'dkids' op_0_4
+'dkids' op_0_4
                     (<- 'child')
-                'bent' op_0_1 'built' op_0_1 'spent' op_0_1
+'bent' op_0_1 'built' op_0_1 'spent' op_0_1
                     (<- 'd')
-                'abring' op_0_3 'afing' op_0_3 'agning' op_0_3 'akings' op_0_4 'aping' op_0_3 'aretting' op_0_3
-                'athings' op_0_4 'aturing' op_0_3 'azing' op_0_3 'baking' op_0_3 'baring' op_0_3 'basting' op_0_3
-                'bating' op_0_3 'beding' op_0_3 'bitten' op_0_3 'blaring' op_0_3 'boding' op_0_3 'boning' op_0_3
-                'burking' op_0_3 'caching' op_0_3 'cading' op_0_3 'caking' op_0_3 'caning' op_0_3 'caring' op_0_3
-                'cating' op_0_3 'ceding' op_0_3 'cening' op_0_3 'changing' op_0_3 'cing' op_1_3 'citing' op_0_3
-                'claring' op_0_3 'coding' op_0_3 'coming' op_0_3 'coping' op_0_3 'coring' op_0_3 'creating' op_0_3
-                'creting' op_0_3 'cring' op_0_3 'cringing' op_0_3 'cturing' op_0_3 'cuing' op_0_3 'daring' op_0_3
-                'dating' op_0_3 'datings' op_0_4 'dbying' op_0_3 'deleting' op_0_3 'dhering' op_0_3 'diming' op_0_3
-                'dingest' op_1_6 'doming' op_0_3 'doping' op_0_3 'doring' op_0_3 'doting' op_0_3 'droning' op_0_3
-                'dsoming' op_0_3 'duing' op_0_3 'eathing' op_0_3 'eething' op_0_3 'equiting' op_0_3 'erawing' op_0_3
-                'eroning' op_0_3 'etring' op_0_3 'evering' op_0_3 'ezing' op_0_3 'fading' op_0_3 'faking' op_0_3
-                'faming' op_0_3 'farcing' op_0_3 'faring' op_0_3 'fating' op_0_3 'ffling' op_0_3 'firing' op_0_3
-                'firings' op_0_4 'flaring' op_0_3 'fringing' op_0_3 'gading' op_0_3 'gaming' op_0_3 'gating' op_0_3
-                'ging' op_1_3 'glaring' op_0_3 'gnoring' op_0_3 'goring' op_0_3 'gravings' op_0_4 'gring' op_0_3
-                'guing' op_0_3 'hading' op_0_3 'hadings' op_0_4 'haking' op_0_3 'haming' op_0_3 'haring' op_0_3
-                'hasting' op_0_3 'hating' op_0_3 'heming' op_0_3 'hiring' op_0_3 'hiting' op_0_3 'hodden' op_0_4
-                'homing' op_0_3 'honing' op_0_3 'hoping' op_0_3 'horing' op_0_3 'hroning' op_0_3 'hyd' op_0_0
-                'hyming' op_0_3 'hyping' op_0_3 'iating' op_0_3 'ibing' op_0_3 'idden' op_0_3 'iding' op_0_3
-                'ifling' op_0_3 'iking' op_0_3 'imings' op_0_4 'inditing' op_0_3 'ining' op_0_3 'isibling' op_0_3
-                'ithing' op_0_3 'itings' op_0_4 'izing' op_0_3 'jading' op_0_3 'jaking' op_0_3 'juicing' op_0_3
-                'kading' op_0_3 'kating' op_0_3 'kaxing' op_0_3 'kiting' op_0_3 'kyping' op_0_3 'lading' op_0_3
-                'laking' op_0_3 'laming' op_0_3 'lanching' op_0_3 'laning' op_0_3 'lating' op_0_3 'liming' op_0_3
-                'ling' op_1_3 'liting' op_0_3 'loding' op_0_3 'loning' op_0_3 'loring' op_0_3 'lost' op_0_1
-                'lothing' op_0_3 'lturing' op_0_3 'luding' op_0_3 'luing' op_0_3 'making' op_0_3 'mating' op_0_3
-                'mbring' op_0_3 'meating' op_0_3 'miring' op_0_3 'mitten' op_0_3 'moding' op_0_3 'moring' op_0_3
-                'moting' op_0_3 'nading' op_0_3 'nairing' op_0_3 'naming' op_0_3 'naring' op_0_3 'nating' op_0_3
-                'nduring' op_0_3 'nerving' op_0_3 'netizing' op_0_3 'niching' op_0_3 'nifing' op_0_3 'niping' op_0_3
-                'niting' op_0_3 'noping' op_0_3 'noting' op_0_3 'ntring' op_0_3 'nturing' op_0_3 'nuing' op_0_3
-                'nvening' op_0_3 'nzing' op_0_3 'oathing' op_0_3 'obing' op_0_3 'oicings' op_0_4 'oking' op_0_3
-                'oleting' op_0_3 'omai' op_0_2 'ondoning' op_0_3 'oothing' op_0_3 'ormoning' op_0_3 'otyping' op_0_3
-                'ouetting' op_0_3 'ozing' op_0_3 'pading' op_0_3 'paning' op_0_3 'paring' op_0_3 'pasting' op_0_3
-                'pating' op_0_3 'peding' op_0_3 'pediting' op_0_3 'peting' op_0_3 'piping' op_0_3 'piring' op_0_3
-                'piting' op_0_3 'pleting' op_0_3 'poning' op_0_3 'poping' op_0_3 'poring' op_0_3 'preming' op_0_3
-                'pturing' op_0_3 'quing' op_0_3 'rading' op_0_3 'raking' op_0_3 'raming' op_0_3 'raning' op_0_3
-                'raring' op_0_3 'rating' op_0_3 'rcings' op_0_4 'rduring' op_0_3 'remaking' op_0_3 'rening' op_0_3
-                'rfering' op_0_3 'rgings' op_0_4 'ridings' op_0_4 'riming' op_0_3 'rinkling' op_0_3 'riping' op_0_3
-                'riting' op_0_3 'ritten' op_0_3 'roding' op_0_3 'roping' op_0_3 'rturing' op_0_3 'ruding' op_0_3
-                'ruing' op_0_3 'rumpling' op_0_3 'rvening' op_0_3 'sading' op_0_3 'saking' op_0_3 'sating' op_0_3
-                'seding' op_0_3 'seining' op_0_3 'serving' op_0_3 'sing' op_1_3 'siring' op_0_3 'slid' op_0_0
-                'sloping' op_0_3 'smiting' op_0_3 'snaking' op_0_3 'snoring' op_0_3 'sphering' op_0_3 'sponging' op_0_3
-                'ssling' op_0_3 'stlings' op_0_4 'storing' op_0_3 'sturing' op_0_3 'suing' op_0_3 'taking' op_0_3
-                'taming' op_0_3 'taring' op_0_3 'tasting' op_0_3 'tating' op_0_3 'tilings' op_0_4 'timing' op_0_3
-                'tinkling' op_0_3 'tiring' op_0_3 'toning' op_0_3 'toping' op_0_3 'toting' op_0_3 'tuding' op_0_3
-                'tuing' op_0_3 'uading' op_0_3 'uaking' op_0_3 'uaring' op_0_3 'uating' op_0_3 'ubing' op_0_3
-                'uiring' op_0_3 'uisings' op_0_4 'uking' op_0_3 'ulsing' op_0_3 'uming' op_0_3 'unabling' op_0_3
-                'uning' op_0_3 'uoting' op_0_3 'ureating' op_0_3 'uring' op_0_3 'useating' op_0_3 'usings' op_0_4
-                'ustring' op_0_3 'uting' op_0_3 'uturing' op_0_3 'vading' op_0_3 'vating' op_0_3 'ving' op_1_3
-                'vings' op_1_4 'viting' op_0_3 'voting' op_0_3 'vring' op_0_3 'wading' op_0_3 'waking' op_0_3
-                'waning' op_0_3 'waring' op_0_3 'wasting' op_0_3 'wathing' op_0_3 'weding' op_0_3 'werving' op_0_3
-                'winkling' op_0_3 'wiping' op_0_3 'wiring' op_0_3 'xturing' op_0_3 'yaching' op_0_3 'ydden' op_0_3
-                'yding' op_0_3 'yking' op_0_3 'yring' op_0_3 'yzing' op_0_3 'zetting' op_0_3 'zoning' op_0_3
+'abring' op_0_3 'afing' op_0_3 'agning' op_0_3 'akings' op_0_4 'aping' op_0_3 'aretting' op_0_3
+'athings' op_0_4 'aturing' op_0_3 'azing' op_0_3 'baking' op_0_3 'baring' op_0_3 'basting' op_0_3
+'bating' op_0_3 'beding' op_0_3 'bitten' op_0_3 'blaring' op_0_3 'boding' op_0_3 'boning' op_0_3
+'burking' op_0_3 'caching' op_0_3 'cading' op_0_3 'caking' op_0_3 'caning' op_0_3 'caring' op_0_3
+'cating' op_0_3 'ceding' op_0_3 'cening' op_0_3 'changing' op_0_3 'cing' op_1_3 'citing' op_0_3
+'claring' op_0_3 'coding' op_0_3 'coming' op_0_3 'coping' op_0_3 'coring' op_0_3 'creating' op_0_3
+'creting' op_0_3 'cring' op_0_3 'cringing' op_0_3 'cturing' op_0_3 'cuing' op_0_3 'daring' op_0_3
+'dating' op_0_3 'datings' op_0_4 'dbying' op_0_3 'deleting' op_0_3 'dhering' op_0_3 'diming' op_0_3
+'dingest' op_1_6 'doming' op_0_3 'doping' op_0_3 'doring' op_0_3 'doting' op_0_3 'droning' op_0_3
+'dsoming' op_0_3 'duing' op_0_3 'eathing' op_0_3 'eething' op_0_3 'equiting' op_0_3 'erawing' op_0_3
+'eroning' op_0_3 'etring' op_0_3 'evering' op_0_3 'ezing' op_0_3 'fading' op_0_3 'faking' op_0_3
+'faming' op_0_3 'farcing' op_0_3 'faring' op_0_3 'fating' op_0_3 'ffling' op_0_3 'firing' op_0_3
+'firings' op_0_4 'flaring' op_0_3 'fringing' op_0_3 'gading' op_0_3 'gaming' op_0_3 'gating' op_0_3
+'ging' op_1_3 'glaring' op_0_3 'gnoring' op_0_3 'goring' op_0_3 'gravings' op_0_4 'gring' op_0_3
+'guing' op_0_3 'hading' op_0_3 'hadings' op_0_4 'haking' op_0_3 'haming' op_0_3 'haring' op_0_3
+'hasting' op_0_3 'hating' op_0_3 'heming' op_0_3 'hiring' op_0_3 'hiting' op_0_3 'hodden' op_0_4
+'homing' op_0_3 'honing' op_0_3 'hoping' op_0_3 'horing' op_0_3 'hroning' op_0_3 'hyd' op_0_0
+'hyming' op_0_3 'hyping' op_0_3 'iating' op_0_3 'ibing' op_0_3 'idden' op_0_3 'iding' op_0_3
+'ifling' op_0_3 'iking' op_0_3 'imings' op_0_4 'inditing' op_0_3 'ining' op_0_3 'isibling' op_0_3
+'ithing' op_0_3 'itings' op_0_4 'izing' op_0_3 'jading' op_0_3 'jaking' op_0_3 'juicing' op_0_3
+'kading' op_0_3 'kating' op_0_3 'kaxing' op_0_3 'kiting' op_0_3 'kyping' op_0_3 'lading' op_0_3
+'laking' op_0_3 'laming' op_0_3 'lanching' op_0_3 'laning' op_0_3 'lating' op_0_3 'liming' op_0_3
+'ling' op_1_3 'liting' op_0_3 'loding' op_0_3 'loning' op_0_3 'loring' op_0_3 'lost' op_0_1
+'lothing' op_0_3 'lturing' op_0_3 'luding' op_0_3 'luing' op_0_3 'making' op_0_3 'mating' op_0_3
+'mbring' op_0_3 'meating' op_0_3 'miring' op_0_3 'mitten' op_0_3 'moding' op_0_3 'moring' op_0_3
+'moting' op_0_3 'nading' op_0_3 'nairing' op_0_3 'naming' op_0_3 'naring' op_0_3 'nating' op_0_3
+'nduring' op_0_3 'nerving' op_0_3 'netizing' op_0_3 'niching' op_0_3 'nifing' op_0_3 'niping' op_0_3
+'niting' op_0_3 'noping' op_0_3 'noting' op_0_3 'ntring' op_0_3 'nturing' op_0_3 'nuing' op_0_3
+'nvening' op_0_3 'nzing' op_0_3 'oathing' op_0_3 'obing' op_0_3 'oicings' op_0_4 'oking' op_0_3
+'oleting' op_0_3 'omai' op_0_2 'ondoning' op_0_3 'oothing' op_0_3 'ormoning' op_0_3 'otyping' op_0_3
+'ouetting' op_0_3 'ozing' op_0_3 'pading' op_0_3 'paning' op_0_3 'paring' op_0_3 'pasting' op_0_3
+'pating' op_0_3 'peding' op_0_3 'pediting' op_0_3 'peting' op_0_3 'piping' op_0_3 'piring' op_0_3
+'piting' op_0_3 'pleting' op_0_3 'poning' op_0_3 'poping' op_0_3 'poring' op_0_3 'preming' op_0_3
+'pturing' op_0_3 'quing' op_0_3 'rading' op_0_3 'raking' op_0_3 'raming' op_0_3 'raning' op_0_3
+'raring' op_0_3 'rating' op_0_3 'rcings' op_0_4 'rduring' op_0_3 'remaking' op_0_3 'rening' op_0_3
+'rfering' op_0_3 'rgings' op_0_4 'ridings' op_0_4 'riming' op_0_3 'rinkling' op_0_3 'riping' op_0_3
+'riting' op_0_3 'ritten' op_0_3 'roding' op_0_3 'roping' op_0_3 'rturing' op_0_3 'ruding' op_0_3
+'ruing' op_0_3 'rumpling' op_0_3 'rvening' op_0_3 'sading' op_0_3 'saking' op_0_3 'sating' op_0_3
+'seding' op_0_3 'seining' op_0_3 'serving' op_0_3 'sing' op_1_3 'siring' op_0_3 'slid' op_0_0
+'sloping' op_0_3 'smiting' op_0_3 'snaking' op_0_3 'snoring' op_0_3 'sphering' op_0_3 'sponging' op_0_3
+'ssling' op_0_3 'stlings' op_0_4 'storing' op_0_3 'sturing' op_0_3 'suing' op_0_3 'taking' op_0_3
+'taming' op_0_3 'taring' op_0_3 'tasting' op_0_3 'tating' op_0_3 'tilings' op_0_4 'timing' op_0_3
+'tinkling' op_0_3 'tiring' op_0_3 'toning' op_0_3 'toping' op_0_3 'toting' op_0_3 'tuding' op_0_3
+'tuing' op_0_3 'uading' op_0_3 'uaking' op_0_3 'uaring' op_0_3 'uating' op_0_3 'ubing' op_0_3
+'uiring' op_0_3 'uisings' op_0_4 'uking' op_0_3 'ulsing' op_0_3 'uming' op_0_3 'unabling' op_0_3
+'uning' op_0_3 'uoting' op_0_3 'ureating' op_0_3 'uring' op_0_3 'useating' op_0_3 'usings' op_0_4
+'ustring' op_0_3 'uting' op_0_3 'uturing' op_0_3 'vading' op_0_3 'vating' op_0_3 'ving' op_1_3
+'vings' op_1_4 'viting' op_0_3 'voting' op_0_3 'vring' op_0_3 'wading' op_0_3 'waking' op_0_3
+'waning' op_0_3 'waring' op_0_3 'wasting' op_0_3 'wathing' op_0_3 'weding' op_0_3 'werving' op_0_3
+'winkling' op_0_3 'wiping' op_0_3 'wiring' op_0_3 'xturing' op_0_3 'yaching' op_0_3 'ydden' op_0_3
+'yding' op_0_3 'yking' op_0_3 'yring' op_0_3 'yzing' op_0_3 'zetting' op_0_3 'zoning' op_0_3
                     (<- 'e')
-                'trod' op_0_2
+'trod' op_0_2
                     (<- 'ead')
-                'broke' op_0_3 'poke' op_0_3 'poken' op_0_4 'roken' op_0_4
+'broke' op_0_3 'poke' op_0_3 'poken' op_0_4 'roken' op_0_4
                     (<- 'eak')
-                'tole' op_0_3 'tolen' op_0_4
+'tole' op_0_3 'tolen' op_0_4
                     (<- 'eal')
-                'ebore' op_0_3 'orborne' op_0_4 'rbore' op_0_3 'shorn' op_0_3 'torn' op_0_3 'wore' op_0_3
-                'worn' op_0_3
+'ebore' op_0_3 'orborne' op_0_4 'rbore' op_0_3 'shorn' op_0_3 'torn' op_0_3 'wore' op_0_3
+'worn' op_0_3
                     (<- 'ear')
-                'wove' op_0_3 'woven' op_0_4
+'wove' op_0_3 'woven' op_0_4
                     (<- 'eave')
-                'bred' op_0_1 'erfed' op_0_1
+'bred' op_0_1 'erfed' op_0_1
                     (<- 'ed')
-                'bade' op_0_3
+'bade' op_0_3
                     (<- 'ede')
-                'ersaw' op_0_2 'esaw' op_0_2
+'ersaw' op_0_2 'esaw' op_0_2
                     (<- 'ee')
-                'esought' op_0_5
+'esought' op_0_5
                     (<- 'eech')
-                'roze' op_0_3 'rozen' op_0_4
+'roze' op_0_3 'rozen' op_0_4
                     (<- 'eeze')
-                'nelt' op_0_2
+'nelt' op_0_2
                     (<- 'el')
-                'told' op_0_3 'tsold' op_0_3 'wollen' op_0_5
+'told' op_0_3 'tsold' op_0_3 'wollen' op_0_5
                     (<- 'ell')
-                'kept' op_0_2 'lept' op_0_2 'rept' op_0_2
+'kept' op_0_2 'lept' op_0_2 'rept' op_0_2
                     (<- 'ep')
-                'egot' op_0_2 'gotta' op_0_4 'gotten' op_0_5 'rgot' op_0_2
+'egot' op_0_2 'gotta' op_0_4 'gotten' op_0_5 'rgot' op_0_2
                     (<- 'et')
-                'omever' op_0_5
+'omever' op_0_5
                     (<- 'ever')
-                'codices' op_0_4 'ndices' op_0_4 'rtices' op_0_4
+'codices' op_0_4 'ndices' op_0_4 'rtices' op_0_4
                     (<- 'ex')
-                'aciest' op_0_4 'rilier' op_0_3 'riliest' op_0_4
+'aciest' op_0_4 'rilier' op_0_3 'riliest' op_0_4
                     (<- 'ey')
-                'arves' op_0_3 'halves' op_0_3 'hieves' op_0_3 'hooves' op_0_3 'kshelves' op_0_3 'oaves' op_0_3
-                'wolves' op_0_3
+'arves' op_0_3 'halves' op_0_3 'hieves' op_0_3 'hooves' op_0_3 'kshelves' op_0_3 'oaves' op_0_3
+'wolves' op_0_3
                     (<- 'f')
-                'nives' op_0_3 'wives' op_0_3
+'nives' op_0_3 'wives' op_0_3
                     (<- 'fe')
-                'ethin' op_0_0
+'ethin' op_0_0
                     (<- 'g')
-                'hlit' op_0_1 'ilit' op_0_1
+'hlit' op_0_1 'ilit' op_0_1
                     (<- 'ght')
-                'nderwent' op_0_4 'rwent' op_0_4 'twent' op_0_4
+'nderwent' op_0_4 'rwent' op_0_4 'twent' op_0_4
                     (<- 'go')
-                'rbade' op_0_3
+'rbade' op_0_3
                     (<- 'id')
-                'rrode' op_0_3 'strode' op_0_3
+'rrode' op_0_3 'strode' op_0_3
                     (<- 'ide')
-                'addying' op_0_4 'derlain' op_0_3 'derlay' op_0_2 'rlying' op_0_4 'untying' op_0_4
+'addying' op_0_4 'derlain' op_0_3 'derlay' op_0_2 'rlying' op_0_4 'untying' op_0_4
                     (<- 'ie')
-                'dug' op_0_2
+'dug' op_0_2
                     (<- 'ig')
-                'fought' op_0_5
+'fought' op_0_5
                     (<- 'ight')
-                'irstruck' op_0_3 'struck' op_0_3
+'irstruck' op_0_3 'struck' op_0_3
                     (<- 'ike')
-                'swam' op_0_2 'wum' op_0_2
+'swam' op_0_2 'wum' op_0_2
                     (<- 'im')
-                'began' op_0_2 'egun' op_0_2 'pun' op_0_2
+'began' op_0_2 'egun' op_0_2 'pun' op_0_2
                     (<- 'in')
-                'nwound' op_0_4
+'nwound' op_0_4
                     (<- 'ind')
-                'shone' op_0_3
+'shone' op_0_3
                     (<- 'ine')
-                'brought' op_0_5 'lung' op_0_3 'prang' op_0_3 'rung' op_0_3 'sang' op_0_3 'stung' op_0_3
-                'wung' op_0_3
+'brought' op_0_5 'lung' op_0_3 'prang' op_0_3 'rung' op_0_3 'sang' op_0_3 'stung' op_0_3
+'wung' op_0_3
                     (<- 'ing')
-                'drank' op_0_3 'drunk' op_0_3 'hought' op_0_5 'hrank' op_0_3 'hrunk' op_0_3 'ocht' op_1_4
-                'sank' op_0_3 'slunk' op_0_3 'stank' op_0_3 'sunk' op_0_3 'tunk' op_0_3
+'drank' op_0_3 'drunk' op_0_3 'hought' op_0_5 'hrank' op_0_3 'hrunk' op_0_3 'ocht' op_1_4
+'sank' op_0_3 'slunk' op_0_3 'stank' op_0_3 'sunk' op_0_3 'tunk' op_0_3
                     (<- 'ink')
-                'hese' op_0_3 'reces' op_0_2
+'hese' op_0_3 'reces' op_0_2
                     (<- 'is')
-                'arose' op_0_3
+'arose' op_0_3
                     (<- 'ise')
-                'rote' op_0_3 'smote' op_0_3
+'rote' op_0_3 'smote' op_0_3
                     (<- 'ite')
-                'istion' op_0_4
+'istion' op_0_4
                     (<- 'ition')
-                'drove' op_0_3 'gave' op_0_3 'hrove' op_0_3 'trove' op_0_3
+'drove' op_0_3 'gave' op_0_3 'hrove' op_0_3 'trove' op_0_3
                     (<- 'ive')
-                'remade' op_0_2
+'remade' op_0_2
                     (<- 'ke')
-                'vaux' op_0_2 'welt' op_0_1
+'vaux' op_0_2 'welt' op_0_1
                     (<- 'l')
-                'roment' op_0_4
+'roment' op_0_4
                     (<- 'nment')
-                'certi' op_0_1 'edid' op_0_2 'erdid' op_0_2 'tdid' op_0_2 'undid' op_0_2 'uosi' op_0_1
+'certi' op_0_1 'edid' op_0_2 'erdid' op_0_2 'tdid' op_0_2 'undid' op_0_2 'uosi' op_0_1
                     (<- 'o')
-                'held' op_0_3
+'held' op_0_3
                     (<- 'old')
-                'came' op_0_3
+'came' op_0_3
                     (<- 'ome')
-                'edra' op_0_1 'iteria' op_0_1 'omata' op_0_1 'omena' op_0_1 'taxa' op_0_1
+'edra' op_0_1 'iteria' op_0_1 'omata' op_0_1 'omena' op_0_1 'taxa' op_0_1
                     (<- 'on')
-                'geese' op_0_4
+'geese' op_0_4
                     (<- 'oose')
-                'feet' op_0_3
+'feet' op_0_3
                     (<- 'oot')
-                'eeth' op_1_4
+'eeth' op_1_4
                     (<- 'ooth')
-                'chose' op_0_2 'hosen' op_0_3
+'chose' op_0_2 'hosen' op_0_3
                     (<- 'ose')
-                'rshot' op_0_1
+'rshot' op_0_1
                     (<- 'ot')
-                'clad' op_0_2
+'clad' op_0_2
                     (<- 'othe')
-                'mice' op_0_3
+'mice' op_0_3
                     (<- 'ouse')
-                'huston' op_0_5
+'huston' op_0_5
                     (<- 'ouston')
-                'blew' op_0_2 'grew' op_0_2 'hrew' op_0_2 'knew' op_0_2
+'blew' op_0_2 'grew' op_0_2 'hrew' op_0_2 'knew' op_0_2
                     (<- 'ow')
-                'ople' op_1_4
+'ople' op_1_4
                     (<- 'rson')
-                'rrased' op_0_2
+'rrased' op_0_2
                     (<- 's')
-                'wanna' op_0_2
+'wanna' op_0_2
                     (<- 't')
-                'caught' op_0_4
+'caught' op_0_4
                     (<- 'tch')
-                'itee' op_0_2
+'itee' op_0_2
                     (<- 'tee')
-                'gese' op_0_3
+'gese' op_0_3
                     (<- 'uese')
-                'atoria' op_0_1 'bstrata' op_0_1 'ctra' op_0_1 'dula' op_0_1 'ecta' op_0_1 'ennia' op_0_1
-                'entra' op_0_1 'erenda' op_0_1 'ibria' op_0_1 'icula' op_0_1 'ivaria' op_0_1 'oranda' op_0_1
-                'ostra' op_0_1 'sortia' op_0_1 'uaria' op_0_1 'uia' op_0_1 'uvia' op_0_1
+'atoria' op_0_1 'bstrata' op_0_1 'ctra' op_0_1 'dula' op_0_1 'ecta' op_0_1 'ennia' op_0_1
+'entra' op_0_1 'erenda' op_0_1 'ibria' op_0_1 'icula' op_0_1 'ivaria' op_0_1 'oranda' op_0_1
+'ostra' op_0_1 'sortia' op_0_1 'uaria' op_0_1 'uia' op_0_1 'uvia' op_0_1
                     (<- 'um')
-                'erran' op_0_2 'reran' op_0_2 'utran' op_0_2
+'erran' op_0_2 'reran' op_0_2 'utran' op_0_2
                     (<- 'un')
-                'ampi' op_0_1 'boli' op_0_1 'cilli' op_0_1 'clei' op_0_1 'cti' op_0_1 'cubi' op_0_1
-                'culi' op_0_1 'dii' op_0_1 'duli' op_0_1 'foci' op_0_1 'lossi' op_0_1 'muli' op_0_1
-                'nera' op_0_3 'nii' op_0_1 'scera' op_0_3 'uteri' op_0_1 'yri' op_0_1
+'ampi' op_0_1 'boli' op_0_1 'cilli' op_0_1 'clei' op_0_1 'cti' op_0_1 'cubi' op_0_1
+'culi' op_0_1 'dii' op_0_1 'duli' op_0_1 'foci' op_0_1 'lossi' op_0_1 'muli' op_0_1
+'nera' op_0_3 'nii' op_0_1 'scera' op_0_3 'uteri' op_0_1 'yri' op_0_1
                     (<- 'us')
-                'bought' op_0_5
+'bought' op_0_5
                     (<- 'uy')
-                'has' op_0_1 'hast' op_0_2 'hath' op_0_2
+'has' op_0_1 'hast' op_0_2 'hath' op_0_2
                     (<- 've')
-                'elices' op_0_3 'endices' op_0_3 'reges' op_0_3 'trices' op_0_3
+'elices' op_0_3 'endices' op_0_3 'reges' op_0_3 'trices' op_0_3
                     (<- 'x')
-                'abought' op_0_5 'amier' op_0_3 'antied' op_0_3 'antier' op_0_3 'ardied' op_0_3 'ardies' op_0_3
-                'arier' op_0_3 'asier' op_0_3 'bbier' op_0_3 'biddies' op_0_3 'bullier' op_0_3 'celier' op_0_3
-                'chillies' op_0_3 'cockies' op_0_3 'cozier' op_0_3 'crazier' op_0_3 'ctrified' op_0_3 'daries' op_0_3
-                'ddier' op_0_3 'denies' op_0_3 'dirtier' op_0_3 'dlier' op_0_3 'eadier' op_0_3 'earies' op_0_3
-                'eartier' op_0_3 'eavier' op_0_3 'edier' op_0_3 'efier' op_0_3 'epier' op_0_3 'erier' op_0_3
-                'fancier' op_0_3 'flew' op_0_2 'flier' op_0_3 'flown' op_0_3 'forties' op_0_3 'ftier' op_0_3
-                'garies' op_0_3 'glier' op_0_3 'glories' op_0_3 'grier' op_0_3 'hardier' op_0_3 'hecies' op_0_3
-                'heir' op_0_2 'heirs' op_0_3 'hier' op_1_3 'hlier' op_0_3 'htier' op_0_3 'iaries' op_0_3
-                'icier' op_0_3 'ied' op_2_3 'ies' op_2_3 'iest' op_2_4 'illier' op_0_3 'inier' op_0_3
-                'intier' op_0_3 'irier' op_0_3 'jollier' op_0_3 'kelier' op_0_3 'kier' op_1_3 'klier' op_0_3
-                'laid' op_0_2 'laries' op_0_3 'lashier' op_0_3 'lazier' op_0_3 'lossier' op_0_3 'ltier' op_0_3
-                'maries' op_0_3 'melier' op_0_3 'merrier' op_0_3 'mighties' op_0_3 'miseries' op_0_3 'mlier' op_0_3
-                'mselves' op_2_7 'msier' op_0_3 'naries' op_0_3 'ndier' op_0_3 'nelier' op_0_3 'ngier' op_0_3
-                'nlier' op_0_3 'nnier' op_0_3 'noisier' op_0_3 'nowies' op_0_3 'odier' op_0_3 'ogenies' op_0_3
-                'oggies' op_0_3 'oilier' op_0_3 'olier' op_0_3 'omier' op_0_3 'onier' op_0_3 'oquies' op_0_3
-                'orrier' op_0_3 'oxied' op_0_3 'paid' op_0_2 'ppier' op_0_3 'ptier' op_0_3 'raries' op_0_3
-                'relied' op_0_3 'renzies' op_0_3 'rlier' op_0_3 'rmier' op_0_3 'rosier' op_0_3 'rseries' op_0_3
-                'said' op_0_2 'saries' op_0_3 'slain' op_0_2 'ssier' op_0_3 'stier' op_0_3 'taries' op_0_3
-                'tarrier' op_0_3 'tatelier' op_0_3 'them' op_0_1 'tickies' op_0_3 'tidier' op_0_3 'tlier' op_0_3
-                'trier' op_0_3 'ttier' op_0_3 'uaries' op_0_3 'uckies' op_0_3 'udier' op_0_3 'ulkies' op_0_3
-                'umpier' op_0_3 'ushier' op_0_3 'usier' op_0_3 'varies' op_0_3 'velier' op_0_3 'vvier' op_0_3
-                'wier' op_1_3 'windies' op_0_3 'wlier' op_0_3 'wnier' op_0_3 'xier' op_1_3 'zzier' op_0_3
+'abought' op_0_5 'amier' op_0_3 'antied' op_0_3 'antier' op_0_3 'ardied' op_0_3 'ardies' op_0_3
+'arier' op_0_3 'asier' op_0_3 'bbier' op_0_3 'biddies' op_0_3 'bullier' op_0_3 'celier' op_0_3
+'chillies' op_0_3 'cockies' op_0_3 'cozier' op_0_3 'crazier' op_0_3 'ctrified' op_0_3 'daries' op_0_3
+'ddier' op_0_3 'denies' op_0_3 'dirtier' op_0_3 'dlier' op_0_3 'eadier' op_0_3 'earies' op_0_3
+'eartier' op_0_3 'eavier' op_0_3 'edier' op_0_3 'efier' op_0_3 'epier' op_0_3 'erier' op_0_3
+'fancier' op_0_3 'flew' op_0_2 'flier' op_0_3 'flown' op_0_3 'forties' op_0_3 'ftier' op_0_3
+'garies' op_0_3 'glier' op_0_3 'glories' op_0_3 'grier' op_0_3 'hardier' op_0_3 'hecies' op_0_3
+'heir' op_0_2 'heirs' op_0_3 'hier' op_1_3 'hlier' op_0_3 'htier' op_0_3 'iaries' op_0_3
+'icier' op_0_3 'ied' op_2_3 'ies' op_2_3 'iest' op_2_4 'illier' op_0_3 'inier' op_0_3
+'intier' op_0_3 'irier' op_0_3 'jollier' op_0_3 'kelier' op_0_3 'kier' op_1_3 'klier' op_0_3
+'laid' op_0_2 'laries' op_0_3 'lashier' op_0_3 'lazier' op_0_3 'lossier' op_0_3 'ltier' op_0_3
+'maries' op_0_3 'melier' op_0_3 'merrier' op_0_3 'mighties' op_0_3 'miseries' op_0_3 'mlier' op_0_3
+'mselves' op_2_7 'msier' op_0_3 'naries' op_0_3 'ndier' op_0_3 'nelier' op_0_3 'ngier' op_0_3
+'nlier' op_0_3 'nnier' op_0_3 'noisier' op_0_3 'nowies' op_0_3 'odier' op_0_3 'ogenies' op_0_3
+'oggies' op_0_3 'oilier' op_0_3 'olier' op_0_3 'omier' op_0_3 'onier' op_0_3 'oquies' op_0_3
+'orrier' op_0_3 'oxied' op_0_3 'paid' op_0_2 'ppier' op_0_3 'ptier' op_0_3 'raries' op_0_3
+'relied' op_0_3 'renzies' op_0_3 'rlier' op_0_3 'rmier' op_0_3 'rosier' op_0_3 'rseries' op_0_3
+'said' op_0_2 'saries' op_0_3 'slain' op_0_2 'ssier' op_0_3 'stier' op_0_3 'taries' op_0_3
+'tarrier' op_0_3 'tatelier' op_0_3 'them' op_0_1 'tickies' op_0_3 'tidier' op_0_3 'tlier' op_0_3
+'trier' op_0_3 'ttier' op_0_3 'uaries' op_0_3 'uckies' op_0_3 'udier' op_0_3 'ulkies' op_0_3
+'umpier' op_0_3 'ushier' op_0_3 'usier' op_0_3 'varies' op_0_3 'velier' op_0_3 'vvier' op_0_3
+'wier' op_1_3 'windies' op_0_3 'wlier' op_0_3 'wnier' op_0_3 'xier' op_1_3 'zzier' op_0_3
                     (<- 'y')
-                'aals' 'aams' 'aans' 'abated' 'abed' 'abees'
-                'abored' 'aboring' 'acians' 'acides' 'ackered' 'adays'
-                'addlers' 'adeals' 'adicted' 'adines' 'adores' 'adwaters'
-                'aediles' 'aeed' 'aes' 'afaring' 'afeared' 'affaires'
-                'afs' 'agios' 'agoing' 'ahms' 'aiding' 'aigues'
-                'aimaqs' 'aining' 'aitos' 'aives' 'akened' 'akins'
-                'alanced' 'alancing' 'alented' 'alides' 'alinas' 'alins'
-                'alised' 'alits' 'allas' 'allowed' 'alonger' 'alted'
-                'altering' 'alves' 'ameans' 'ames' 'amics' 'amids'
-                'amites' 'amonds' 'amones' 'ancles' 'anders' 'anews'
-                'angered' 'angering' 'anids' 'anised' 'anites' 'ankers'
-                'annales' 'antibes' 'antler' 'aoler' 'aoping' 'apros'
-                'apted' 'aragats' 'ardened' 'arens' 'argot' 'aries'
-                'arietids' 'arnas' 'aropes' 'arote' 'arped' 'arras'
-                'arthed' 'arthing' 'as' 'ashfalls' 'asles' 'assioned'
-                'astings' 'atanzas' 'atened' 'athians' 'atias' 'atites'
-                'atles' 'atred' 'auding' 'aughts' 'aulking' 'aungier'
-                'aveled' 'aveling' 'averted' 'avoured' 'avowed' 'avs'
-                'awacs' 'awares' 'ayes' 'ayles' 'ayres' 'azoning'
-                'baggsed' 'balasses' 'balling' 'bambinos' 'baned' 'banes'
-                'baoding' 'barents' 'baros' 'basking' 'basts' 'bathing'
-                'battled' 'bbes' 'bcs' 'bds' 'bducted' 'beckers'
-                'befooled' 'behring' 'being' 'belated' 'beling' 'bended'
-                'bens' 'bering' 'betes' 'billups' 'bils' 'bineers'
-                'bks' 'blebs' 'bls' 'bms' 'boeing' 'bofors'
-                'bogles' 'bolters' 'bonkers' 'bookers' 'borghese' 'borides'
-                'bostooms' 'bounding' 'boutros' 'bouts' 'bouvines' 'boyos'
-                'bps' 'braiding' 'brams' 'branding' 'breaking' 'bressed'
-                'brides' 'bring' 'browning' 'bted' 'bting' 'btypes'
-                'bucks' 'bumping' 'bunits' 'burks' 'bws' 'byles'
-                'caciques' 'caicos' 'caldas' 'camelops' 'camping' 'canas'
-                'canized' 'canned' 'capps' 'capting' 'carping' 'castres'
-                'cathed' 'cathing' 'cattered' 'cayed' 'caying' 'cbs'
-                'cclaimed' 'ccs' 'cealing' 'ceed' 'ceeding' 'celed'
-                'cending' 'censed' 'cented' 'centered' 'ceps' 'ceques'
-                'ceres' 'cerned' 'cerning' 'certed' 'ceted' 'cgs'
-                'charing' 'cheops' 'chung' 'cinyras' 'ckened' 'ckes'
-                'ckies' 'clays' 'cleft' 'clegs' 'clements' 'cls'
-                'cms' 'cobs' 'coing' 'coining' 'coles' 'conried'
-                'conyers' 'coopers' 'coors' 'cording' 'cosmides' 'coting'
-                'cours' 'covered' 'cowes' 'cowling' 'cques' 'cramping'
-                'crans' 'crants' 'crates' 'cred' 'crises' 'cruces'
-                'crusted' 'csts' 'cszeks' 'cubbins' 'cubesats' 'cumans'
-                'cumbered' 'cummins' 'cunning' 'cursed' 'cushing' 'cvs'
-                'cybermen' 'cycads' 'cyncoed' 'daffled' 'damped' 'damping'
-                'dams' 'danes' 'dapest' 'daptors' 'darling' 'daubing'
-                'daunted' 'daunting' 'dawning' 'dclothes' 'deed' 'dejected'
-                'delaying' 'delicts' 'deling' 'denamed' 'derwent' 'dessens'
-                'detest' 'devatas' 'devers' 'devoiced' 'deways' 'dfell'
-                'dgling' 'dheld' 'dhs' 'dibs' 'dickens' 'dicks'
-                'dides' 'distics' 'distils' 'dited' 'dives' 'djoining'
-                'dls' 'dmonds' 'dnes' 'dns' 'dodds' 'dolores'
-                'doned' 'doning' 'doomed' 'doors' 'dorning' 'dowing'
-                'dowlands' 'dowling' 'dowps' 'dozzened' 'dps' 'drafting'
-                'draggled' 'draising' 'dras' 'dreads' 'dred' 'dres'
-                'drews' 'droogs' 'drowned' 'drowning' 'dshed' 'dstained'
-                'dsurfing' 'dumfries' 'during' 'dusting' 'dved' 'dwards'
-                'dwords' 'dworking' 'dwriting' 'dwritten' 'dys' 'eaded'
-                'eakes' 'eares' 'earnings' 'earring' 'earshot' 'earted'
-                'earts' 'easoned' 'eathered' 'eavened' 'eavens' 'ebbers'
-                'ebbets' 'ebes' 'eburns' 'ecalling' 'ecalmed' 'ecies'
-                'eckered' 'ecoiling' 'edars' 'eddened' 'edeemed' 'edented'
-                'edewed' 'edics' 'eeded' 'eefing' 'eeged' 'eeming'
-                'eesaw' 'efilms' 'efiner' 'eformed' 'eforming' 'egaining'
-                'egans' 'egars' 'ehest' 'eighing' 'eiled' 'eiling'
-                'eings' 'eited' 'ejecta' 'ekas' 'ekes' 'elabs'
-                'eleatics' 'elenting' 'eles' 'elios' 'elisted' 'eloaded'
-                'eloped' 'eloved' 'elped' 'elwes' 'elys' 'emacs'
-                'emaking' 'emans' 'ematics' 'embed' 'emens' 'emest'
-                'emished' 'emned' 'empered' 'enaged' 'enciling' 'enees'
-                'enides' 'ennings' 'enounced' 'enquired' 'eopening' 'eorges'
-                'epants' 'eparted' 'eppered' 'epted' 'epting' 'equing'
-                'eracles' 'erested' 'eresting' 'erides' 'erited' 'erling'
-                'eropods' 'eros' 'erps' 'ertens' 'erts' 'erving'
-                'esaid' 'esaving' 'esenting' 'esides' 'esisting' 'espected'
-                'essling' 'estes' 'etailed' 'etailing' 'etecting' 'etened'
-                'ething' 'etimes' 'etitled' 'etizing' 'etraying' 'etrusted'
-                'etts' 'etworks' 'euced' 'euing' 'euters' 'evans'
-                'evellers' 'evered' 'evouring' 'ewilder' 'eworn' 'eyers'
-                'ezers' 'fangled' 'farkas' 'faulting' 'fawkes' 'fazed'
-                'feated' 'feforms' 'feigned' 'feigning' 'felids' 'fering'
-                'ffected' 'ffending' 'ffing' 'ffirming' 'fgs' 'finis'
-                'firs' 'fisted' 'fiting' 'flanders' 'flapped' 'flapping'
-                'flecting' 'fledged' 'fling' 'flingers' 'flores' 'fluxions'
-                'fms' 'footed' 'footing' 'forting' 'founded' 'founding'
-                'fowling' 'frances' 'frans' 'frears' 'fred' 'freeing'
-                'fres' 'fried' 'frs' 'frying' 'ftened' 'fuchs'
-                'funes' 'furies' 'fuzed' 'gaines' 'gallied' 'gallows'
-                'ganges' 'gards' 'garose' 'gdoing' 'gealed' 'geared'
-                'gearing' 'genics' 'gethered' 'gfs' 'ggae' 'ggesting'
-                'ggins' 'ggs' 'ghast' 'ghazals' 'ghes' 'giers'
-                'giles' 'gistics' 'glars' 'glines' 'gmatics' 'gms'
-                'gned' 'gnes' 'gnetales' 'goebbels' 'golders' 'gomena'
-                'gongs' 'gonised' 'gonising' 'goodis' 'goods' 'goras'
-                'gps' 'granados' 'gras' 'greed' 'grees' 'gros'
-                'grounded' 'gts' 'guanches' 'guered' 'gules' 'gunnera'
-                'gusted' 'gusting' 'gwriting' 'hades' 'haels' 'hailing'
-                'haines' 'haired' 'halking' 'halsted' 'hamed' 'hammed'
-                'hamps' 'hanes' 'hanged' 'hanted' 'harding' 'harest'
-                'harger' 'harkers' 'hars' 'hattered' 'hauts' 'hawes'
-                'hbed' 'hbred' 'hbusters' 'hcoming' 'hds' 'heading'
-                'heed' 'heeked' 'hellas' 'henares' 'hended' 'hending'
-                'henes' 'herring' 'heses' 'hetics' 'hevelled' 'hewn'
-                'hhs' 'hifting' 'hilds' 'hilled' 'hillies' 'hilling'
-                'hines' 'hioned' 'hios' 'hitchens' 'hlighter' 'hmed'
-                'hnuts' 'hoatzins' 'hodes' 'hokies' 'holdings' 'holls'
-                'hols' 'homespun' 'hooner' 'hoopoes' 'hoplites' 'horst'
-                'hrates' 'hred' 'hreys' 'hrisen' 'hrs' 'hrys'
-                'htaking' 'hted' 'htened' 'htered' 'htering' 'hubbing'
-                'hued' 'hujras' 'hurning' 'hurrians' 'hustings' 'hutchins'
-                'hwashing' 'ialans' 'iales' 'iams' 'ibbs' 'ichards'
-                'iciting' 'icketing' 'iddens' 'idered' 'idering' 'idios'
-                'idnt' 'iens' 'iffins' 'igest' 'ihs' 'iids'
-                'ildered' 'ildering' 'ileries' 'ilfs' 'ilmed' 'imbedded'
-                'imers' 'inclosed' 'indrawn' 'ingering' 'ingest' 'inkling'
-                'intering' 'inves' 'ionts' 'ioting' 'ipting' 'iras'
-                'irected' 'ireling' 'irids' 'irised' 'irited' 'ironing'
-                'irving' 'is' 'isced' 'ishing' 'isioning' 'isomer'
-                'isown' 'issors' 'isured' 'isystems' 'itales' 'iteds'
-                'itering' 'itics' 'itioning' 'ittering' 'ittles' 'itts'
-                'itunes' 'iverbed' 'iverted' 'janics' 'jared' 'jaros'
-                'jarvies' 'javed' 'jeans' 'jed' 'jeeves' 'jes'
-                'jikes' 'jing' 'jinglers' 'jitters' 'jjigae' 'jols'
-                'jones' 'joras' 'jouped' 'js' 'jsters' 'jules'
-                'justed' 'justing' 'jutes' 'kamloops' 'kanellos' 'kaner'
-                'kanes' 'kares' 'keats' 'keeping' 'kerries' 'keyes'
-                'keyring' 'kfasting' 'khaled' 'kipling' 'kipping' 'kists'
-                'kivered' 'kkes' 'klands' 'koning' 'kooning' 'korkrans'
-                'krebs' 'kts' 'kushanas' 'kvs' 'kwards' 'laigged'
-                'laing' 'lansing' 'lapis' 'lapsus' 'larmed' 'larming'
-                'lastics' 'latmos' 'lbans' 'lbys' 'lcs' 'ldened'
-                'ldrums' 'leaved' 'lected' 'ledra' 'leds' 'leed'
-                'leeds' 'leled' 'leming' 'lessed' 'lested' 'letics'
-                'leurs' 'levens' 'leys' 'lfing' 'lformed' 'lgreens'
-                'lhas' 'liaoning' 'liards' 'licised' 'licted' 'licting'
-                'liged' 'likeways' 'linated' 'lindows' 'littered' 'liven'
-                'livering' 'lkans' 'lkes' 'llabs' 'llecting' 'lles'
-                'llicking' 'llins' 'llips' 'llits' 'lloyed' 'llws'
-                'lmers' 'lmes' 'lming' 'lonised' 'looded' 'loshes'
-                'lothed' 'lounger' 'lours' 'lovefest' 'lowering' 'lsands'
-                'lscoring' 'lsing' 'lvered' 'lways' 'lworking' 'maheras'
-                'makarios' 'mamluks' 'manding' 'maned' 'mantics' 'marest'
-                'masted' 'matres' 'matthias' 'mayed' 'mays' 'mbarking'
-                'mbbs' 'mbent' 'mcclung' 'mcewing' 'mcginest' 'mclaws'
-                'mears' 'mecoming' 'medames' 'medes' 'meed' 'meines'
-                'melamed' 'meling' 'menderes' 'methinks' 'miauing' 'mickens'
-                'midships' 'milos' 'minding' 'minos' 'mions' 'mips'
-                'mises' 'mls' 'mmaking' 'mmmyes' 'mmons' 'mms'
-                'mnising' 'moines' 'moises' 'molest' 'moluccas' 'monger'
-                'monkees' 'mored' 'morning' 'moses' 'moulting' 'moults'
-                'mpaired' 'mpending' 'mpics' 'mrs' 'mts' 'muggling'
-                'muller' 'mumps' 'mums' 'muring' 'mworkers' 'mworks'
-                'myers' 'mys' 'mzes' 'nabashed' 'nabled' 'nabling'
-                'nacting' 'naked' 'nalects' 'naling' 'nametags' 'nanas'
-                'nans' 'naples' 'nasked' 'nastics' 'nays' 'nbeaten'
-                'nbiased' 'nbidden' 'nbills' 'nbounded' 'nbroken' 'nceasing'
-                'ncest' 'nchained' 'nchanged' 'ncharted' 'nchecked' 'ncipled'
-                'nclad' 'nclouded' 'ncoming' 'ncooked' 'ncounted' 'ncovers'
-                'ndecided' 'ndefined' 'ndering' 'ndes' 'ndivided' 'ndlocked'
-                'ndoubted' 'ndowed' 'ndrafted' 'ndrew' 'need' 'needing'
-                'nending' 'nenses' 'nerring' 'nested' 'nesting' 'netics'
-                'newlands' 'nfancied' 'nfected' 'nfeeling' 'nfilled' 'nflected'
-                'nformed' 'nfs' 'ngals' 'ngens' 'nglasses' 'ngoing'
-                'nguarded' 'nharmed' 'nheard' 'nhoped' 'nhs' 'nicks'
-                'niels' 'ning' 'ningbing' 'ninjured' 'ninsured' 'nitted'
-                'nivkhs' 'nixes' 'njoined' 'nkies' 'nkins' 'nknowing'
-                'nleaded' 'nlimited' 'nloading' 'nmarked' 'nmarried' 'nmatched'
-                'nmerited' 'nming' 'nmingled' 'nmixed' 'nmoved' 'nnals'
-                'nnamed' 'nneled' 'nneling' 'nnered' 'nnes' 'nnoticed'
-                'nocking' 'noids' 'nointing' 'noirs' 'nolds' 'nomics'
-                'nopened' 'nople' 'nored' 'nothing' 'notting' 'nowest'
-                'nowned' 'npacking' 'npaid' 'npatched' 'npaved' 'nranked'
-                'nrelated' 'nrounded' 'nsas' 'nscrewed' 'nsealed' 'nsecured'
-                'nseen' 'nsenting' 'nshaken' 'nsmoking' 'nsnuffed' 'nsolved'
-                'nsounded' 'nspoken' 'nspotted' 'nstained' 'nstaking' 'nsullied'
-                'nsulting' 'ntained' 'ntamed' 'ntapped' 'ntasted' 'ntented'
-                'ntents' 'ntes' 'ntested' 'nthem' 'nthes' 'nthought'
-                'ntimes' 'ntiring' 'ntouched' 'ntrails' 'ntried' 'ntutored'
-                'nucks' 'nused' 'nvarying' 'nwaning' 'nwearied' 'nworks'
-                'nwritten' 'nytimes' 'nzies' 'oafing' 'oakers' 'oakes'
-                'oaming' 'oanuts' 'oases' 'oates' 'obbs' 'obics'
-                'ocles' 'ocots' 'octed' 'ocussing' 'odest' 'ofed'
-                'ofing' 'ogenes' 'ogers' 'ohing' 'ohs' 'oilers'
-                'ointed' 'oisoned' 'okons' 'olasses' 'oldering' 'oldren'
-                'olicited' 'oliths' 'olmen' 'olonged' 'olored' 'oloring'
-                'oluted' 'omiting' 'onas' 'ondered' 'onging' 'onics'
-                'onides' 'onors' 'ontest' 'onting' 'onwards' 'ookes'
-                'ooners' 'oopes' 'oparks' 'opkins' 'oralists' 'orised'
-                'orising' 'ormented' 'orned' 'ornings' 'oros' 'orps'
-                'orrower' 'os' 'osales' 'osened' 'osings' 'ossier'
-                'ostars' 'ostes' 'osystems' 'otelling' 'otest' 'otesting'
-                'othered' 'othering' 'othier' 'otioning' 'otoxins' 'oules'
-                'oulted' 'ounds' 'oungs' 'oured' 'ourges' 'ouring'
-                'ourned' 'oustics' 'ousting' 'ovens' 'overing' 'owelling'
-                'oyes' 'oyles' 'pacted' 'painted' 'painting' 'pairing'
-                'pancras' 'paredes' 'parting' 'pauling' 'pawning' 'pbs'
-                'pcoming' 'pcs' 'pealing' 'pechtold' 'pected' 'pecting'
-                'peders' 'peed' 'peking' 'pembroke' 'penates' 'pennines'
-                'peres' 'peschier' 'phelps' 'phemes' 'philae' 'phising'
-                'pickoffs' 'pidated' 'pides' 'pires' 'pkens' 'pks'
-                'plads' 'plaid' 'plantes' 'pliers' 'pls' 'podemos'
-                'poling' 'ponding' 'poods' 'postpaid' 'potts' 'powered'
-                'powering' 'poynting' 'ppines' 'pported' 'pporting' 'pras'
-                'prawling' 'praying' 'priest' 'pring' 'proles' 'pronger'
-                'proponed' 'protists' 'prs' 'psided' 'ptees' 'pticons'
-                'ptised' 'pudding' 'puffed' 'pulled' 'pulling' 'puros'
-                'pwards' 'pwing' 'pwrecked' 'qbs' 'qing' 'qrs'
-                'qs' 'quadros' 'quetzals' 'rabs' 'racked' 'racking'
-                'racted' 'railcars' 'ralded' 'ralled' 'ralling' 'ramped'
-                'ranos' 'rarching' 'rared' 'rasier' 'rasted' 'rasting'
-                'ratold' 'ravers' 'rawlings' 'rawls' 'raxes' 'rbanks'
-                'rbans' 'rbed' 'rbes' 'rbusier' 'rcedes' 'rcells'
-                'rchas' 'rcrowded' 'rcs' 'rcules' 'rdered' 'rdering'
-                'rdised' 'reaper' 'rebadged' 'recoded' 'redding' 'rediting'
-                'reed' 'rees' 'regs' 'reras' 'rescaled' 'reshing'
-                'reting' 'reyes' 'rfished' 'rfords' 'rforming' 'rfunded'
-                'rgher' 'rhams' 'rhaps' 'rhys' 'ricted' 'ricting'
-                'ridates' 'ridled' 'rifting' 'rinding' 'ripos' 'ripted'
-                'ritches' 'rjoyed' 'rkened' 'rkes' 'rkins' 'rladen'
-                'rlands' 'rlasting' 'rleading' 'rleans' 'rles' 'rlons'
-                'rmatched' 'rmatics' 'rmenting' 'rmes' 'rmounted' 'rnes'
-                'rnions' 'rochs' 'rodgers' 'roled' 'roluos' 'ronised'
-                'rooding' 'rookings' 'rooling' 'rooted' 'rooting' 'rorquals'
-                'rosted' 'rots' 'roubles' 'rowling' 'rpages' 'rpens'
-                'rpersons' 'rpeted' 'rpeting' 'rranted' 'rreled' 'rres'
-                'rrested' 'rresting' 'rroughs' 'rshed' 'rsisting' 'rsted'
-                'rstruck' 'rtes' 'rthering' 'rthes' 'rthought' 'rtigues'
-                'rtioned' 'rueling' 'ruges' 'rugglers' 'ruggles' 'runas'
-                'ruped' 'rvesting' 'rwards' 'rwaves' 'rzed' 'sachs'
-                'sadas' 'sailed' 'sailing' 'saks' 'sapling' 'sarming'
-                'sars' 'saunders' 'savings' 'sayers' 'sbs' 'sces'
-                'schering' 'sclosed' 'scocks' 'scovers' 'scrawled' 'sds'
-                'seed' 'seeding' 'seedling' 'segun' 'seling' 'selled'
-                'selves' 'series' 'serried' 'seyed' 'sgiving' 'shier'
-                'shrew' 'siae' 'sibling' 'sickbed' 'sickened' 'sifted'
-                'sighting' 'simonds' 'sised' 'sising' 'skered' 'skilled'
-                'skilling' 'slater' 'sled' 'sling' 'smelting' 'smos'
-                'snowing' 'soares' 'soissons' 'solanas' 'soning' 'speople'
-                'sperits' 'sphinges' 'splayed' 'sporting' 'sprayed' 'sroots'
-                'srs' 'ss' 'ssecting' 'ssiers' 'ssorted' 'staithes'
-                'staller' 'steed' 'stenders' 'stichs' 'stoms' 'stowers'
-                'sucking' 'suggest' 'swales' 'swayed' 'swaying' 'swing'
-                'sworks' 'syed' 'sykes' 'symons' 'synopses' 'syros'
-                'sys' 'tabbing' 'tacled' 'taffed' 'taiping' 'tairs'
-                'taled' 'tarling' 'tbeans' 'tbed' 'tbs' 'tbusters'
-                'tcoming' 'tcs' 'tdated' 'tds' 'tduels' 'teamed'
-                'teaming' 'tected' 'teelers' 'teemed' 'teeter' 'teleosts'
-                'tempting' 'tended' 'tending' 'tenebrae' 'tepals' 'tercios'
-                'teres' 'testors' 'tethys' 'tetris' 'tfeed' 'tgers'
-                'thales' 'thas' 'thedra' 'thens' 'thews' 'thics'
-                'thom' 'thrips' 'tiberias' 'tiolated' 'tirling' 'tkins'
-                'tlemen' 'tlifting' 'tlights' 'tlisted' 'tlying' 'tmaking'
-                'tmarks' 'tnews' 'tnumber' 'toasting' 'tobias' 'toiling'
-                'tokes' 'tomised' 'toothed' 'toreros' 'torrens' 'torvalds'
-                'tounded' 'tounding' 'touters' 'towards' 'towners' 'tpacking'
-                'tpouring' 'trained' 'trans' 'tratings' 'trics' 'trified'
-                'tring' 'tringed' 'trivers' 'trowsers' 'trunners' 'trusting'
-                'tseeing' 'tsons' 'tspoken' 'tsticker' 'ttained' 'ttened'
-                'ttested' 'ttomed' 'tulas' 'tumuli' 'turing' 'tutmozis'
-                'tvs' 'tways' 'tzotzils' 'uainted' 'uarters' 'uatting'
-                'ubbering' 'uciating' 'ucs' 'uelling' 'uering' 'uetting'
-                'uhs' 'uicing' 'uies' 'uinas' 'uined' 'uining'
-                'uistics' 'ulanger' 'ulding' 'umbres' 'umpling' 'unallied'
-                'unarmed' 'unburned' 'uncalled' 'undated' 'undies' 'undling'
-                'unforced' 'unhooped' 'unloaded' 'unproved' 'unshored' 'unsigned'
-                'unstrung' 'untitled' 'unvaried' 'unwards' 'upets' 'uprising'
-                'upted' 'uras' 'urbing' 'urcers' 'urdes' 'urdines'
-                'urkmen' 'us' 'usants' 'usioned' 'ussels' 'utahns'
-                'utans' 'utchmen' 'utics' 'utoring' 'utras' 'uttering'
-                'utures' 'uumed' 'uvered' 'uvering' 'uvians' 'vacs'
-                'vailing' 'valled' 'valses' 'vantest' 'vells' 'venables'
-                'vented' 'verres' 'veted' 'vhs' 'vickers' 'vics'
-                'vikes' 'viking' 'vilised' 'virons' 'vitals' 'vives'
-                'vms' 'volos' 'vored' 'voring' 'vorting' 'vres'
-                'vros' 'vrts' 'vskis' 'vulpes' 'walters' 'wanted'
-                'wantest' 'wanting' 'wappers' 'wapping' 'warning' 'wartorn'
-                'watered' 'watering' 'wdered' 'weakling' 'weathers' 'weed'
-                'weeping' 'weets' 'wens' 'whats' 'wheaties' 'wicher'
-                'wilkins' 'willed' 'willing' 'wilted' 'wisits' 'witted'
-                'wkins' 'wks' 'wles' 'wnded' 'wnes' 'woking'
-                'wolds' 'wonted' 'woolies' 'wratings' 'wring' 'wynds'
-                'xacting' 'xampled' 'xcepting' 'xenakis' 'xerces' 'xerxes'
-                'xiamen' 'xisting' 'xpended' 'xpending' 'xporting' 'xsports'
-                'xties' 'xulting' 'yabblins' 'yces' 'yches' 'yclades'
-                'yds' 'yeading' 'ygens' 'ygues' 'yhose' 'yikes'
-                'yining' 'yirls' 'ymiest' 'ymonds' 'ynes' 'ynews'
-                'yoming' 'yping' 'ypted' 'yrighted' 'yrys' 'ysics'
-                'ysses' 'ytelling' 'ything' 'ytics' 'yting' 'ytopes'
-                'yves' 'yways' 'ywed' 'zacarias' 'zales' 'zappos'
-                'zaras' 'zarded' 'zemeckis' 'zores' 'zosimos' 'zsimons'
+'aals' 'aams' 'aans' 'abated' 'abed' 'abees'
+'abored' 'aboring' 'acians' 'acides' 'ackered' 'adays'
+'addlers' 'adeals' 'adicted' 'adines' 'adores' 'adwaters'
+'aediles' 'aeed' 'aes' 'afaring' 'afeared' 'affaires'
+'afs' 'agios' 'agoing' 'ahms' 'aiding' 'aigues'
+'aimaqs' 'aining' 'aitos' 'aives' 'akened' 'akins'
+'alanced' 'alancing' 'alented' 'alides' 'alinas' 'alins'
+'alised' 'alits' 'allas' 'allowed' 'alonger' 'alted'
+'altering' 'alves' 'ameans' 'ames' 'amics' 'amids'
+'amites' 'amonds' 'amones' 'ancles' 'anders' 'anews'
+'angered' 'angering' 'anids' 'anised' 'anites' 'ankers'
+'annales' 'antibes' 'antler' 'aoler' 'aoping' 'apros'
+'apted' 'aragats' 'ardened' 'arens' 'argot' 'aries'
+'arietids' 'arnas' 'aropes' 'arote' 'arped' 'arras'
+'arthed' 'arthing' 'as' 'ashfalls' 'asles' 'assioned'
+'astings' 'atanzas' 'atened' 'athians' 'atias' 'atites'
+'atles' 'atred' 'auding' 'aughts' 'aulking' 'aungier'
+'aveled' 'aveling' 'averted' 'avoured' 'avowed' 'avs'
+'awacs' 'awares' 'ayes' 'ayles' 'ayres' 'azoning'
+'baggsed' 'balasses' 'balling' 'bambinos' 'baned' 'banes'
+'baoding' 'barents' 'baros' 'basking' 'basts' 'bathing'
+'battled' 'bbes' 'bcs' 'bds' 'bducted' 'beckers'
+'befooled' 'behring' 'being' 'belated' 'beling' 'bended'
+'bens' 'bering' 'betes' 'billups' 'bils' 'bineers'
+'bks' 'blebs' 'bls' 'bms' 'boeing' 'bofors'
+'bogles' 'bolters' 'bonkers' 'bookers' 'borghese' 'borides'
+'bostooms' 'bounding' 'boutros' 'bouts' 'bouvines' 'boyos'
+'bps' 'braiding' 'brams' 'branding' 'breaking' 'bressed'
+'brides' 'bring' 'browning' 'bted' 'bting' 'btypes'
+'bucks' 'bumping' 'bunits' 'burks' 'bws' 'byles'
+'caciques' 'caicos' 'caldas' 'camelops' 'camping' 'canas'
+'canized' 'canned' 'capps' 'capting' 'carping' 'castres'
+'cathed' 'cathing' 'cattered' 'cayed' 'caying' 'cbs'
+'cclaimed' 'ccs' 'cealing' 'ceed' 'ceeding' 'celed'
+'cending' 'censed' 'cented' 'centered' 'ceps' 'ceques'
+'ceres' 'cerned' 'cerning' 'certed' 'ceted' 'cgs'
+'charing' 'cheops' 'chung' 'cinyras' 'ckened' 'ckes'
+'ckies' 'clays' 'cleft' 'clegs' 'clements' 'cls'
+'cms' 'cobs' 'coing' 'coining' 'coles' 'conried'
+'conyers' 'coopers' 'coors' 'cording' 'cosmides' 'coting'
+'cours' 'covered' 'cowes' 'cowling' 'cques' 'cramping'
+'crans' 'crants' 'crates' 'cred' 'crises' 'cruces'
+'crusted' 'csts' 'cszeks' 'cubbins' 'cubesats' 'cumans'
+'cumbered' 'cummins' 'cunning' 'cursed' 'cushing' 'cvs'
+'cybermen' 'cycads' 'cyncoed' 'daffled' 'damped' 'damping'
+'dams' 'danes' 'dapest' 'daptors' 'darling' 'daubing'
+'daunted' 'daunting' 'dawning' 'dclothes' 'deed' 'dejected'
+'delaying' 'delicts' 'deling' 'denamed' 'derwent' 'dessens'
+'detest' 'devatas' 'devers' 'devoiced' 'deways' 'dfell'
+'dgling' 'dheld' 'dhs' 'dibs' 'dickens' 'dicks'
+'dides' 'distics' 'distils' 'dited' 'dives' 'djoining'
+'dls' 'dmonds' 'dnes' 'dns' 'dodds' 'dolores'
+'doned' 'doning' 'doomed' 'doors' 'dorning' 'dowing'
+'dowlands' 'dowling' 'dowps' 'dozzened' 'dps' 'drafting'
+'draggled' 'draising' 'dras' 'dreads' 'dred' 'dres'
+'drews' 'droogs' 'drowned' 'drowning' 'dshed' 'dstained'
+'dsurfing' 'dumfries' 'during' 'dusting' 'dved' 'dwards'
+'dwords' 'dworking' 'dwriting' 'dwritten' 'dys' 'eaded'
+'eakes' 'eares' 'earnings' 'earring' 'earshot' 'earted'
+'earts' 'easoned' 'eathered' 'eavened' 'eavens' 'ebbers'
+'ebbets' 'ebes' 'eburns' 'ecalling' 'ecalmed' 'ecies'
+'eckered' 'ecoiling' 'edars' 'eddened' 'edeemed' 'edented'
+'edewed' 'edics' 'eeded' 'eefing' 'eeged' 'eeming'
+'eesaw' 'efilms' 'efiner' 'eformed' 'eforming' 'egaining'
+'egans' 'egars' 'ehest' 'eighing' 'eiled' 'eiling'
+'eings' 'eited' 'ejecta' 'ekas' 'ekes' 'elabs'
+'eleatics' 'elenting' 'eles' 'elios' 'elisted' 'eloaded'
+'eloped' 'eloved' 'elped' 'elwes' 'elys' 'emacs'
+'emaking' 'emans' 'ematics' 'embed' 'emens' 'emest'
+'emished' 'emned' 'empered' 'enaged' 'enciling' 'enees'
+'enides' 'ennings' 'enounced' 'enquired' 'eopening' 'eorges'
+'epants' 'eparted' 'eppered' 'epted' 'epting' 'equing'
+'eracles' 'erested' 'eresting' 'erides' 'erited' 'erling'
+'eropods' 'eros' 'erps' 'ertens' 'erts' 'erving'
+'esaid' 'esaving' 'esenting' 'esides' 'esisting' 'espected'
+'essling' 'estes' 'etailed' 'etailing' 'etecting' 'etened'
+'ething' 'etimes' 'etitled' 'etizing' 'etraying' 'etrusted'
+'etts' 'etworks' 'euced' 'euing' 'euters' 'evans'
+'evellers' 'evered' 'evouring' 'ewilder' 'eworn' 'eyers'
+'ezers' 'fangled' 'farkas' 'faulting' 'fawkes' 'fazed'
+'feated' 'feforms' 'feigned' 'feigning' 'felids' 'fering'
+'ffected' 'ffending' 'ffing' 'ffirming' 'fgs' 'finis'
+'firs' 'fisted' 'fiting' 'flanders' 'flapped' 'flapping'
+'flecting' 'fledged' 'fling' 'flingers' 'flores' 'fluxions'
+'fms' 'footed' 'footing' 'forting' 'founded' 'founding'
+'fowling' 'frances' 'frans' 'frears' 'fred' 'freeing'
+'fres' 'fried' 'frs' 'frying' 'ftened' 'fuchs'
+'funes' 'furies' 'fuzed' 'gaines' 'gallied' 'gallows'
+'ganges' 'gards' 'garose' 'gdoing' 'gealed' 'geared'
+'gearing' 'genics' 'gethered' 'gfs' 'ggae' 'ggesting'
+'ggins' 'ggs' 'ghast' 'ghazals' 'ghes' 'giers'
+'giles' 'gistics' 'glars' 'glines' 'gmatics' 'gms'
+'gned' 'gnes' 'gnetales' 'goebbels' 'golders' 'gomena'
+'gongs' 'gonised' 'gonising' 'goodis' 'goods' 'goras'
+'gps' 'granados' 'gras' 'greed' 'grees' 'gros'
+'grounded' 'gts' 'guanches' 'guered' 'gules' 'gunnera'
+'gusted' 'gusting' 'gwriting' 'hades' 'haels' 'hailing'
+'haines' 'haired' 'halking' 'halsted' 'hamed' 'hammed'
+'hamps' 'hanes' 'hanged' 'hanted' 'harding' 'harest'
+'harger' 'harkers' 'hars' 'hattered' 'hauts' 'hawes'
+'hbed' 'hbred' 'hbusters' 'hcoming' 'hds' 'heading'
+'heed' 'heeked' 'hellas' 'henares' 'hended' 'hending'
+'henes' 'herring' 'heses' 'hetics' 'hevelled' 'hewn'
+'hhs' 'hifting' 'hilds' 'hilled' 'hillies' 'hilling'
+'hines' 'hioned' 'hios' 'hitchens' 'hlighter' 'hmed'
+'hnuts' 'hoatzins' 'hodes' 'hokies' 'holdings' 'holls'
+'hols' 'homespun' 'hooner' 'hoopoes' 'hoplites' 'horst'
+'hrates' 'hred' 'hreys' 'hrisen' 'hrs' 'hrys'
+'htaking' 'hted' 'htened' 'htered' 'htering' 'hubbing'
+'hued' 'hujras' 'hurning' 'hurrians' 'hustings' 'hutchins'
+'hwashing' 'ialans' 'iales' 'iams' 'ibbs' 'ichards'
+'iciting' 'icketing' 'iddens' 'idered' 'idering' 'idios'
+'idnt' 'iens' 'iffins' 'igest' 'ihs' 'iids'
+'ildered' 'ildering' 'ileries' 'ilfs' 'ilmed' 'imbedded'
+'imers' 'inclosed' 'indrawn' 'ingering' 'ingest' 'inkling'
+'intering' 'inves' 'ionts' 'ioting' 'ipting' 'iras'
+'irected' 'ireling' 'irids' 'irised' 'irited' 'ironing'
+'irving' 'is' 'isced' 'ishing' 'isioning' 'isomer'
+'isown' 'issors' 'isured' 'isystems' 'itales' 'iteds'
+'itering' 'itics' 'itioning' 'ittering' 'ittles' 'itts'
+'itunes' 'iverbed' 'iverted' 'janics' 'jared' 'jaros'
+'jarvies' 'javed' 'jeans' 'jed' 'jeeves' 'jes'
+'jikes' 'jing' 'jinglers' 'jitters' 'jjigae' 'jols'
+'jones' 'joras' 'jouped' 'js' 'jsters' 'jules'
+'justed' 'justing' 'jutes' 'kamloops' 'kanellos' 'kaner'
+'kanes' 'kares' 'keats' 'keeping' 'kerries' 'keyes'
+'keyring' 'kfasting' 'khaled' 'kipling' 'kipping' 'kists'
+'kivered' 'kkes' 'klands' 'koning' 'kooning' 'korkrans'
+'krebs' 'kts' 'kushanas' 'kvs' 'kwards' 'laigged'
+'laing' 'lansing' 'lapis' 'lapsus' 'larmed' 'larming'
+'lastics' 'latmos' 'lbans' 'lbys' 'lcs' 'ldened'
+'ldrums' 'leaved' 'lected' 'ledra' 'leds' 'leed'
+'leeds' 'leled' 'leming' 'lessed' 'lested' 'letics'
+'leurs' 'levens' 'leys' 'lfing' 'lformed' 'lgreens'
+'lhas' 'liaoning' 'liards' 'licised' 'licted' 'licting'
+'liged' 'likeways' 'linated' 'lindows' 'littered' 'liven'
+'livering' 'lkans' 'lkes' 'llabs' 'llecting' 'lles'
+'llicking' 'llins' 'llips' 'llits' 'lloyed' 'llws'
+'lmers' 'lmes' 'lming' 'lonised' 'looded' 'loshes'
+'lothed' 'lounger' 'lours' 'lovefest' 'lowering' 'lsands'
+'lscoring' 'lsing' 'lvered' 'lways' 'lworking' 'maheras'
+'makarios' 'mamluks' 'manding' 'maned' 'mantics' 'marest'
+'masted' 'matres' 'matthias' 'mayed' 'mays' 'mbarking'
+'mbbs' 'mbent' 'mcclung' 'mcewing' 'mcginest' 'mclaws'
+'mears' 'mecoming' 'medames' 'medes' 'meed' 'meines'
+'melamed' 'meling' 'menderes' 'methinks' 'miauing' 'mickens'
+'midships' 'milos' 'minding' 'minos' 'mions' 'mips'
+'mises' 'mls' 'mmaking' 'mmmyes' 'mmons' 'mms'
+'mnising' 'moines' 'moises' 'molest' 'moluccas' 'monger'
+'monkees' 'mored' 'morning' 'moses' 'moulting' 'moults'
+'mpaired' 'mpending' 'mpics' 'mrs' 'mts' 'muggling'
+'muller' 'mumps' 'mums' 'muring' 'mworkers' 'mworks'
+'myers' 'mys' 'mzes' 'nabashed' 'nabled' 'nabling'
+'nacting' 'naked' 'nalects' 'naling' 'nametags' 'nanas'
+'nans' 'naples' 'nasked' 'nastics' 'nays' 'nbeaten'
+'nbiased' 'nbidden' 'nbills' 'nbounded' 'nbroken' 'nceasing'
+'ncest' 'nchained' 'nchanged' 'ncharted' 'nchecked' 'ncipled'
+'nclad' 'nclouded' 'ncoming' 'ncooked' 'ncounted' 'ncovers'
+'ndecided' 'ndefined' 'ndering' 'ndes' 'ndivided' 'ndlocked'
+'ndoubted' 'ndowed' 'ndrafted' 'ndrew' 'need' 'needing'
+'nending' 'nenses' 'nerring' 'nested' 'nesting' 'netics'
+'newlands' 'nfancied' 'nfected' 'nfeeling' 'nfilled' 'nflected'
+'nformed' 'nfs' 'ngals' 'ngens' 'nglasses' 'ngoing'
+'nguarded' 'nharmed' 'nheard' 'nhoped' 'nhs' 'nicks'
+'niels' 'ning' 'ningbing' 'ninjured' 'ninsured' 'nitted'
+'nivkhs' 'nixes' 'njoined' 'nkies' 'nkins' 'nknowing'
+'nleaded' 'nlimited' 'nloading' 'nmarked' 'nmarried' 'nmatched'
+'nmerited' 'nming' 'nmingled' 'nmixed' 'nmoved' 'nnals'
+'nnamed' 'nneled' 'nneling' 'nnered' 'nnes' 'nnoticed'
+'nocking' 'noids' 'nointing' 'noirs' 'nolds' 'nomics'
+'nopened' 'nople' 'nored' 'nothing' 'notting' 'nowest'
+'nowned' 'npacking' 'npaid' 'npatched' 'npaved' 'nranked'
+'nrelated' 'nrounded' 'nsas' 'nscrewed' 'nsealed' 'nsecured'
+'nseen' 'nsenting' 'nshaken' 'nsmoking' 'nsnuffed' 'nsolved'
+'nsounded' 'nspoken' 'nspotted' 'nstained' 'nstaking' 'nsullied'
+'nsulting' 'ntained' 'ntamed' 'ntapped' 'ntasted' 'ntented'
+'ntents' 'ntes' 'ntested' 'nthem' 'nthes' 'nthought'
+'ntimes' 'ntiring' 'ntouched' 'ntrails' 'ntried' 'ntutored'
+'nucks' 'nused' 'nvarying' 'nwaning' 'nwearied' 'nworks'
+'nwritten' 'nytimes' 'nzies' 'oafing' 'oakers' 'oakes'
+'oaming' 'oanuts' 'oases' 'oates' 'obbs' 'obics'
+'ocles' 'ocots' 'octed' 'ocussing' 'odest' 'ofed'
+'ofing' 'ogenes' 'ogers' 'ohing' 'ohs' 'oilers'
+'ointed' 'oisoned' 'okons' 'olasses' 'oldering' 'oldren'
+'olicited' 'oliths' 'olmen' 'olonged' 'olored' 'oloring'
+'oluted' 'omiting' 'onas' 'ondered' 'onging' 'onics'
+'onides' 'onors' 'ontest' 'onting' 'onwards' 'ookes'
+'ooners' 'oopes' 'oparks' 'opkins' 'oralists' 'orised'
+'orising' 'ormented' 'orned' 'ornings' 'oros' 'orps'
+'orrower' 'os' 'osales' 'osened' 'osings' 'ossier'
+'ostars' 'ostes' 'osystems' 'otelling' 'otest' 'otesting'
+'othered' 'othering' 'othier' 'otioning' 'otoxins' 'oules'
+'oulted' 'ounds' 'oungs' 'oured' 'ourges' 'ouring'
+'ourned' 'oustics' 'ousting' 'ovens' 'overing' 'owelling'
+'oyes' 'oyles' 'pacted' 'painted' 'painting' 'pairing'
+'pancras' 'paredes' 'parting' 'pauling' 'pawning' 'pbs'
+'pcoming' 'pcs' 'pealing' 'pechtold' 'pected' 'pecting'
+'peders' 'peed' 'peking' 'pembroke' 'penates' 'pennines'
+'peres' 'peschier' 'phelps' 'phemes' 'philae' 'phising'
+'pickoffs' 'pidated' 'pides' 'pires' 'pkens' 'pks'
+'plads' 'plaid' 'plantes' 'pliers' 'pls' 'podemos'
+'poling' 'ponding' 'poods' 'postpaid' 'potts' 'powered'
+'powering' 'poynting' 'ppines' 'pported' 'pporting' 'pras'
+'prawling' 'praying' 'priest' 'pring' 'proles' 'pronger'
+'proponed' 'protists' 'prs' 'psided' 'ptees' 'pticons'
+'ptised' 'pudding' 'puffed' 'pulled' 'pulling' 'puros'
+'pwards' 'pwing' 'pwrecked' 'qbs' 'qing' 'qrs'
+'qs' 'quadros' 'quetzals' 'rabs' 'racked' 'racking'
+'racted' 'railcars' 'ralded' 'ralled' 'ralling' 'ramped'
+'ranos' 'rarching' 'rared' 'rasier' 'rasted' 'rasting'
+'ratold' 'ravers' 'rawlings' 'rawls' 'raxes' 'rbanks'
+'rbans' 'rbed' 'rbes' 'rbusier' 'rcedes' 'rcells'
+'rchas' 'rcrowded' 'rcs' 'rcules' 'rdered' 'rdering'
+'rdised' 'reaper' 'rebadged' 'recoded' 'redding' 'rediting'
+'reed' 'rees' 'regs' 'reras' 'rescaled' 'reshing'
+'reting' 'reyes' 'rfished' 'rfords' 'rforming' 'rfunded'
+'rgher' 'rhams' 'rhaps' 'rhys' 'ricted' 'ricting'
+'ridates' 'ridled' 'rifting' 'rinding' 'ripos' 'ripted'
+'ritches' 'rjoyed' 'rkened' 'rkes' 'rkins' 'rladen'
+'rlands' 'rlasting' 'rleading' 'rleans' 'rles' 'rlons'
+'rmatched' 'rmatics' 'rmenting' 'rmes' 'rmounted' 'rnes'
+'rnions' 'rochs' 'rodgers' 'roled' 'roluos' 'ronised'
+'rooding' 'rookings' 'rooling' 'rooted' 'rooting' 'rorquals'
+'rosted' 'rots' 'roubles' 'rowling' 'rpages' 'rpens'
+'rpersons' 'rpeted' 'rpeting' 'rranted' 'rreled' 'rres'
+'rrested' 'rresting' 'rroughs' 'rshed' 'rsisting' 'rsted'
+'rstruck' 'rtes' 'rthering' 'rthes' 'rthought' 'rtigues'
+'rtioned' 'rueling' 'ruges' 'rugglers' 'ruggles' 'runas'
+'ruped' 'rvesting' 'rwards' 'rwaves' 'rzed' 'sachs'
+'sadas' 'sailed' 'sailing' 'saks' 'sapling' 'sarming'
+'sars' 'saunders' 'savings' 'sayers' 'sbs' 'sces'
+'schering' 'sclosed' 'scocks' 'scovers' 'scrawled' 'sds'
+'seed' 'seeding' 'seedling' 'segun' 'seling' 'selled'
+'selves' 'series' 'serried' 'seyed' 'sgiving' 'shier'
+'shrew' 'siae' 'sibling' 'sickbed' 'sickened' 'sifted'
+'sighting' 'simonds' 'sised' 'sising' 'skered' 'skilled'
+'skilling' 'slater' 'sled' 'sling' 'smelting' 'smos'
+'snowing' 'soares' 'soissons' 'solanas' 'soning' 'speople'
+'sperits' 'sphinges' 'splayed' 'sporting' 'sprayed' 'sroots'
+'srs' 'ss' 'ssecting' 'ssiers' 'ssorted' 'staithes'
+'staller' 'steed' 'stenders' 'stichs' 'stoms' 'stowers'
+'sucking' 'suggest' 'swales' 'swayed' 'swaying' 'swing'
+'sworks' 'syed' 'sykes' 'symons' 'synopses' 'syros'
+'sys' 'tabbing' 'tacled' 'taffed' 'taiping' 'tairs'
+'taled' 'tarling' 'tbeans' 'tbed' 'tbs' 'tbusters'
+'tcoming' 'tcs' 'tdated' 'tds' 'tduels' 'teamed'
+'teaming' 'tected' 'teelers' 'teemed' 'teeter' 'teleosts'
+'tempting' 'tended' 'tending' 'tenebrae' 'tepals' 'tercios'
+'teres' 'testors' 'tethys' 'tetris' 'tfeed' 'tgers'
+'thales' 'thas' 'thedra' 'thens' 'thews' 'thics'
+'thom' 'thrips' 'tiberias' 'tiolated' 'tirling' 'tkins'
+'tlemen' 'tlifting' 'tlights' 'tlisted' 'tlying' 'tmaking'
+'tmarks' 'tnews' 'tnumber' 'toasting' 'tobias' 'toiling'
+'tokes' 'tomised' 'toothed' 'toreros' 'torrens' 'torvalds'
+'tounded' 'tounding' 'touters' 'towards' 'towners' 'tpacking'
+'tpouring' 'trained' 'trans' 'tratings' 'trics' 'trified'
+'tring' 'tringed' 'trivers' 'trowsers' 'trunners' 'trusting'
+'tseeing' 'tsons' 'tspoken' 'tsticker' 'ttained' 'ttened'
+'ttested' 'ttomed' 'tulas' 'tumuli' 'turing' 'tutmozis'
+'tvs' 'tways' 'tzotzils' 'uainted' 'uarters' 'uatting'
+'ubbering' 'uciating' 'ucs' 'uelling' 'uering' 'uetting'
+'uhs' 'uicing' 'uies' 'uinas' 'uined' 'uining'
+'uistics' 'ulanger' 'ulding' 'umbres' 'umpling' 'unallied'
+'unarmed' 'unburned' 'uncalled' 'undated' 'undies' 'undling'
+'unforced' 'unhooped' 'unloaded' 'unproved' 'unshored' 'unsigned'
+'unstrung' 'untitled' 'unvaried' 'unwards' 'upets' 'uprising'
+'upted' 'uras' 'urbing' 'urcers' 'urdes' 'urdines'
+'urkmen' 'us' 'usants' 'usioned' 'ussels' 'utahns'
+'utans' 'utchmen' 'utics' 'utoring' 'utras' 'uttering'
+'utures' 'uumed' 'uvered' 'uvering' 'uvians' 'vacs'
+'vailing' 'valled' 'valses' 'vantest' 'vells' 'venables'
+'vented' 'verres' 'veted' 'vhs' 'vickers' 'vics'
+'vikes' 'viking' 'vilised' 'virons' 'vitals' 'vives'
+'vms' 'volos' 'vored' 'voring' 'vorting' 'vres'
+'vros' 'vrts' 'vskis' 'vulpes' 'walters' 'wanted'
+'wantest' 'wanting' 'wappers' 'wapping' 'warning' 'wartorn'
+'watered' 'watering' 'wdered' 'weakling' 'weathers' 'weed'
+'weeping' 'weets' 'wens' 'whats' 'wheaties' 'wicher'
+'wilkins' 'willed' 'willing' 'wilted' 'wisits' 'witted'
+'wkins' 'wks' 'wles' 'wnded' 'wnes' 'woking'
+'wolds' 'wonted' 'woolies' 'wratings' 'wring' 'wynds'
+'xacting' 'xampled' 'xcepting' 'xenakis' 'xerces' 'xerxes'
+'xiamen' 'xisting' 'xpended' 'xpending' 'xporting' 'xsports'
+'xties' 'xulting' 'yabblins' 'yces' 'yches' 'yclades'
+'yds' 'yeading' 'ygens' 'ygues' 'yhose' 'yikes'
+'yining' 'yirls' 'ymiest' 'ymonds' 'ynes' 'ynews'
+'yoming' 'yping' 'ypted' 'yrighted' 'yrys' 'ysics'
+'ysses' 'ytelling' 'ything' 'ytics' 'yting' 'ytopes'
+'yves' 'yways' 'ywed' 'zacarias' 'zales' 'zappos'
+'zaras' 'zarded' 'zemeckis' 'zores' 'zosimos' 'zsimons'
                     ()
             )
         )
     )
-
-    /* Stage 4: Stem-End Morphophonemic Tail Normalization */
-    define normalize_tail as (false)
 )
 
-/* Stage 2a: Forward Prefix Stripping */
+/* Step: prefix (Forward Prefix Stripping) */
 define strip_prefix as (false)
 
+/* Pipeline: normalize -> prefix -> lookup -> suffix -> bridge */
 define lemmatize as (
     unset pfx_changed
     do strip_prefix
@@ -1642,7 +1641,7 @@ define lemmatize as (
             ( pfx_changed exceptions ) or (
                 unset pfx_changed
                 do apply_suffix_trie
-                ( pfx_changed exceptions ) or do normalize_tail
+                do ( pfx_changed exceptions )
             )
         )
     )

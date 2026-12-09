@@ -244,7 +244,10 @@ else
 	@$(MAKE) docker-build
 	@cid=$$(docker run -d -e POSTGRES_PASSWORD=postgres "$(DOCKER_IMAGE)"); \
 	trap "docker rm -f $$cid >/dev/null 2>&1 || true" EXIT; \
-	until docker exec $$cid pg_isready -U postgres >/dev/null 2>&1; do sleep 1; done; \
+	i=0; until docker exec $$cid pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; do \
+		i=$$((i + 1)); [ $$i -lt 60 ] || { echo "ERROR: PostgreSQL did not become ready" >&2; exit 1; }; \
+		sleep 1; \
+	done; \
 	printf '%s\n' "$$PG_SMOKE_SQL" | docker exec -i $$cid psql -U postgres -v ON_ERROR_STOP=1
 endif
 	@echo "PASS: PostgreSQL 6-language PGXS smoke suite passed."

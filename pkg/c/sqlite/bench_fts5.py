@@ -216,7 +216,9 @@ def build_model_extension(
     if sqlite_src:
         cmd.append(f"SQLITE_SRC={sqlite_src}")
     try:
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        subprocess.run(
+            cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True
+        )
     except subprocess.CalledProcessError as exc:
         if exc.stderr:
             print(exc.stderr, file=sys.stderr, end="")
@@ -354,8 +356,7 @@ def run_bench_for_config(
 
     query = BENCH_QUERIES[lang]
     q_lines = ([f".load {ext_base}"] if ext_base else []) + [
-        f"SELECT count(*) FROM docs WHERE docs MATCH '{sql_escape(query)}';"
-        for _ in range(50)
+        f"SELECT count(*) FROM docs WHERE docs MATCH '{sql_escape(query)}';" for _ in range(50)
     ]
     t1 = time.perf_counter()
     subprocess.run(
@@ -434,10 +435,18 @@ def parse_list_arg(raw: str | None, default: list[str]) -> list[str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description="LemmaJet SQLite FTS5 6-language benchmark suite")
     parser.add_argument("--sqlite-cli", help="Path to sqlite3 CLI binary with .load support")
-    parser.add_argument("--sqlite-src", help="Path to SQLite source directory (contains sqlite3ext.h, fts5.h)")
-    parser.add_argument("--langs", help="Comma or space-separated language codes (default: pl en de es fr cs)")
-    parser.add_argument("--profiles", help="Comma or space-separated profiles (default: sm_balanced md_balanced)")
-    parser.add_argument("--docs", type=int, default=4000, help="Number of documents for throughput benchmark")
+    parser.add_argument(
+        "--sqlite-src", help="Path to SQLite source directory (contains sqlite3ext.h, fts5.h)"
+    )
+    parser.add_argument(
+        "--langs", help="Comma or space-separated language codes (default: pl en de es fr cs)"
+    )
+    parser.add_argument(
+        "--profiles", help="Comma or space-separated profiles (default: sm_balanced md_balanced)"
+    )
+    parser.add_argument(
+        "--docs", type=int, default=4000, help="Number of documents for throughput benchmark"
+    )
     parser.add_argument("--json-out", help="Write JSON results to this file path")
     args = parser.parse_args()
 
@@ -458,7 +467,9 @@ def main() -> int:
         tmpdir = Path(td)
         for lang in langs:
             # 1. unicode61 baseline
-            uni_smoke_ok, uni_smoke_total = run_smoke_for_config(sqlite_cli, lang, "unicode61", None)
+            uni_smoke_ok, uni_smoke_total = run_smoke_for_config(
+                sqlite_cli, lang, "unicode61", None
+            )
             uni_bench = run_bench_for_config(sqlite_cli, lang, "unicode61", None, args.docs, tmpdir)
             base_vocab = int(uni_bench["vocab_terms"])
             results.append(
@@ -491,7 +502,9 @@ def main() -> int:
                         "smoke_passed": p_ok,
                         "smoke_total": p_total,
                         "vocab_terms": p_vocab,
-                        "vocab_reduction_pct": round((1.0 - p_vocab / base_vocab) * 100.0, 2) if base_vocab else 0.0,
+                        "vocab_reduction_pct": round((1.0 - p_vocab / base_vocab) * 100.0, 2)
+                        if base_vocab
+                        else 0.0,
                         "docs_per_sec": p_bench["docs_per_sec"],
                         "index_ms": p_bench["index_ms"],
                         "query_ms": p_bench["query_ms"],
@@ -526,7 +539,9 @@ def main() -> int:
                         "smoke_passed": s_ok,
                         "smoke_total": s_total,
                         "vocab_terms": vocab,
-                        "vocab_reduction_pct": round((1.0 - vocab / base_vocab) * 100.0, 2) if base_vocab else 0.0,
+                        "vocab_reduction_pct": round((1.0 - vocab / base_vocab) * 100.0, 2)
+                        if base_vocab
+                        else 0.0,
                         "docs_per_sec": bench["docs_per_sec"],
                         "index_ms": bench["index_ms"],
                         "query_ms": bench["query_ms"],

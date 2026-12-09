@@ -8,6 +8,24 @@
           /             License : MIT (Please retain this header)
 ============================================================================
 */
+export interface ModelInfo {
+  name: string;
+  language: string;
+  language_name: string;
+  mode: "stem" | "lemma";
+  size: "" | "xxs" | "xs" | "sm" | "md" | "lg" | "xl";
+  variant: string;
+  version: string | null;
+  created_at: string | null;
+  vocabulary_size: number | null;
+  unique_exceptions: number | null;
+  precision: number | null;
+  recall: number | null;
+  f1: number | null;
+}
+
+export declare const MODEL_INFO: ModelInfo;
+
 export function lemmatize(word: string): string;
 export const lemmatizeWord: typeof lemmatize;
 export function lemmatizeWords(words: readonly string[]): string[];

@@ -128,11 +128,44 @@ jobs:
           make test SQLITE_SRC=/tmp/sqlite-src-3540100
 
   # -------------------------------------------------------------
+  # Quality Gate 6: Pure Java 8+ & Apache Lucene 9.x Matrix
+  # -------------------------------------------------------------
+  test-java:
+    name: Test Java (JDK ${{ matrix.java-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        java-version: ['11', '21']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK ${{ matrix.java-version }} (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ matrix.java-version }}
+          cache: 'maven'
+          cache-dependency-path: pkg/java/**/pom.xml
+      - name: Run Maven JUnit 5 suite across all pkg/java modules
+        run: mvn -B -f pkg/java/pom.xml test
+
+  # -------------------------------------------------------------
+  # Quality Gate 7: PostgreSQL 17 PGXS Extensions (Non-Blocking on Release)
+  # -------------------------------------------------------------
+  test-postgres:
+    name: Test PostgreSQL 17 PGXS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PostgreSQL 17 PGXS smoke suite (Docker)
+        run: make -C pkg/c/postgres pg-test USE_DOCKER=1
+
+  # -------------------------------------------------------------
   # Build Distributions Gate
   # -------------------------------------------------------------
   build-dist:
     name: Build Distribution Packages
-    needs: [test-py, test-js, test-sbl, test-c]
+    needs: [test-py, test-js, test-sbl, test-c, test-java]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -141,12 +174,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: pkg/java/**/pom.xml
       - name: Build Python wheel and sdist
         working-directory: pkg/py
         run: uv build
       - name: Pack NPM tarball
         working-directory: pkg/js
         run: npm pack
+      - name: Build Java Maven packages (JARs, sources, javadocs)
+        run: |
+          mvn -B -f pkg/java/pom.xml package -DskipTests
+          mkdir -p dist/java
+          find pkg/java -path '*/target/lemmajet-*.jar' ! -name 'original-*' ! -name '*-tests.jar' -exec cp {} dist/java/ \;
       - name: Upload Python Artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -157,6 +202,11 @@ jobs:
         with:
           name: dist-npm
           path: pkg/js/*.tgz
+      - name: Upload Java Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-java
+          path: dist/java/
 
   # -------------------------------------------------------------
   # Publish to PyPI via OIDC Trusted Publishing
@@ -203,6 +253,33 @@ jobs:
           npm publish --provenance --access public
 
   # -------------------------------------------------------------
+  # Publish Maven Packages to GitHub Packages
+  # -------------------------------------------------------------
+  publish-maven-gh:
+    name: Publish Maven to GitHub Packages
+    needs: [build-dist]
+    runs-on: ubuntu-latest
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+          cache-dependency-path: pkg/java/**/pom.xml
+          server-id: github
+          server-username: ${{ github.actor }}
+          server-password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy Maven packages to GitHub Packages
+        run: |
+          mvn -B -f pkg/java/pom.xml deploy -DskipTests -Dgithub.repository=${{ github.repository }}
+
+  # -------------------------------------------------------------
   # GitHub Release Packaging
   # -------------------------------------------------------------
   release-gh:
@@ -224,7 +301,12 @@ jobs:
         with:
           name: dist-npm
           path: pkg/js/
-      - name: Package Snowball & C Source Tarballs & Zips
+      - name: Download Java Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-java
+          path: dist/java/
+      - name: Package Snowball, C, and Java Release Archives
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           mkdir -p dist/release
@@ -233,6 +315,8 @@ jobs:
           tar --exclude='c/build' --exclude='c/sqlite/build' --exclude='c/dist' \
             -czf "dist/release/lemmajet-c-${VERSION}.tar.gz" -C pkg c/
           (cd pkg && zip -rq "../dist/release/lemmajet-c-${VERSION}.zip" c/ -x 'c/build/*' 'c/sqlite/build/*' 'c/dist/*')
+          tar -czf "dist/release/lemmajet-java-${VERSION}-jars.tar.gz" -C dist/java .
+          (cd dist/java && zip -rq "../../dist/release/lemmajet-java-${VERSION}-jars.zip" .)
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -245,3 +329,5 @@ jobs:
             dist/release/lemmajet-sbl-*.zip
             dist/release/lemmajet-c-*.tar.gz
             dist/release/lemmajet-c-*.zip
+            dist/release/lemmajet-java-*-jars.tar.gz
+            dist/release/lemmajet-java-*-jars.zip

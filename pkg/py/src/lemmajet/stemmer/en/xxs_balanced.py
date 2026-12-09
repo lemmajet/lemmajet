@@ -6,43 +6,37 @@
 #    //////  / ////       Sponsor : https://lemmajet.org/sponsor
 #           /             License : MIT (Please retain this header)
 # ============================================================================
-
 _EXC = {"take":"tak","share":"shar","being":"is","our":"we","speak":"sp","grow":"gr","throw":"thr","build":"buil","date":"dat","file":"fil","have":"ha","vote":"vot","complet":"complete","was":"is","trade":"trad","men":"man","range":"rang","his":"hi","serve":"serv","relat":"relate","decid":"decide","had":"ha","prov":"prove","said":"say","she":"her"}
-_RAW = {"":0,"leef":2,"n":{"e":{"m":{"":2,"ai":0},"ddi":3,"kat":2,"soh":3,"vi":2},"a":{"m":{"h":{"":2,"a":0},"ec":2,"tn":2,"s":2},"geb":2},"ige":2,"w":{"o":{"rh":3,"hs":1},"ar":3},"ugeb":2},"g":{"ni":{"":3,"n":{"e":0,"g":0,"n":4},"tt":4,"bb":4,"r":{"r":4,"i":(3,"e"),"u":(3,"e"),"t":0},"dd":4,"ht":0,"s":{"o":(3,"e"),"l":0},"y":{"n":4,"l":4,"f":4,"r":4,"d":4},"m":{"a":(3,"e"),"m":4},"ve":(3,"e"),"c":{"":(3,"e"),"u":3},"g":{"a":(3,"e"),"g":4},"eb":0,"ws":0,"p":{"a":(3,"e"),"p":4,"e":0},"u":(3,"e"),"f":0,"j":0},"eb":(0,"g")},"hctac":3,"r":{"e":{"nae":2,"tal":1,"h":{"tr":(6,"ar"),"g":2},"i":{"lr":3,"ht":(3,"y")}},"ieht":(2,"y"),"uoy":1},"t":{"s":{"e":{"l":{"":3,"b":2},"d":{"":3,"o":0},"t":{"":3,"u":2,"t":4,"o":0},"s":2,"i":{"":(4,"y"),"l":4},"g":{"n":3,"r":2},"w":{"e":3,"o":3},"h":3,"r":{"a":3,"u":2},"n":{"e":3,"i":2},"k":3},"ol":1,"row":1},"fel":2,"n":{"eps":1,"aem":1},"ogr":2,"e":{"em":2,"gro":2},"pek":2,"liub":1},"e":{"d":{"i":{"h":1,"u":1,"v":1},"ec":1,"am":2,"ul":1},"r":{"a":{"l":1,"pe":1},"ujn":1,"ew":1,"o":{"cs":1,"lp":1}},"no":{"d":2,"g":2},"s":{"ahc":1,"u":{"m":1,"f":1},"row":1,"o":{"oh":3,"hw":2},"eh":3},"t":{"aer":1,"irw":3,"saw":1,"orw":3},"l":{"bm":1,"poe":4,"ur":1,"ims":1,"gg":1,"k":1,"tsu":1},"c":{"arb":1,"ud":{"":1,"n":0}},"v":{"i":{"rd":1,"e":1,"v":1},"om":1,"lov":1,"ae":1},"zi":{"n":1,"l":1},"g":{"do":1,"nel":1,"l":1,"r":{"em":1,"u":1}},"k":{"o":{"p":3,"v":1,"m":1},"a":{"w":1,"tr":3,"m":2}},"m":{"oce":3,"ac":3},"fiw":2},"k":{"aeps":3,"oo":{"t":(3,"ak"),"hs":3}},"s":{"":1,"u":0,"e":{"s":{"u":{"":2,"o":1},"s":2,"eh":0},"t":{"r":0,"se":0},"d":{"iv":2,"ul":2},"i":{"":3,"ta":0,"rf":0,"ce":0,"ll":(3,"y"),"da":(3,"y"),"k":{"":0,"o":1,"s":3},"vo":1},"v":{"i":{"w":3,"e":2,"g":2,"v":2},"lo":2,"om":2,"ra":3},"l":{"bm":2,"ur":2,"l":0,"eg":0,"co":0,"gg":2,"r":0},"h":{"":2,"g":0},"cud":2,"m":{"aj":0,"l":0},"n":{"oj":0,"y":0,"n":0},"gru":2,"r":{"oz":0,"al":2,"dn":0,"vi":0},"x":2,"zil":2,"uqc":0,"k":{"am":3,"ov":2},"o":{"g":2,"d":2,"r":2,"t":2},"y":{"":0,"e":1}},"g":{"ni":{"n":0,"d":0,"l":0,"c":0,"t":0,"g":0,"b":0,"s":0,"v":0,"p":0,"o":0},"g":{"":0,"e":1}},"n":{"om":0,"a":{"ej":0,"rt":0,"ve":0},"e":{"me":0,"ht":0},"i":{"k":{"":0,"s":1},"g":{"e":3,"g":0},"ll":0}},"i":{"":0,"ht":2},"a":{"x":0,"i":0,"esr":0,"l":{"":0,"li":1},"n":{"o":0,"a":0},"a":0,"c":{"":0,"i":1},"g":0,"m":0,"p":0,"sn":0,"t":{"so":0,"i":0},"w":0},"d":{"raw":0,"n":{"at":4,"om":0},"oog":0,"e":{"el":0,"f":0}},"s":0,"y":{"a":{"wl":0,"da":0,"p":2},"s":0,"rt":2},"t":{"rae":0,"u":{"ob":0,"nh":0},"t":0},"ci":{"mo":0,"t":{"s":0,"e":0},"n":{"":0,"a":1},"sy":0,"p":{"":0,"o":1},"ht":0,"de":0},"r":{"ego":0,"iat":0,"alg":0,"uo":{"l":0,"y":2},"m":0},"lb":0,"m":{"a":{"da":0,"i":0},"ots":0},"b":{"bi":0,"c":0},"o":{"ro":0,"ts":0,"ne":0,"b":0,"h":0,"ki":0,"l":{"":0,"l":1},"a":0},"w":{"e":{"n":0,"ht":0},"onk":3,"ard":3},"p":{"ill":0,"ee":{"k":3,"l":3},"ahr":0,"r":0}},"d":{"e":{"":2,"n":{"o":{"d":0,"t":1},"i":{"f":1,"t":1,"l":1,"u":0},"ro":0,"ek":0,"g":0,"n":3,"me":0},"s":{"a":{"":1,"h":2},"uo":1,"ru":1,"i":{"":1,"t":2,"n":0,"l":0},"o":1,"p":1,"l":1},"t":{"a":{"i":1,"c":1,"u":1,"m":1,"h":1},"ce":0,"t":3,"pa":0,"ni":0,"i":{"d":0,"r":0,"n":1},"o":{"n":1,"u":1}},"b":{"":3,"r":{"":0,"o":2},"i":1,"m":2,"o":1},"r":{"r":3,"u":{"":1,"j":2,"o":0},"i":{"":1,"a":0},"ev":0,"o":{"m":0,"v":0},"ac":1,"f":0,"b":1,"t":1,"c":0,"d":0},"d":{"d":3,"ae":0,"ol":1},"l":{"b":{"a":1,"u":1},"i":{"e":0,"p":1},"ec":0,"g":1,"le":3,"p":{"":1,"p":2},"c":1,"t":{"t":1,"i":1},"oh":1,"ud":1,"z":1,"y":1},"g":{"d":{"":1,"o":2},"a":{"":1,"n":2},"g":3,"ra":1,"i":1},"v":{"e":1,"ir":1,"ol":1,"a":1},"m":{"it":1,"oc":1,"a":{"":1,"h":0,"e":2},"u":1,"li":0,"m":3},"i":{"":3,"ll":(3,"y"),"rf":0},"u":{"":1,"sr":2},"c":{"":1,"ud":2,"ni":2},"zi":{"c":1,"g":1,"r":1,"s":1},"e":{"":0,"rg":1},"p":{"p":3,"a":{"":1,"e":2},"oh":1,"ir":1,"y":1},"ki":1},"ia":{"s":2,"p":2},"l":{"eh":3,"iub":1},"raeh":1,"n":{"at":3,"eb":1},"oot":3},"y":{"l":{"dae":1,"bme":1,"e":{"vo":1,"k":1},"i":{"ad":1,"ma":1},"p":{"":1,"ee":0,"r":0},"htr":1,"f":1},"r":{"ut":1,"o":{"tn":1,"ge":1,"e":1},"es":1,"a":{"s":1,"ut":1,"r":{"":1,"e":0},"i":1,"n":1,"d":1,"la":1},"t":{"":1,"l":0},"iu":1,"g":1,"r":{"":1,"ah":0,"e":{"":0,"b":1}},"la":1,"c":1},"b":{"bo":1,"ab":1},"n":{"nu":1,"ap":1,"ol":1},"ap":1,"t":{"i":{"le":1,"u":1,"s":{"":1,"r":0},"n":{"i":1,"u":1},"ro":1,"t":1,"x":1},"l":{"a":1,"iu":1},"hgu":1,"sa":1,"ei":1,"n":{"ew":1,"i":1},"r":{"of":1,"ep":1,"ih":1},"ti":1,"ud":1,"f":1,"p":1},"me":{"":1,"r":0},"c":{"n":{"":1,"ec":0,"i":0},"ag":1,"t":1,"i":1,"u":1},"d":{"em":1,"d":{"ib":1,"u":1},"ob":{"":1,"y":0},"ut":1},"g":{"r":1,"e":1},"htap":1,"zarc":1,"f":{"":1,"f":0},"p":{"po":1,"u":1},"s":{"a":1,"sab":1,"i":1}},"m":{"ohw":1,"urt":2},"f":{"les":{"r":4,"m":5,"t":4},"rac":1},"w":{"o":{"lb":2,"r":{"g":2,"h":2},"nk":2},"ard":2,"e":{"nk":2,"r":{"g":2,"h":2}}},"pee":{"r":2,"k":2}}
-_MSL = 2
-_MCSL = None
+_OPS = ((2,None),(4,(-2,"",True)),(5,(-3,"",True)),(3,(-1,"",True)),(4,(-3,"y",True)),(6,(-4,"",True)),(7,(-5,"",True)),(1,(None,"g",True)),(4,(-3,"e",True)),(4,(-3,"ak",True)),(7,(-6,"ar",True)),(3,(-2,"y",True)),(5,(-4,"y",True)))
+_RAW = {"":0,"leef":1,"n":{"e":{"m":{"":1,"ai":0},"ddi":2,"kat":1,"soh":2,"vi":1},"a":{"m":{"h":{"":1,"a":0},"ec":1,"tn":1,"s":1},"geb":1},"ige":1,"w":{"o":{"rh":2,"hs":3},"ar":2},"ugeb":1},"g":{"ni":{"":2,"n":{"e":0,"g":0,"n":5},"tt":5,"bb":5,"r":{"r":5,"i":8,"u":8,"t":0},"dd":5,"ht":0,"s":{"o":8,"l":0},"y":{"n":5,"l":5,"f":5,"r":5,"d":5},"m":{"a":8,"m":5},"ve":8,"c":{"":8,"u":2},"g":{"a":8,"g":5},"eb":0,"ws":0,"p":{"a":8,"p":5,"e":0},"u":8,"f":0,"j":0},"eb":7},"hctac":2,"r":{"e":{"nae":1,"tal":3,"h":{"tr":10,"g":1},"i":{"lr":2,"ht":4}},"ieht":11,"uoy":3},"t":{"s":{"e":{"l":{"":2,"b":1},"d":{"":2,"o":0},"t":{"":2,"u":1,"t":5,"o":0},"s":1,"i":{"":12,"l":5},"g":{"n":2,"r":1},"w":{"e":2,"o":2},"h":2,"r":{"a":2,"u":1},"n":{"e":2,"i":1},"k":2},"ol":3,"row":3},"fel":1,"n":{"eps":3,"aem":3},"ogr":1,"e":{"em":1,"gro":1},"pek":1,"liub":3},"e":{"d":{"i":{"h":3,"u":3,"v":3},"ec":3,"am":1,"ul":3},"r":{"a":{"l":3,"pe":3},"ujn":3,"ew":3,"o":{"cs":3,"lp":3}},"no":{"d":1,"g":1},"s":{"ahc":3,"u":{"m":3,"f":3},"row":3,"o":{"oh":2,"hw":1},"eh":2},"t":{"aer":3,"irw":2,"saw":3,"orw":2},"l":{"bm":3,"poe":5,"ur":3,"ims":3,"gg":3,"k":3,"tsu":3},"c":{"arb":3,"ud":{"":3,"n":0}},"v":{"i":{"rd":3,"e":3,"v":3},"om":3,"lov":3,"ae":3},"zi":{"n":3,"l":3},"g":{"do":3,"nel":3,"l":3,"r":{"em":3,"u":3}},"k":{"o":{"p":2,"v":3,"m":3},"a":{"w":3,"tr":2,"m":1}},"m":{"oce":2,"ac":2},"fiw":1},"k":{"aeps":2,"oo":{"t":9,"hs":2}},"s":{"":3,"u":0,"e":{"s":{"u":{"":1,"o":3},"s":1,"eh":0},"t":{"r":0,"se":0},"d":{"iv":1,"ul":1},"i":{"":2,"ta":0,"rf":0,"ce":0,"ll":4,"da":4,"k":{"":0,"o":3,"s":2},"vo":3},"v":{"i":{"w":2,"e":1,"g":1,"v":1},"lo":1,"om":1,"ra":2},"l":{"bm":1,"ur":1,"l":0,"eg":0,"co":0,"gg":1,"r":0},"h":{"":1,"g":0},"cud":1,"m":{"aj":0,"l":0},"n":{"oj":0,"y":0,"n":0},"gru":1,"r":{"oz":0,"al":1,"dn":0,"vi":0},"x":1,"zil":1,"uqc":0,"k":{"am":2,"ov":1},"o":{"g":1,"d":1,"r":1,"t":1},"y":{"":0,"e":3}},"g":{"ni":{"n":0,"d":0,"l":0,"c":0,"t":0,"g":0,"b":0,"s":0,"v":0,"p":0,"o":0},"g":{"":0,"e":3}},"n":{"om":0,"a":{"ej":0,"rt":0,"ve":0},"e":{"me":0,"ht":0},"i":{"k":{"":0,"s":3},"g":{"e":2,"g":0},"ll":0}},"i":{"":0,"ht":1},"a":{"x":0,"i":0,"esr":0,"l":{"":0,"li":3},"n":{"o":0,"a":0},"a":0,"c":{"":0,"i":3},"g":0,"m":0,"p":0,"sn":0,"t":{"so":0,"i":0},"w":0},"d":{"raw":0,"n":{"at":5,"om":0},"oog":0,"e":{"el":0,"f":0}},"s":0,"y":{"a":{"wl":0,"da":0,"p":1},"s":0,"rt":1},"t":{"rae":0,"u":{"ob":0,"nh":0},"t":0},"ci":{"mo":0,"t":{"s":0,"e":0},"n":{"":0,"a":3},"sy":0,"p":{"":0,"o":3},"ht":0,"de":0},"r":{"ego":0,"iat":0,"alg":0,"uo":{"l":0,"y":1},"m":0},"lb":0,"m":{"a":{"da":0,"i":0},"ots":0},"b":{"bi":0,"c":0},"o":{"ro":0,"ts":0,"ne":0,"b":0,"h":0,"ki":0,"l":{"":0,"l":3},"a":0},"w":{"e":{"n":0,"ht":0},"onk":2,"ard":2},"p":{"ill":0,"ee":{"k":2,"l":2},"ahr":0,"r":0}},"d":{"e":{"":1,"n":{"o":{"d":0,"t":3},"i":{"f":3,"t":3,"l":3,"u":0},"ro":0,"ek":0,"g":0,"n":2,"me":0},"s":{"a":{"":3,"h":1},"uo":3,"ru":3,"i":{"":3,"t":1,"n":0,"l":0},"o":3,"p":3,"l":3},"t":{"a":{"i":3,"c":3,"u":3,"m":3,"h":3},"ce":0,"t":2,"pa":0,"ni":0,"i":{"d":0,"r":0,"n":3},"o":{"n":3,"u":3}},"b":{"":2,"r":{"":0,"o":1},"i":3,"m":1,"o":3},"r":{"r":2,"u":{"":3,"j":1,"o":0},"i":{"":3,"a":0},"ev":0,"o":{"m":0,"v":0},"ac":3,"f":0,"b":3,"t":3,"c":0,"d":0},"d":{"d":2,"ae":0,"ol":3},"l":{"b":{"a":3,"u":3},"i":{"e":0,"p":3},"ec":0,"g":3,"le":2,"p":{"":3,"p":1},"c":3,"t":{"t":3,"i":3},"oh":3,"ud":3,"z":3,"y":3},"g":{"d":{"":3,"o":1},"a":{"":3,"n":1},"g":2,"ra":3,"i":3},"v":{"e":3,"ir":3,"ol":3,"a":3},"m":{"it":3,"oc":3,"a":{"":3,"h":0,"e":1},"u":3,"li":0,"m":2},"i":{"":2,"ll":4,"rf":0},"u":{"":3,"sr":1},"c":{"":3,"ud":1,"ni":1},"zi":{"c":3,"g":3,"r":3,"s":3},"e":{"":0,"rg":3},"p":{"p":2,"a":{"":3,"e":1},"oh":3,"ir":3,"y":3},"ki":3},"ia":{"s":1,"p":1},"l":{"eh":2,"iub":3},"raeh":3,"n":{"at":2,"eb":3},"oot":2},"y":{"l":{"dae":3,"bme":3,"e":{"vo":3,"k":3},"i":{"ad":3,"ma":3},"p":{"":3,"ee":0,"r":0},"htr":3,"f":3},"r":{"ut":3,"o":{"tn":3,"ge":3,"e":3},"es":3,"a":{"s":3,"ut":3,"r":{"":3,"e":0},"i":3,"n":3,"d":3,"la":3},"t":{"":3,"l":0},"iu":3,"g":3,"r":{"":3,"ah":0,"e":{"":0,"b":3}},"la":3,"c":3},"b":{"bo":3,"ab":3},"n":{"nu":3,"ap":3,"ol":3},"ap":3,"t":{"i":{"le":3,"u":3,"s":{"":3,"r":0},"n":{"i":3,"u":3},"ro":3,"t":3,"x":3},"l":{"a":3,"iu":3},"hgu":3,"sa":3,"ei":3,"n":{"ew":3,"i":3},"r":{"of":3,"ep":3,"ih":3},"ti":3,"ud":3,"f":3,"p":3},"me":{"":3,"r":0},"c":{"n":{"":3,"ec":0,"i":0},"ag":3,"t":3,"i":3,"u":3},"d":{"em":3,"d":{"ib":3,"u":3},"ob":{"":3,"y":0},"ut":3},"g":{"r":3,"e":3},"htap":3,"zarc":3,"f":{"":3,"f":0},"p":{"po":3,"u":3},"s":{"a":3,"sab":3,"i":3}},"m":{"ohw":3,"urt":1},"f":{"les":{"r":5,"m":6,"t":5},"rac":3},"w":{"o":{"lb":1,"r":{"g":1,"h":1},"nk":1},"ard":1,"e":{"nk":1,"r":{"g":1,"h":1}}},"pee":{"r":1,"k":1}}
 
 
 _N = 999999
 _E = {}
 
 
-def _opinfo(raw, msl, mcsl):
+def _opinfo(raw):
     if type(raw) is dict:
         raw = raw.get("")
     if raw is None:
         return _N, None
-    if type(raw) is int:
-        return raw + msl, ((-raw, '') if raw else None)
-    c, a = raw
-    need = (max(c + 1, c + mcsl) if a else max(c + 1, c + msl)) if mcsl is not None else max(c + 1, c + msl - len(a))
-    return need, (((-c if c else None), a) if (c or a) else None)
+    return _OPS[raw]
 
 
-def _link(raw, msl, mcsl, dag, memo):
+def _link(raw, dag, memo):
     out = {}
     for k, v in raw.items():
         if not k:
             continue
-        if type(v) in (list, tuple) and len(v) == 1:
+        if type(v) is tuple and len(v) == 1:
             i = v[0]
             v = dag[i]
             child = memo.get(i)
             if child is None:
-                child = memo[i] = _link(v, msl, mcsl, dag, memo) if type(v) is dict else _E
+                child = memo[i] = _link(v, dag, memo) if type(v) is dict else _E
         else:
-            child = _link(v, msl, mcsl, dag, memo) if type(v) is dict else _E
-        nd, op = _opinfo(v, msl, mcsl)
+            child = _link(v, dag, memo) if type(v) is dict else _E
+        nd, op = _opinfo(v)
         ent = (child, nd, op)
         for ch in reversed(k[1:]):
             ent = ({ch: ent}, _N, None)
@@ -50,10 +44,9 @@ def _link(raw, msl, mcsl, dag, memo):
     return out
 
 
-_ROOT = _link(_RAW, _MSL, _MCSL, (), {}) if type(_RAW) is dict else {}
-_ROOT_NEED, _ROOT_OP = _opinfo(_RAW, _MSL, _MCSL)
+_ROOT = _link(_RAW, (), {}) if type(_RAW) is dict else {}
+_ROOT_NEED, _ROOT_OP = _opinfo(_RAW)
 del _RAW
-
 
 def _jump(root, root_need, root_op, k=3):
     table = {}
@@ -69,7 +62,7 @@ def _jump(root, root_need, root_op, k=3):
                 ch_chain = ((nd, op),) + tuple(c for c in chain if c[0] < nd)
             rec(child, ch + path, ch_chain, depth + 1)
 
-    rec(root, '', ((root_need, root_op),) if root_need < _N else (), 0)
+    rec(root, "", ((root_need, root_op),) if root_need < _N else (), 0)
     return table
 
 
@@ -79,10 +72,14 @@ _jget = _jump(_ROOT, _ROOT_NEED, _ROOT_OP, 3).get
 def _stem_word(word: str) -> str:
     if not word:
         return ""
+    # normalize
     w = word.lower()
+    # lookup
     exc = _EXC.get(w)
     if exc is not None:
         return exc
+    # prefix
+    # suffix
     wl = len(w)
     t = _jget(w[-3:]) if wl >= 3 else None
     if t is not None:
@@ -115,12 +112,14 @@ def _stem_word(word: str) -> str:
             if nd <= wl:
                 best = op
             i -= 1
+    # bridge
     if best is not None:
-        nc, s = best[:2]
+        nc, s, cb = best
         w = w[:nc] + s
-        exc_trie = _EXC.get(w)
-        if exc_trie is not None:
-            return exc_trie
+        if cb:
+            exc_trie = _EXC.get(w)
+            if exc_trie is not None:
+                return exc_trie
     return w
 
 
@@ -230,9 +229,19 @@ stemWords = stem_words
 clear_cache = _DEFAULT_STEMMER.clear_cache
 
 
+MODEL_INFO: dict[str, str | int | float | None] = {"name":"general_xxs-balanced","language":"en","language_name":"English","mode":"stem","size":"","variant":"","version":None,"created_at":"2026-12-08T14:28:22.601301+00:00","vocabulary_size":98749,"unique_exceptions":25,"precision":0.967,"recall":0.9347,"f1":0.9506}
+
+
+def info() -> dict[str, str | int | float | None]:
+    """Return a shallow copy of the model's runtime metadata."""
+    return dict(MODEL_INFO)
+
+
 __all__ = [
     "Stemmer",
     "EnglishStemmer",
+    "MODEL_INFO",
+    "info",
     "clear_cache",
     "stem",
     "stemWord",

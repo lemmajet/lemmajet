@@ -152,6 +152,12 @@ How do we get the L1-cache speed of a flat `Int32Array` state machine **without*
 - **Preallocated `new Array(n)` Batch Loop**:
   - Replaces `words.map(stem)` with `const n = words.length, out = new Array(n); for (let k = 0; k < n; k++) ...` with the cache hit path inlined directly inside the `for` loop.
 
+#### Computed Default `_defaultCacheSize`
+- **Model hint, not a hardcoded constant**: the compiled model JSON persists `format_version: 1` plus a target-neutral `cache_hint` (`total_types`, `total_tf`, `exception_count`, and the `tf_coverage` / `tf_coverage_preseeded` curves). The JS emitter resolves `_defaultCacheSize` from it once, at emit time (`javascript/cache.py`).
+- **E17 Compromise B policy**: cover 95% of the training tf on the *preseeded* curve (exceptions are already in the `Map`); floor `65536`, cap `131072`; never exceed the power of two that holds the whole vocabulary. An earlier Compromise A also fit the whole vocabulary when it fit under the cap, but on production models (`data/<lang>/general/lemmas.parquet`) only `fr` fits, so A delivered −8.3% instead of B's −16.7%.
+- **Shipped sizes**: pl/es/de/cs resolve to `131072`, en/fr to `65536` (655,360 entries vs 786,432, −16.7%). Worst measured full-stream retention is 0.952 on `fr`/M4; B's 0.931 `en`/i5-6500 cell measures 0.989 on M4, i.e. host noise. Python keeps `131072` and ignores the hint entirely; legacy models without a hint fall back to `131072` in JS.
+- **Overrides**: runtime `new Stemmer({ cacheSize })` (with `0` disabling the cache) and CLI `--js-cache-size`, `--js-cache-coverage`, `--js-cache-min`, `--js-cache-max` on both `emit` and `compile`. The runtime `wipe` (clear-on-full) semantics are unchanged — only the capacity differs.
+
 ---
 
 ## 3. Annotated Walkthrough of the Emitted JS Hot Loop

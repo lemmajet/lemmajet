@@ -8,6 +8,8 @@
           /             License : MIT (Please retain this header)
 ============================================================================
 */
+/* Pipeline: normalize -> lookup -> prefix -> suffix -> bridge */
+/* ModelInfo: name=general_xxs-precision, language=es, language_name=Spanish, mode=stem, size=, variant=, created_at=2026-12-08T14:30:04.538777+00:00, vocabulary_size=436075, unique_exceptions=25, precision=0.8858, recall=0.6512, f1=0.7506 */
 
 stringescapes {}
 
@@ -27,7 +29,6 @@ routines (
     strip_prefix
     strip_enclitics
     apply_suffix_trie
-    normalize_tail
     op_0_1
     op_0_2
     op_0_3
@@ -58,7 +59,7 @@ routines (
 externals ( lemmatize stem )
 
 backwardmode (
-    /* Stage 1: Suppletive / Irregular Exceptions Lookup */
+    /* Step: lookup (Suppletive / Irregular Exceptions Lookup) */
     define exceptions as (
         [substring] atlimit among (
   'aborrec' (<- 'aborr')
@@ -89,7 +90,7 @@ backwardmode (
         )
     )
 
-    /* Stage 2b: Movable Enclitic Stripping */
+    /* Step: prefix (Movable Enclitic Stripping) */
     define strip_enclitics as (false)
 
     define op_0_1 as ($cutv = 1 set pfx_changed)
@@ -118,203 +119,201 @@ backwardmode (
     define op_6_6 as (test hop 6 $cutv = 6 set pfx_changed)
     define op_6_7 as (test hop 6 $cutv = 7 set pfx_changed)
 
-    /* Stage 3: Pruned Reversed Suffix-Trie CutAdd Transducer */
+    /* Step: suffix (Pruned Reversed Suffix-Trie CutAdd Transducer) */
     define apply_suffix_trie as (
         $cutv = 0
         (
             [ test substring hop cutv ] among (
-                'aba' op_2_3 'abas' op_2_4 'aber' op_1_3 'abido' op_1_4 'ab{u00e9}is' op_1_4 'ab{u00ed}a' op_1_3
-                'ab{u00ed}an' op_1_4 'acen' op_0_2 'ada' op_2_3 'adas' op_0_2 'ado' op_2_3 'aen' op_1_2
-                'aer' op_1_2 'aiga' op_1_3 'ais' op_5_6 'ala' op_5_6 'alas' op_4_6 'ale' op_5_6
-                'ales' op_0_2 'alice' op_0_2 'aliza' op_0_2 'alo' op_5_6 'an' op_2_2 'anas' op_0_2
-                'anla' op_5_7 'anlas' op_5_8 'anle' op_5_7 'anles' op_5_8 'anlo' op_5_7 'anlos' op_5_8
-                'anme' op_5_7 'annos' op_5_8 'anos' op_4_6 'aos' op_2_3 'ar' op_2_2 'ara' op_2_3
-                'aran' op_2_4 'aras' op_2_4 'are' op_2_3 'ares' op_2_4 'aria' op_0_1 'arias' op_0_2
-                'arido' op_0_1 'arios' op_0_2 'aros' op_2_4 'ar{u00e9}' op_2_3 'ar{u00ed}a' op_2_4 'ar{u00ed}as' op_2_5
-                'as' op_1_1 'ase' op_2_3 'ases' op_2_4 'asos' op_0_1 'aste' op_2_4 'as{u00ed}' op_0_1
-                'ate' op_4_5 'a{u00ed}a' op_1_2 'a{u00ed}an' op_1_3 'bais' op_3_5 'baja' op_0_1 'ban' op_3_4
-                'base' op_3_5 'bemos' op_1_4 'ben' op_1_2 'bias' op_0_2 'bles' op_0_1 'blos' op_0_1
-                'bonos' op_0_1 'borar' op_1_4 'bos' op_0_1 'bren' op_0_2 'bres' op_0_1 'br{u00e1}' op_0_1
-                'br{u00e1}s' op_0_2 'br{u00e9}is' op_0_3 'b{u00e1}' op_1_1 'b{u00e1}s' op_1_2 'b{u00e9}is' op_1_3 'b{u00ed}' op_1_1
-                'b{u00ed}a' op_1_2 'b{u00ed}an' op_1_3 'cabas' op_3_6 'cad' op_2_3 'cada' op_2_4 'cadla' op_3_6
-                'cadle' op_3_6 'cadlo' op_3_6 'cadme' op_3_6 'calos' op_3_6 'cana' op_0_1 'cano' op_0_1
-                'canse' op_4_7 'caos' op_2_4 'caran' op_3_6 'caras' op_3_6 'care' op_3_5 'caren' op_3_6
-                'cares' op_3_6 'carla' op_3_6 'carle' op_3_6 'carlo' op_3_6 'carme' op_3_6 'caron' op_3_6
-                'caros' op_3_6 'carse' op_3_6 'carte' op_3_6 'car{u00e1}n' op_3_6 'car{u00e1}s' op_3_6 'car{u00ed}a' op_3_6
-                'casen' op_3_6 'cases' op_3_6 'caste' op_3_6 'caz' op_0_1 'ceda' op_0_1 'cedla' op_3_6
-                'cedle' op_3_6 'cedlo' op_3_6 'cedme' op_3_6 'cela' op_3_5 'cele' op_3_5 'celes' op_3_6
-                'celo' op_3_5 'celos' op_3_6 'ceme' op_3_5 'cen' op_2_3 'cenos' op_3_6 'cer' op_1_2
-                'certe' op_3_6 'cer{u00e1}s' op_3_6 'cer{u00ed}a' op_3_6 'ces' op_2_3 'cese' op_3_5 'cete' op_3_5
-                'cie' op_0_1 'cien' op_0_2 'ciere' op_3_6 'cimos' op_3_6 'cinos' op_0_2 'cir' op_2_3
-                'cirse' op_2_5 'cir{u00e1}' op_2_4 'cir{u00e1}n' op_2_5 'cir{u00ed}a' op_2_5 'ciste' op_3_6 'clara' op_0_1
-                'conos' op_0_1 'corre' op_0_1 'cos' op_1_2 'creta' op_0_1 'creto' op_0_1 'crito' op_0_3
-                'cta' op_0_1 'ctas' op_0_2 'cte' op_0_1 'cubre' op_0_2 'culto' op_0_1 'cupa' op_0_1
-                'c{u00e1}is' op_3_5 'c{u00e9}' op_2_2 'c{u00e9}s' op_2_3 'c{u00ed}' op_1_1 'c{u00ed}a' op_1_2 'c{u00ed}an' op_1_3
-                'damos' op_1_4 'decen' op_0_3 'decer' op_0_3 'dec{u00ed}a' op_1_4 'ded' op_1_2 'demos' op_1_4
-                'den' op_1_2 'der' op_1_2 'derar' op_1_4 'deren' op_1_4 'der{u00ed}a' op_1_4 'deses' op_1_4
-                'diese' op_1_4 'dla' op_3_4 'dlas' op_3_5 'dle' op_3_4 'dles' op_3_5 'dlo' op_3_4
-                'dlos' op_3_5 'dme' op_3_4 'dnos' op_3_5 'dola' op_4_6 'dora' op_0_1 'dos' op_1_2
-                'dote' op_4_6 'dres' op_0_1 'dr{u00e9}' op_4_5 'dr{u00ed}a' op_4_6 'dr{u00ed}as' op_4_7 'duce' op_0_2
-                'duc{u00ed}a' op_0_3 'dujo' op_0_2 'd{u00e1}' op_1_1 'd{u00e1}s' op_1_2 'd{u00e9}is' op_1_3 'd{u00ed}' op_1_1
-                'd{u00ed}a' op_1_2 'd{u00ed}ais' op_1_4 'd{u00ed}an' op_1_3 'ead' op_2_3 'eadla' op_2_5 'eadle' op_2_5
-                'eadlo' op_2_5 'eadme' op_2_5 'eamos' op_1_4 'eano' op_0_1 'eanos' op_0_2 'eaos' op_2_4
-                'ear' op_0_1 'earla' op_2_5 'earle' op_2_5 'earme' op_2_5 'earos' op_2_5 'earte' op_2_5
-                'ece' op_0_1 'eced' op_2_4 'ecen' op_0_2 'eceos' op_2_5 'ecer{u00e9}' op_2_5 'ecino' op_0_1
-                'ecir' op_2_4 'ec{u00e9}' op_2_3 'ec{u00e9}s' op_2_4 'ec{u00ed}as' op_2_5 'ede' op_0_1 'edos' op_0_1
-                'eemos' op_1_4 'een' op_1_2 'egura' op_0_1 'eguro' op_0_1 'eis' op_5_6 'ela' op_5_6
-                'elas' op_4_6 'ele' op_5_6 'elo' op_5_6 'eltos' op_0_2 'en' op_4_4 'ende' op_0_1
-                'endo' op_3_5 'enen' op_3_5 'ener' op_2_4 'entad' op_2_5 'entas' op_0_2 'entra' op_0_1
-                'entre' op_0_1 'ent{u00e1}' op_2_4 'ent{u00e1}s' op_2_5 'ent{u00e9}s' op_2_5 'en{u00ed}a' op_0_2 'eos' op_0_1
-                'epara' op_0_1 'erais' op_3_6 'eraos' op_2_5 'erare' op_2_5 'erar{u00e9}' op_2_5 'ere' op_3_4
-                'ereis' op_3_6 'eren' op_3_5 'erida' op_2_5 'erido' op_2_5 'erir' op_2_4 'erir{u00e1}' op_2_5
-                'eron' op_3_5 'erten' op_3_6 'ertir' op_2_5 'er{u00e1}is' op_2_5 'er{u00e9}' op_2_3 'es' op_2_2
-                'escos' op_0_2 'eseis' op_3_6 'esen' op_3_5 'eses' op_3_5 'esos' op_0_1 'estro' op_0_1
-                'eter' op_0_2 'ezaba' op_2_5 'ezado' op_2_5 'ezar' op_2_4 'ezc{u00e1}s' op_2_5 'ez{u00f3}' op_2_3
-                'e{u00e1}' op_2_2 'e{u00e1}s' op_2_3 'e{u00e9}is' op_2_4 'e{u00ed}a' op_1_2 'e{u00ed}an' op_1_3 'e{u00f1}a' op_0_1
-                'e{u00f1}as' op_0_2 'fes' op_0_1 'fiar' op_1_3 'fique' op_1_4 'firme' op_0_1 'fonos' op_0_1
-                'fos' op_0_1 'fr{u00ed}a' op_0_2 'f{u00ed}an' op_1_3 'gad' op_1_2 'gamos' op_1_4 'ganse' op_4_7
-                'genes' op_3_6 'gna' op_0_1 'gno' op_0_1 'gos' op_0_1 'gra' op_0_1 'gras' op_0_2
-                'gren' op_0_2 'gr{u00e1}s' op_0_2 'gue' op_1_2 'gues' op_1_3 'guir' op_3_5 'guno' op_1_3
-                'g{u00e1}' op_1_1 'g{u00e1}s' op_1_2 'g{u00ed}an' op_1_3 'had' op_1_2 'hadas' op_1_4 'hados' op_1_4
-                'hamos' op_1_4 'hemos' op_1_4 'hen' op_1_2 'hes' op_0_1 'hos' op_0_1 'h{u00e1}' op_1_1
-                'h{u00e1}s' op_1_2 'h{u00e9}is' op_1_3 'iad' op_1_2 'iadas' op_1_4 'ialas' op_4_7 'iamos' op_1_4
-                'iana' op_0_1 'iano' op_0_1 'ianos' op_0_2 'iario' op_0_1 'iate' op_4_6 'ica' op_0_1
-                'icaba' op_2_5 'icad' op_2_4 'icada' op_2_5 'icado' op_2_5 'ican' op_2_4 'icaos' op_2_5
-                'icar' op_2_4 'icara' op_2_5 'icar{u00e1}' op_2_5 'icar{u00e9}' op_2_5 'icas' op_0_2 'icase' op_2_5
-                'ici{u00f3}' op_0_1 'ico' op_0_1 'ic{u00f3}' op_2_3 'id' op_2_2 'ida' op_2_3 'idas' op_0_2
-                'ido' op_2_3 'ielas' op_4_7 'iemos' op_1_4 'iende' op_2_5 'iene' op_2_4 'ienes' op_0_2
-                'ienla' op_4_7 'ienle' op_4_7 'ienlo' op_4_7 'ienme' op_4_7 'iense' op_4_7 'iera' op_2_4
-                'ieran' op_2_5 'ieras' op_2_5 'ieres' op_2_5 'ierta' op_0_1 'ierte' op_2_5 'ifica' op_0_3
-                'ifico' op_0_3 'igen' op_2_4 'igua' op_0_1 'iles' op_0_2 'ill{u00f3}n' op_0_2 'ilos' op_0_1
-                'imas' op_0_2 'imo' op_0_1 'imos' op_2_4 'inos' op_0_1 'ion' op_1_2 'iona' op_0_1
-                'ionas' op_0_2 'iono' op_0_1 'ios' op_0_1 'ipes' op_0_1 'iquen' op_2_5 'iques' op_2_5
-                'iqu{u00e9}' op_2_4 'iqu{u00e9}s' op_2_5 'ir' op_2_2 'iren' op_0_2 'iri{u00f3}' op_2_4 'iros' op_2_4
-                'irti{u00f3}' op_2_5 'ir{u00e9}' op_2_3 'ir{u00ed}a' op_2_4 'ir{u00ed}as' op_2_5 'isos' op_0_1 'iste' op_2_4
-                'iva' op_0_1 'iz' op_1_1 'izo' op_0_1 'i{u00e1}' op_1_1 'i{u00e1}s' op_1_2 'i{u00e9}is' op_1_3
-                'i{u00f3}' op_2_2 'i{u00f3}n' op_1_2 'i{u00f3}se' op_2_4 'jad' op_1_2 'jales' op_3_6 'jalos' op_3_6
-                'jamos' op_1_4 'jemos' op_1_4 'jen' op_1_2 'jeran' op_2_5 'jes' op_0_1 'jese' op_2_4
-                'jos' op_0_1 'justo' op_0_1 'j{u00e1}' op_1_1 'j{u00e1}s' op_1_2 'j{u00e9}is' op_1_3 'j{u00f3}n' op_1_2
-                'lad' op_1_2 'lales' op_3_6 'lalos' op_3_6 'lama' op_0_1 'lamos' op_1_4 'lares' op_0_2
-                'larga' op_0_1 'laro' op_0_1 'ldes' op_0_1 'ldos' op_0_1 'lega' op_0_1 'leles' op_3_6
-                'lelos' op_3_6 'lemos' op_1_4 'len' op_1_2 'lenos' op_3_6 'lenta' op_0_1 'les' op_6_7
-                'lican' op_0_2 'licar' op_0_2 'liese' op_1_4 'lizo' op_0_2 'liz{u00e1}' op_0_2 'liz{u00e1}s' op_0_3
-                'llano' op_0_1 'lles' op_0_1 'llos' op_0_1 'll{u00ed}' op_0_1 'los' op_6_7 'lte' op_0_1
-                'luz' op_0_1 'lu{u00ed}a' op_0_2 'l{u00e1}' op_1_1 'l{u00e1}s' op_1_2 'l{u00e9}is' op_1_3 'l{u00ed}a' op_1_2
-                'l{u00ed}ais' op_1_4 'l{u00ed}an' op_1_3 'mad' op_1_2 'malos' op_3_6 'mamos' op_1_4 'mana' op_0_1
-                'me' op_6_6 'meles' op_3_6 'melos' op_3_6 'memos' op_1_4 'menos' op_3_6 'menta' op_1_4
-                'mes' op_0_1 'mete' op_0_1 'mine' op_0_1 'mines' op_1_4 'mite' op_0_1 'monos' op_3_6
-                'moos' op_3_5 'mpe' op_0_1 'mpla' op_0_1 'mular' op_0_2 'm{u00e1}' op_1_1 'm{u00e1}s' op_1_2
-                'm{u00e9}is' op_1_3 'nad' op_1_2 'nala' op_3_5 'nale' op_3_5 'nalo' op_3_5 'nalos' op_3_6
-                'name' op_3_5 'namos' op_1_4 'nario' op_0_1 'nces' op_0_1 'nci{u00f3}' op_0_1 'ncos' op_0_1
-                'ndeos' op_0_3 'ndo' op_3_4 'nd{u00ed}as' op_0_3 'nea' op_0_1 'nece' op_0_2 'nedla' op_3_6
-                'nedle' op_3_6 'nedme' op_3_6 'nele' op_3_5 'neles' op_3_6 'nelo' op_3_5 'nelos' op_3_6
-                'neme' op_3_5 'nemos' op_1_4 'nen' op_1_2 'nenos' op_3_6 'neos' op_0_2 'nerse' op_3_6
-                'nes' op_3_4 'nesa' op_1_3 'neses' op_1_4 'ngan' op_3_5 'ngase' op_3_6 'ng{u00e1}is' op_3_6
-                'nima' op_0_1 'nla' op_5_6 'nlas' op_5_7 'nle' op_5_6 'nlo' op_5_6 'noce' op_0_1
-                'nos' op_6_7 'nses' op_0_1 'nzaba' op_0_3 'nzada' op_0_3 'nzado' op_0_3 'nzan' op_0_2
-                'nzar' op_0_2 'nz{u00f3}' op_0_1 'n{u00e1}' op_1_1 'n{u00e1}s' op_1_2 'n{u00e9}is' op_1_3 'ocar' op_1_3
-                'oc{u00e1}' op_1_2 'oc{u00e1}is' op_1_4 'oc{u00e1}s' op_1_3 'odos' op_0_1 'oge' op_1_2 'ogen' op_1_3
-                'oger' op_1_3 'ogida' op_1_4 'ogido' op_1_4 'ogi{u00f3}' op_1_3 'ojes' op_0_2 'olar' op_0_1
-                'olas' op_5_7 'ole' op_5_6 'olo' op_5_6 'olver' op_0_2 'omina' op_0_1 'omos' op_0_1
-                'ondr{u00e1}' op_2_5 'one' op_0_1 'oner' op_2_4 'onga' op_2_4 'opea' op_0_1 'opeas' op_0_2
-                'oras' op_0_2 'orias' op_0_2 'orida' op_0_1 'ornos' op_0_1 'orta' op_0_1 'os' op_6_6
-                'osa' op_0_1 'osas' op_0_2 'oso' op_0_1 'oste' op_4_6 'otros' op_0_2 'oz' op_1_1
-                'pad' op_1_2 'paga' op_0_1 'palos' op_0_1 'pamos' op_1_4 'paz' op_0_1 'pemos' op_1_4
-                'pen' op_1_2 'peo' op_0_1 'peos' op_0_2 'pere' op_0_1 'peren' op_0_2 'pido' op_0_1
-                'ples' op_0_1 'pleto' op_0_1 'plos' op_0_1 'ponde' op_0_1 'pone' op_1_3 'poned' op_1_4
-                'ponen' op_1_4 'pongo' op_1_4 'pon{u00ed}a' op_1_4 'pos' op_0_1 'pta' op_0_1 'pte' op_0_1
-                'puse' op_1_3 'puso' op_1_3 'pu{u00e9}s' op_0_2 'p{u00e1}' op_1_1 'p{u00e1}s' op_1_2 'p{u00e9}is' op_1_3
-                'p{u00f3}n' op_1_2 'qu{u00e9}is' op_3_6 'qu{u00e9}s' op_2_4 'rad' op_1_2 'rais' op_3_5 'rala' op_3_5
-                'rale' op_3_5 'ralo' op_3_5 'ralos' op_3_6 'rame' op_3_5 'rario' op_0_1 'raz{u00f3}n' op_0_2
-                'rcer' op_1_3 'rcos' op_0_1 'rdes' op_0_1 'rdos' op_0_1 'recto' op_0_1 'reis' op_3_5
-                'rela' op_3_5 'rele' op_3_5 'reles' op_3_6 'relo' op_3_5 'relos' op_3_6 'reme' op_3_5
-                'rendo' op_0_1 'renos' op_3_6 'rese' op_3_5 'resen' op_0_2 'riada' op_1_4 'riado' op_1_4
-                'riar' op_1_3 'rimir' op_1_4 'rla' op_3_4 'rlas' op_3_5 'rle' op_3_4 'rles' op_3_5
-                'rlo' op_3_4 'rlos' op_3_5 'rme' op_3_4 'rmen' op_0_2 'rna' op_0_1 'rnas' op_0_2
-                'rnos' op_3_5 'roja' op_0_1 'roles' op_0_2 'ron' op_3_4 'ropia' op_0_1 'ropio' op_0_1
-                'ros' op_0_1 'rren' op_0_2 'rrer' op_0_2 'rr{u00e1}' op_0_1 'rr{u00e1}s' op_0_2 'rr{u00e9}is' op_0_3
-                'rr{u00ed}' op_0_1 'rr{u00ed}a' op_0_2 'rr{u00ed}an' op_0_3 'rse' op_3_4 'rsos' op_0_1 'rte' op_3_4
-                'rtido' op_3_6 'rvas' op_0_1 'rvos' op_0_1 'r{u00e1}n' op_3_4 'r{u00ed}os' op_0_1 'r{u00f3}n' op_1_2
-                'sad' op_1_2 'samos' op_1_4 'scas' op_0_2 'scos' op_0_1 'se' op_6_6 'seis' op_3_5
-                'siera' op_3_6 'siere' op_3_6 'sima' op_0_1 'simos' op_0_2 'siste' op_0_1 'sla' op_5_6
-                'slas' op_5_7 'sle' op_5_6 'slo' op_5_6 'smos' op_0_1 'soles' op_0_2 'sos' op_1_2
-                'spero' op_0_1 'stra' op_0_1 'sume' op_0_1 's{u00e1}' op_1_1 's{u00e1}s' op_1_2 's{u00e9}is' op_1_3
-                'tad' op_1_2 'tadas' op_1_4 'talas' op_4_7 'tamos' op_1_4 'tanos' op_4_7 'tario' op_0_1
-                'tate' op_4_6 'telas' op_4_7 'temos' op_1_4 'ten' op_1_2 'tenga' op_1_4 'tenla' op_4_7
-                'tenle' op_4_7 'tenlo' op_4_7 'tenme' op_4_7 'tense' op_4_7 'terno' op_0_1 'tes' op_0_1
-                'tiese' op_1_4 'tima' op_0_1 'tos' op_0_1 'tras' op_0_2 'tra{u00f1}a' op_0_1 'tren' op_0_2
-                'tres' op_0_1 'tr{u00e1}' op_0_1 'tr{u00e1}s' op_0_2 'tr{u00e9}is' op_0_3 't{u00e1}' op_1_1 't{u00e1}s' op_1_2
-                't{u00e9}is' op_1_3 't{u00ed}' op_1_1 't{u00ed}a' op_1_2 't{u00ed}ais' op_1_4 't{u00ed}an' op_1_3 'uaba' op_2_4
-                'uaban' op_2_5 'uabas' op_2_5 'uad' op_2_3 'uada' op_2_4 'uado' op_2_4 'uamos' op_2_5
-                'uando' op_2_5 'uar' op_2_3 'uara' op_2_4 'uaran' op_2_5 'uaras' op_2_5 'uare' op_2_4
-                'uaren' op_2_5 'uares' op_2_5 'uarla' op_2_5 'uaron' op_2_5 'uarse' op_2_5 'uar{u00e1}' op_2_4
-                'uar{u00e1}n' op_2_5 'uar{u00e1}s' op_2_5 'uar{u00e9}' op_2_4 'uar{u00ed}a' op_2_5 'uase' op_2_4 'uasen' op_2_5
-                'uases' op_2_5 'uaste' op_2_5 'ubren' op_0_3 'ubrir' op_0_3 'ubri{u00f3}' op_0_3 'ucida' op_1_4
-                'ucido' op_1_4 'uc{u00ed}an' op_1_4 'udos' op_0_1 'uelas' op_4_7 'uemos' op_2_5 'uen' op_2_3
-                'uenla' op_4_7 'uenle' op_4_7 'uenlo' op_4_7 'uenme' op_4_7 'uense' op_4_7 'ues' op_0_1
-                'ueses' op_1_4 'ule' op_0_1 'ules' op_0_2 'ulos' op_0_1 'umano' op_0_1 'unda' op_0_1
-                'undas' op_0_2 'unde' op_0_1 'undo' op_0_1 'uos' op_1_2 'urre' op_0_1 'usca' op_0_1
-                'usos' op_0_1 'usta' op_0_1 'uvo' op_2_3 'uya' op_1_2 'uzca' op_1_3 'uzcan' op_1_4
-                'u{u00e1}' op_2_2 'u{u00e1}is' op_2_4 'u{u00e1}s' op_2_3 'u{u00e9}' op_2_2 'u{u00e9}is' op_2_4 'u{u00e9}s' op_2_3
-                'u{u00ed}an' op_1_3 'u{u00f3}' op_2_2 'vad' op_1_2 'vamos' op_1_4 'vas' op_1_2 'vemos' op_1_4
-                'ven' op_1_2 'ves' op_0_1 'vive' op_0_1 'vo' op_1_1 'voca' op_0_1 'vos' op_1_2
-                'v{u00e1}s' op_1_2 'v{u00e9}is' op_1_3 'v{u00ed}' op_1_1 'v{u00ed}a' op_1_2 'v{u00ed}an' op_1_3 'v{u00ed}os' op_0_1
-                'xima' op_0_1 'xiste' op_0_1 'yalos' op_3_6 'yan' op_2_3 'ye' op_2_2 'yeles' op_3_6
-                'yelos' op_3_6 'yen' op_2_3 'yenos' op_3_6 'yera' op_2_4 'yeran' op_2_5 'yeras' op_2_5
-                'yeres' op_2_5 'yese' op_2_4 'yos' op_0_1 'y{u00e1}is' op_2_4 'y{u00f3}' op_2_2 'zaba' op_2_4
-                'zaban' op_3_6 'zabas' op_3_6 'zad' op_2_3 'zada' op_2_4 'zadla' op_3_6 'zadle' op_3_6
-                'zadlo' op_3_6 'zadme' op_3_6 'zado' op_2_4 'zala' op_3_5 'zale' op_3_5 'zales' op_3_6
-                'zalo' op_3_5 'zalos' op_3_6 'zame' op_3_5 'zan' op_2_3 'zando' op_3_6 'zaos' op_2_4
-                'zar' op_2_3 'zara' op_2_4 'zaran' op_3_6 'zaras' op_3_6 'zare' op_2_4 'zaren' op_3_6
-                'zares' op_3_6 'zarla' op_3_6 'zarle' op_3_6 'zarlo' op_3_6 'zarme' op_3_6 'zaron' op_3_6
-                'zaros' op_3_6 'zarse' op_3_6 'zarte' op_3_6 'zar{u00e1}' op_2_4 'zar{u00e1}n' op_3_6 'zar{u00e1}s' op_3_6
-                'zar{u00e9}' op_2_4 'zar{u00ed}a' op_3_6 'zase' op_2_4 'zasen' op_3_6 'zases' op_3_6 'zaste' op_3_6
-                'zcas' op_3_5 'zcase' op_3_6 'zco' op_2_3 'zc{u00e1}is' op_3_6 'zos' op_0_1 'z{u00e1}is' op_2_4
-                'z{u00f3}' op_2_2 '{u00e1}' op_4_3 '{u00e1}is' op_2_3 '{u00e1}lida' op_0_1 '{u00e1}lido' op_0_1 '{u00e1}neas' op_0_2
-                '{u00e1}neo' op_0_1 '{u00e1}s' op_4_4 '{u00e1}sica' op_0_1 '{u00e9}' op_2_1 '{u00e9}ala' op_2_4 '{u00e9}alas' op_2_5
-                '{u00e9}ale' op_2_4 '{u00e9}ales' op_2_5 '{u00e9}alo' op_2_4 '{u00e9}alos' op_2_5 '{u00e9}ame' op_2_4 '{u00e9}anos' op_2_5
-                '{u00e9}ate' op_2_4 '{u00e9}ela' op_2_4 '{u00e9}elas' op_2_5 '{u00e9}ele' op_2_4 '{u00e9}eles' op_2_5 '{u00e9}elo' op_2_4
-                '{u00e9}elos' op_2_5 '{u00e9}eme' op_2_4 '{u00e9}enla' op_2_5 '{u00e9}enle' op_2_5 '{u00e9}enlo' op_2_5 '{u00e9}enme' op_2_5
-                '{u00e9}enos' op_2_5 '{u00e9}ense' op_2_5 '{u00e9}ese' op_2_4 '{u00e9}is' op_4_5 '{u00e9}me' op_2_3 '{u00e9}s' op_2_2
-                '{u00ed}aca' op_0_1 '{u00ed}ala' op_2_4 '{u00ed}alas' op_2_5 '{u00ed}ale' op_2_4 '{u00ed}ales' op_2_5 '{u00ed}alo' op_2_4
-                '{u00ed}alos' op_2_5 '{u00ed}ame' op_2_4 '{u00ed}amos' op_4_7 '{u00ed}an' op_4_5 '{u00ed}anos' op_2_5 '{u00ed}ate' op_2_4
-                '{u00ed}cala' op_2_5 '{u00ed}cale' op_2_5 '{u00ed}calo' op_2_5 '{u00ed}came' op_2_5 '{u00ed}cita' op_0_1 '{u00ed}cito' op_0_1
-                '{u00ed}do' op_2_3 '{u00ed}e' op_2_2 '{u00ed}ela' op_2_4 '{u00ed}elas' op_2_5 '{u00ed}ele' op_2_4 '{u00ed}eles' op_2_5
-                '{u00ed}elo' op_2_4 '{u00ed}elos' op_2_5 '{u00ed}eme' op_2_4 '{u00ed}en' op_2_3 '{u00ed}enla' op_2_5 '{u00ed}enle' op_2_5
-                '{u00ed}enlo' op_2_5 '{u00ed}enme' op_2_5 '{u00ed}enos' op_2_5 '{u00ed}ense' op_2_5 '{u00ed}ese' op_2_4 '{u00ed}os' op_2_3
-                '{u00ed}s' op_2_2 '{u00ed}z' op_1_1 '{u00f1}ad' op_1_2 '{u00f1}amos' op_1_4 '{u00f1}e' op_1_1 '{u00f1}emos' op_1_4
-                '{u00f1}en' op_1_2 '{u00f1}os' op_0_1 '{u00f1}{u00e1}' op_1_1 '{u00f1}{u00e1}s' op_1_2 '{u00f1}{u00e9}is' op_1_3 '{u00f3}' op_2_1
-                '{u00f3}se' op_2_3 '{u00fa}a' op_2_2 '{u00fa}an' op_2_3 '{u00fa}e' op_2_2 '{u00fa}en' op_2_3
+'aba' op_2_3 'abas' op_2_4 'aber' op_1_3 'abido' op_1_4 'ab{u00e9}is' op_1_4 'ab{u00ed}a' op_1_3
+'ab{u00ed}an' op_1_4 'acen' op_0_2 'ada' op_2_3 'adas' op_0_2 'ado' op_2_3 'aen' op_1_2
+'aer' op_1_2 'aiga' op_1_3 'ais' op_5_6 'ala' op_5_6 'alas' op_4_6 'ale' op_5_6
+'ales' op_0_2 'alice' op_0_2 'aliza' op_0_2 'alo' op_5_6 'an' op_2_2 'anas' op_0_2
+'anla' op_5_7 'anlas' op_5_8 'anle' op_5_7 'anles' op_5_8 'anlo' op_5_7 'anlos' op_5_8
+'anme' op_5_7 'annos' op_5_8 'anos' op_4_6 'aos' op_2_3 'ar' op_2_2 'ara' op_2_3
+'aran' op_2_4 'aras' op_2_4 'are' op_2_3 'ares' op_2_4 'aria' op_0_1 'arias' op_0_2
+'arido' op_0_1 'arios' op_0_2 'aros' op_2_4 'ar{u00e9}' op_2_3 'ar{u00ed}a' op_2_4 'ar{u00ed}as' op_2_5
+'as' op_1_1 'ase' op_2_3 'ases' op_2_4 'asos' op_0_1 'aste' op_2_4 'as{u00ed}' op_0_1
+'ate' op_4_5 'a{u00ed}a' op_1_2 'a{u00ed}an' op_1_3 'bais' op_3_5 'baja' op_0_1 'ban' op_3_4
+'base' op_3_5 'bemos' op_1_4 'ben' op_1_2 'bias' op_0_2 'bles' op_0_1 'blos' op_0_1
+'bonos' op_0_1 'borar' op_1_4 'bos' op_0_1 'bren' op_0_2 'bres' op_0_1 'br{u00e1}' op_0_1
+'br{u00e1}s' op_0_2 'br{u00e9}is' op_0_3 'b{u00e1}' op_1_1 'b{u00e1}s' op_1_2 'b{u00e9}is' op_1_3 'b{u00ed}' op_1_1
+'b{u00ed}a' op_1_2 'b{u00ed}an' op_1_3 'cabas' op_3_6 'cad' op_2_3 'cada' op_2_4 'cadla' op_3_6
+'cadle' op_3_6 'cadlo' op_3_6 'cadme' op_3_6 'calos' op_3_6 'cana' op_0_1 'cano' op_0_1
+'canse' op_4_7 'caos' op_2_4 'caran' op_3_6 'caras' op_3_6 'care' op_3_5 'caren' op_3_6
+'cares' op_3_6 'carla' op_3_6 'carle' op_3_6 'carlo' op_3_6 'carme' op_3_6 'caron' op_3_6
+'caros' op_3_6 'carse' op_3_6 'carte' op_3_6 'car{u00e1}n' op_3_6 'car{u00e1}s' op_3_6 'car{u00ed}a' op_3_6
+'casen' op_3_6 'cases' op_3_6 'caste' op_3_6 'caz' op_0_1 'ceda' op_0_1 'cedla' op_3_6
+'cedle' op_3_6 'cedlo' op_3_6 'cedme' op_3_6 'cela' op_3_5 'cele' op_3_5 'celes' op_3_6
+'celo' op_3_5 'celos' op_3_6 'ceme' op_3_5 'cen' op_2_3 'cenos' op_3_6 'cer' op_1_2
+'certe' op_3_6 'cer{u00e1}s' op_3_6 'cer{u00ed}a' op_3_6 'ces' op_2_3 'cese' op_3_5 'cete' op_3_5
+'cie' op_0_1 'cien' op_0_2 'ciere' op_3_6 'cimos' op_3_6 'cinos' op_0_2 'cir' op_2_3
+'cirse' op_2_5 'cir{u00e1}' op_2_4 'cir{u00e1}n' op_2_5 'cir{u00ed}a' op_2_5 'ciste' op_3_6 'clara' op_0_1
+'conos' op_0_1 'corre' op_0_1 'cos' op_1_2 'creta' op_0_1 'creto' op_0_1 'crito' op_0_3
+'cta' op_0_1 'ctas' op_0_2 'cte' op_0_1 'cubre' op_0_2 'culto' op_0_1 'cupa' op_0_1
+'c{u00e1}is' op_3_5 'c{u00e9}' op_2_2 'c{u00e9}s' op_2_3 'c{u00ed}' op_1_1 'c{u00ed}a' op_1_2 'c{u00ed}an' op_1_3
+'damos' op_1_4 'decen' op_0_3 'decer' op_0_3 'dec{u00ed}a' op_1_4 'ded' op_1_2 'demos' op_1_4
+'den' op_1_2 'der' op_1_2 'derar' op_1_4 'deren' op_1_4 'der{u00ed}a' op_1_4 'deses' op_1_4
+'diese' op_1_4 'dla' op_3_4 'dlas' op_3_5 'dle' op_3_4 'dles' op_3_5 'dlo' op_3_4
+'dlos' op_3_5 'dme' op_3_4 'dnos' op_3_5 'dola' op_4_6 'dora' op_0_1 'dos' op_1_2
+'dote' op_4_6 'dres' op_0_1 'dr{u00e9}' op_4_5 'dr{u00ed}a' op_4_6 'dr{u00ed}as' op_4_7 'duce' op_0_2
+'duc{u00ed}a' op_0_3 'dujo' op_0_2 'd{u00e1}' op_1_1 'd{u00e1}s' op_1_2 'd{u00e9}is' op_1_3 'd{u00ed}' op_1_1
+'d{u00ed}a' op_1_2 'd{u00ed}ais' op_1_4 'd{u00ed}an' op_1_3 'ead' op_2_3 'eadla' op_2_5 'eadle' op_2_5
+'eadlo' op_2_5 'eadme' op_2_5 'eamos' op_1_4 'eano' op_0_1 'eanos' op_0_2 'eaos' op_2_4
+'ear' op_0_1 'earla' op_2_5 'earle' op_2_5 'earme' op_2_5 'earos' op_2_5 'earte' op_2_5
+'ece' op_0_1 'eced' op_2_4 'ecen' op_0_2 'eceos' op_2_5 'ecer{u00e9}' op_2_5 'ecino' op_0_1
+'ecir' op_2_4 'ec{u00e9}' op_2_3 'ec{u00e9}s' op_2_4 'ec{u00ed}as' op_2_5 'ede' op_0_1 'edos' op_0_1
+'eemos' op_1_4 'een' op_1_2 'egura' op_0_1 'eguro' op_0_1 'eis' op_5_6 'ela' op_5_6
+'elas' op_4_6 'ele' op_5_6 'elo' op_5_6 'eltos' op_0_2 'en' op_4_4 'ende' op_0_1
+'endo' op_3_5 'enen' op_3_5 'ener' op_2_4 'entad' op_2_5 'entas' op_0_2 'entra' op_0_1
+'entre' op_0_1 'ent{u00e1}' op_2_4 'ent{u00e1}s' op_2_5 'ent{u00e9}s' op_2_5 'en{u00ed}a' op_0_2 'eos' op_0_1
+'epara' op_0_1 'erais' op_3_6 'eraos' op_2_5 'erare' op_2_5 'erar{u00e9}' op_2_5 'ere' op_3_4
+'ereis' op_3_6 'eren' op_3_5 'erida' op_2_5 'erido' op_2_5 'erir' op_2_4 'erir{u00e1}' op_2_5
+'eron' op_3_5 'erten' op_3_6 'ertir' op_2_5 'er{u00e1}is' op_2_5 'er{u00e9}' op_2_3 'es' op_2_2
+'escos' op_0_2 'eseis' op_3_6 'esen' op_3_5 'eses' op_3_5 'esos' op_0_1 'estro' op_0_1
+'eter' op_0_2 'ezaba' op_2_5 'ezado' op_2_5 'ezar' op_2_4 'ezc{u00e1}s' op_2_5 'ez{u00f3}' op_2_3
+'e{u00e1}' op_2_2 'e{u00e1}s' op_2_3 'e{u00e9}is' op_2_4 'e{u00ed}a' op_1_2 'e{u00ed}an' op_1_3 'e{u00f1}a' op_0_1
+'e{u00f1}as' op_0_2 'fes' op_0_1 'fiar' op_1_3 'fique' op_1_4 'firme' op_0_1 'fonos' op_0_1
+'fos' op_0_1 'fr{u00ed}a' op_0_2 'f{u00ed}an' op_1_3 'gad' op_1_2 'gamos' op_1_4 'ganse' op_4_7
+'genes' op_3_6 'gna' op_0_1 'gno' op_0_1 'gos' op_0_1 'gra' op_0_1 'gras' op_0_2
+'gren' op_0_2 'gr{u00e1}s' op_0_2 'gue' op_1_2 'gues' op_1_3 'guir' op_3_5 'guno' op_1_3
+'g{u00e1}' op_1_1 'g{u00e1}s' op_1_2 'g{u00ed}an' op_1_3 'had' op_1_2 'hadas' op_1_4 'hados' op_1_4
+'hamos' op_1_4 'hemos' op_1_4 'hen' op_1_2 'hes' op_0_1 'hos' op_0_1 'h{u00e1}' op_1_1
+'h{u00e1}s' op_1_2 'h{u00e9}is' op_1_3 'iad' op_1_2 'iadas' op_1_4 'ialas' op_4_7 'iamos' op_1_4
+'iana' op_0_1 'iano' op_0_1 'ianos' op_0_2 'iario' op_0_1 'iate' op_4_6 'ica' op_0_1
+'icaba' op_2_5 'icad' op_2_4 'icada' op_2_5 'icado' op_2_5 'ican' op_2_4 'icaos' op_2_5
+'icar' op_2_4 'icara' op_2_5 'icar{u00e1}' op_2_5 'icar{u00e9}' op_2_5 'icas' op_0_2 'icase' op_2_5
+'ici{u00f3}' op_0_1 'ico' op_0_1 'ic{u00f3}' op_2_3 'id' op_2_2 'ida' op_2_3 'idas' op_0_2
+'ido' op_2_3 'ielas' op_4_7 'iemos' op_1_4 'iende' op_2_5 'iene' op_2_4 'ienes' op_0_2
+'ienla' op_4_7 'ienle' op_4_7 'ienlo' op_4_7 'ienme' op_4_7 'iense' op_4_7 'iera' op_2_4
+'ieran' op_2_5 'ieras' op_2_5 'ieres' op_2_5 'ierta' op_0_1 'ierte' op_2_5 'ifica' op_0_3
+'ifico' op_0_3 'igen' op_2_4 'igua' op_0_1 'iles' op_0_2 'ill{u00f3}n' op_0_2 'ilos' op_0_1
+'imas' op_0_2 'imo' op_0_1 'imos' op_2_4 'inos' op_0_1 'ion' op_1_2 'iona' op_0_1
+'ionas' op_0_2 'iono' op_0_1 'ios' op_0_1 'ipes' op_0_1 'iquen' op_2_5 'iques' op_2_5
+'iqu{u00e9}' op_2_4 'iqu{u00e9}s' op_2_5 'ir' op_2_2 'iren' op_0_2 'iri{u00f3}' op_2_4 'iros' op_2_4
+'irti{u00f3}' op_2_5 'ir{u00e9}' op_2_3 'ir{u00ed}a' op_2_4 'ir{u00ed}as' op_2_5 'isos' op_0_1 'iste' op_2_4
+'iva' op_0_1 'iz' op_1_1 'izo' op_0_1 'i{u00e1}' op_1_1 'i{u00e1}s' op_1_2 'i{u00e9}is' op_1_3
+'i{u00f3}' op_2_2 'i{u00f3}n' op_1_2 'i{u00f3}se' op_2_4 'jad' op_1_2 'jales' op_3_6 'jalos' op_3_6
+'jamos' op_1_4 'jemos' op_1_4 'jen' op_1_2 'jeran' op_2_5 'jes' op_0_1 'jese' op_2_4
+'jos' op_0_1 'justo' op_0_1 'j{u00e1}' op_1_1 'j{u00e1}s' op_1_2 'j{u00e9}is' op_1_3 'j{u00f3}n' op_1_2
+'lad' op_1_2 'lales' op_3_6 'lalos' op_3_6 'lama' op_0_1 'lamos' op_1_4 'lares' op_0_2
+'larga' op_0_1 'laro' op_0_1 'ldes' op_0_1 'ldos' op_0_1 'lega' op_0_1 'leles' op_3_6
+'lelos' op_3_6 'lemos' op_1_4 'len' op_1_2 'lenos' op_3_6 'lenta' op_0_1 'les' op_6_7
+'lican' op_0_2 'licar' op_0_2 'liese' op_1_4 'lizo' op_0_2 'liz{u00e1}' op_0_2 'liz{u00e1}s' op_0_3
+'llano' op_0_1 'lles' op_0_1 'llos' op_0_1 'll{u00ed}' op_0_1 'los' op_6_7 'lte' op_0_1
+'luz' op_0_1 'lu{u00ed}a' op_0_2 'l{u00e1}' op_1_1 'l{u00e1}s' op_1_2 'l{u00e9}is' op_1_3 'l{u00ed}a' op_1_2
+'l{u00ed}ais' op_1_4 'l{u00ed}an' op_1_3 'mad' op_1_2 'malos' op_3_6 'mamos' op_1_4 'mana' op_0_1
+'me' op_6_6 'meles' op_3_6 'melos' op_3_6 'memos' op_1_4 'menos' op_3_6 'menta' op_1_4
+'mes' op_0_1 'mete' op_0_1 'mine' op_0_1 'mines' op_1_4 'mite' op_0_1 'monos' op_3_6
+'moos' op_3_5 'mpe' op_0_1 'mpla' op_0_1 'mular' op_0_2 'm{u00e1}' op_1_1 'm{u00e1}s' op_1_2
+'m{u00e9}is' op_1_3 'nad' op_1_2 'nala' op_3_5 'nale' op_3_5 'nalo' op_3_5 'nalos' op_3_6
+'name' op_3_5 'namos' op_1_4 'nario' op_0_1 'nces' op_0_1 'nci{u00f3}' op_0_1 'ncos' op_0_1
+'ndeos' op_0_3 'ndo' op_3_4 'nd{u00ed}as' op_0_3 'nea' op_0_1 'nece' op_0_2 'nedla' op_3_6
+'nedle' op_3_6 'nedme' op_3_6 'nele' op_3_5 'neles' op_3_6 'nelo' op_3_5 'nelos' op_3_6
+'neme' op_3_5 'nemos' op_1_4 'nen' op_1_2 'nenos' op_3_6 'neos' op_0_2 'nerse' op_3_6
+'nes' op_3_4 'nesa' op_1_3 'neses' op_1_4 'ngan' op_3_5 'ngase' op_3_6 'ng{u00e1}is' op_3_6
+'nima' op_0_1 'nla' op_5_6 'nlas' op_5_7 'nle' op_5_6 'nlo' op_5_6 'noce' op_0_1
+'nos' op_6_7 'nses' op_0_1 'nzaba' op_0_3 'nzada' op_0_3 'nzado' op_0_3 'nzan' op_0_2
+'nzar' op_0_2 'nz{u00f3}' op_0_1 'n{u00e1}' op_1_1 'n{u00e1}s' op_1_2 'n{u00e9}is' op_1_3 'ocar' op_1_3
+'oc{u00e1}' op_1_2 'oc{u00e1}is' op_1_4 'oc{u00e1}s' op_1_3 'odos' op_0_1 'oge' op_1_2 'ogen' op_1_3
+'oger' op_1_3 'ogida' op_1_4 'ogido' op_1_4 'ogi{u00f3}' op_1_3 'ojes' op_0_2 'olar' op_0_1
+'olas' op_5_7 'ole' op_5_6 'olo' op_5_6 'olver' op_0_2 'omina' op_0_1 'omos' op_0_1
+'ondr{u00e1}' op_2_5 'one' op_0_1 'oner' op_2_4 'onga' op_2_4 'opea' op_0_1 'opeas' op_0_2
+'oras' op_0_2 'orias' op_0_2 'orida' op_0_1 'ornos' op_0_1 'orta' op_0_1 'os' op_6_6
+'osa' op_0_1 'osas' op_0_2 'oso' op_0_1 'oste' op_4_6 'otros' op_0_2 'oz' op_1_1
+'pad' op_1_2 'paga' op_0_1 'palos' op_0_1 'pamos' op_1_4 'paz' op_0_1 'pemos' op_1_4
+'pen' op_1_2 'peo' op_0_1 'peos' op_0_2 'pere' op_0_1 'peren' op_0_2 'pido' op_0_1
+'ples' op_0_1 'pleto' op_0_1 'plos' op_0_1 'ponde' op_0_1 'pone' op_1_3 'poned' op_1_4
+'ponen' op_1_4 'pongo' op_1_4 'pon{u00ed}a' op_1_4 'pos' op_0_1 'pta' op_0_1 'pte' op_0_1
+'puse' op_1_3 'puso' op_1_3 'pu{u00e9}s' op_0_2 'p{u00e1}' op_1_1 'p{u00e1}s' op_1_2 'p{u00e9}is' op_1_3
+'p{u00f3}n' op_1_2 'qu{u00e9}is' op_3_6 'qu{u00e9}s' op_2_4 'rad' op_1_2 'rais' op_3_5 'rala' op_3_5
+'rale' op_3_5 'ralo' op_3_5 'ralos' op_3_6 'rame' op_3_5 'rario' op_0_1 'raz{u00f3}n' op_0_2
+'rcer' op_1_3 'rcos' op_0_1 'rdes' op_0_1 'rdos' op_0_1 'recto' op_0_1 'reis' op_3_5
+'rela' op_3_5 'rele' op_3_5 'reles' op_3_6 'relo' op_3_5 'relos' op_3_6 'reme' op_3_5
+'rendo' op_0_1 'renos' op_3_6 'rese' op_3_5 'resen' op_0_2 'riada' op_1_4 'riado' op_1_4
+'riar' op_1_3 'rimir' op_1_4 'rla' op_3_4 'rlas' op_3_5 'rle' op_3_4 'rles' op_3_5
+'rlo' op_3_4 'rlos' op_3_5 'rme' op_3_4 'rmen' op_0_2 'rna' op_0_1 'rnas' op_0_2
+'rnos' op_3_5 'roja' op_0_1 'roles' op_0_2 'ron' op_3_4 'ropia' op_0_1 'ropio' op_0_1
+'ros' op_0_1 'rren' op_0_2 'rrer' op_0_2 'rr{u00e1}' op_0_1 'rr{u00e1}s' op_0_2 'rr{u00e9}is' op_0_3
+'rr{u00ed}' op_0_1 'rr{u00ed}a' op_0_2 'rr{u00ed}an' op_0_3 'rse' op_3_4 'rsos' op_0_1 'rte' op_3_4
+'rtido' op_3_6 'rvas' op_0_1 'rvos' op_0_1 'r{u00e1}n' op_3_4 'r{u00ed}os' op_0_1 'r{u00f3}n' op_1_2
+'sad' op_1_2 'samos' op_1_4 'scas' op_0_2 'scos' op_0_1 'se' op_6_6 'seis' op_3_5
+'siera' op_3_6 'siere' op_3_6 'sima' op_0_1 'simos' op_0_2 'siste' op_0_1 'sla' op_5_6
+'slas' op_5_7 'sle' op_5_6 'slo' op_5_6 'smos' op_0_1 'soles' op_0_2 'sos' op_1_2
+'spero' op_0_1 'stra' op_0_1 'sume' op_0_1 's{u00e1}' op_1_1 's{u00e1}s' op_1_2 's{u00e9}is' op_1_3
+'tad' op_1_2 'tadas' op_1_4 'talas' op_4_7 'tamos' op_1_4 'tanos' op_4_7 'tario' op_0_1
+'tate' op_4_6 'telas' op_4_7 'temos' op_1_4 'ten' op_1_2 'tenga' op_1_4 'tenla' op_4_7
+'tenle' op_4_7 'tenlo' op_4_7 'tenme' op_4_7 'tense' op_4_7 'terno' op_0_1 'tes' op_0_1
+'tiese' op_1_4 'tima' op_0_1 'tos' op_0_1 'tras' op_0_2 'tra{u00f1}a' op_0_1 'tren' op_0_2
+'tres' op_0_1 'tr{u00e1}' op_0_1 'tr{u00e1}s' op_0_2 'tr{u00e9}is' op_0_3 't{u00e1}' op_1_1 't{u00e1}s' op_1_2
+'t{u00e9}is' op_1_3 't{u00ed}' op_1_1 't{u00ed}a' op_1_2 't{u00ed}ais' op_1_4 't{u00ed}an' op_1_3 'uaba' op_2_4
+'uaban' op_2_5 'uabas' op_2_5 'uad' op_2_3 'uada' op_2_4 'uado' op_2_4 'uamos' op_2_5
+'uando' op_2_5 'uar' op_2_3 'uara' op_2_4 'uaran' op_2_5 'uaras' op_2_5 'uare' op_2_4
+'uaren' op_2_5 'uares' op_2_5 'uarla' op_2_5 'uaron' op_2_5 'uarse' op_2_5 'uar{u00e1}' op_2_4
+'uar{u00e1}n' op_2_5 'uar{u00e1}s' op_2_5 'uar{u00e9}' op_2_4 'uar{u00ed}a' op_2_5 'uase' op_2_4 'uasen' op_2_5
+'uases' op_2_5 'uaste' op_2_5 'ubren' op_0_3 'ubrir' op_0_3 'ubri{u00f3}' op_0_3 'ucida' op_1_4
+'ucido' op_1_4 'uc{u00ed}an' op_1_4 'udos' op_0_1 'uelas' op_4_7 'uemos' op_2_5 'uen' op_2_3
+'uenla' op_4_7 'uenle' op_4_7 'uenlo' op_4_7 'uenme' op_4_7 'uense' op_4_7 'ues' op_0_1
+'ueses' op_1_4 'ule' op_0_1 'ules' op_0_2 'ulos' op_0_1 'umano' op_0_1 'unda' op_0_1
+'undas' op_0_2 'unde' op_0_1 'undo' op_0_1 'uos' op_1_2 'urre' op_0_1 'usca' op_0_1
+'usos' op_0_1 'usta' op_0_1 'uvo' op_2_3 'uya' op_1_2 'uzca' op_1_3 'uzcan' op_1_4
+'u{u00e1}' op_2_2 'u{u00e1}is' op_2_4 'u{u00e1}s' op_2_3 'u{u00e9}' op_2_2 'u{u00e9}is' op_2_4 'u{u00e9}s' op_2_3
+'u{u00ed}an' op_1_3 'u{u00f3}' op_2_2 'vad' op_1_2 'vamos' op_1_4 'vas' op_1_2 'vemos' op_1_4
+'ven' op_1_2 'ves' op_0_1 'vive' op_0_1 'vo' op_1_1 'voca' op_0_1 'vos' op_1_2
+'v{u00e1}s' op_1_2 'v{u00e9}is' op_1_3 'v{u00ed}' op_1_1 'v{u00ed}a' op_1_2 'v{u00ed}an' op_1_3 'v{u00ed}os' op_0_1
+'xima' op_0_1 'xiste' op_0_1 'yalos' op_3_6 'yan' op_2_3 'ye' op_2_2 'yeles' op_3_6
+'yelos' op_3_6 'yen' op_2_3 'yenos' op_3_6 'yera' op_2_4 'yeran' op_2_5 'yeras' op_2_5
+'yeres' op_2_5 'yese' op_2_4 'yos' op_0_1 'y{u00e1}is' op_2_4 'y{u00f3}' op_2_2 'zaba' op_2_4
+'zaban' op_3_6 'zabas' op_3_6 'zad' op_2_3 'zada' op_2_4 'zadla' op_3_6 'zadle' op_3_6
+'zadlo' op_3_6 'zadme' op_3_6 'zado' op_2_4 'zala' op_3_5 'zale' op_3_5 'zales' op_3_6
+'zalo' op_3_5 'zalos' op_3_6 'zame' op_3_5 'zan' op_2_3 'zando' op_3_6 'zaos' op_2_4
+'zar' op_2_3 'zara' op_2_4 'zaran' op_3_6 'zaras' op_3_6 'zare' op_2_4 'zaren' op_3_6
+'zares' op_3_6 'zarla' op_3_6 'zarle' op_3_6 'zarlo' op_3_6 'zarme' op_3_6 'zaron' op_3_6
+'zaros' op_3_6 'zarse' op_3_6 'zarte' op_3_6 'zar{u00e1}' op_2_4 'zar{u00e1}n' op_3_6 'zar{u00e1}s' op_3_6
+'zar{u00e9}' op_2_4 'zar{u00ed}a' op_3_6 'zase' op_2_4 'zasen' op_3_6 'zases' op_3_6 'zaste' op_3_6
+'zcas' op_3_5 'zcase' op_3_6 'zco' op_2_3 'zc{u00e1}is' op_3_6 'zos' op_0_1 'z{u00e1}is' op_2_4
+'z{u00f3}' op_2_2 '{u00e1}' op_4_3 '{u00e1}is' op_2_3 '{u00e1}lida' op_0_1 '{u00e1}lido' op_0_1 '{u00e1}neas' op_0_2
+'{u00e1}neo' op_0_1 '{u00e1}s' op_4_4 '{u00e1}sica' op_0_1 '{u00e9}' op_2_1 '{u00e9}ala' op_2_4 '{u00e9}alas' op_2_5
+'{u00e9}ale' op_2_4 '{u00e9}ales' op_2_5 '{u00e9}alo' op_2_4 '{u00e9}alos' op_2_5 '{u00e9}ame' op_2_4 '{u00e9}anos' op_2_5
+'{u00e9}ate' op_2_4 '{u00e9}ela' op_2_4 '{u00e9}elas' op_2_5 '{u00e9}ele' op_2_4 '{u00e9}eles' op_2_5 '{u00e9}elo' op_2_4
+'{u00e9}elos' op_2_5 '{u00e9}eme' op_2_4 '{u00e9}enla' op_2_5 '{u00e9}enle' op_2_5 '{u00e9}enlo' op_2_5 '{u00e9}enme' op_2_5
+'{u00e9}enos' op_2_5 '{u00e9}ense' op_2_5 '{u00e9}ese' op_2_4 '{u00e9}is' op_4_5 '{u00e9}me' op_2_3 '{u00e9}s' op_2_2
+'{u00ed}aca' op_0_1 '{u00ed}ala' op_2_4 '{u00ed}alas' op_2_5 '{u00ed}ale' op_2_4 '{u00ed}ales' op_2_5 '{u00ed}alo' op_2_4
+'{u00ed}alos' op_2_5 '{u00ed}ame' op_2_4 '{u00ed}amos' op_4_7 '{u00ed}an' op_4_5 '{u00ed}anos' op_2_5 '{u00ed}ate' op_2_4
+'{u00ed}cala' op_2_5 '{u00ed}cale' op_2_5 '{u00ed}calo' op_2_5 '{u00ed}came' op_2_5 '{u00ed}cita' op_0_1 '{u00ed}cito' op_0_1
+'{u00ed}do' op_2_3 '{u00ed}e' op_2_2 '{u00ed}ela' op_2_4 '{u00ed}elas' op_2_5 '{u00ed}ele' op_2_4 '{u00ed}eles' op_2_5
+'{u00ed}elo' op_2_4 '{u00ed}elos' op_2_5 '{u00ed}eme' op_2_4 '{u00ed}en' op_2_3 '{u00ed}enla' op_2_5 '{u00ed}enle' op_2_5
+'{u00ed}enlo' op_2_5 '{u00ed}enme' op_2_5 '{u00ed}enos' op_2_5 '{u00ed}ense' op_2_5 '{u00ed}ese' op_2_4 '{u00ed}os' op_2_3
+'{u00ed}s' op_2_2 '{u00ed}z' op_1_1 '{u00f1}ad' op_1_2 '{u00f1}amos' op_1_4 '{u00f1}e' op_1_1 '{u00f1}emos' op_1_4
+'{u00f1}en' op_1_2 '{u00f1}os' op_0_1 '{u00f1}{u00e1}' op_1_1 '{u00f1}{u00e1}s' op_1_2 '{u00f1}{u00e9}is' op_1_3 '{u00f3}' op_2_1
+'{u00f3}se' op_2_3 '{u00fa}a' op_2_2 '{u00fa}an' op_2_3 '{u00fa}e' op_2_2 '{u00fa}en' op_2_3
                     (delete)
-                'quen' op_1_4 'qu{u00e9}' op_1_3 'zca' op_1_3 'zcan' op_1_4
+'quen' op_1_4 'qu{u00e9}' op_1_3 'zca' op_1_3 'zcan' op_1_4
                     (<- 'c')
-                'nela' op_2_5 'nese' op_2_5
+'nela' op_2_5 'nese' op_2_5
                     (<- 'on')
-                'ac{u00e1}' 'aida' 'air' 'ander' 'andos' 'arate'
-                'ard{u00ed}a' 'a{u00ed}s' 'bate' 'ceas' 'clase' 'dados'
-                'dones' 'eban' 'enes' 'er{u00f3}n' 'estad' 'etivo'
-                'falo' 'fase' 'fitas' 'gen' 'ges' 'icida'
-                'ides' 'ien' 'ime' 'ines' 'ise' 'ken'
-                'mala' 'mate' 'men' 'mundo' 'nnan' 'nnes'
-                'nsen' 'nt{u00ed}a' 'od{u00ed}a' 'oir' 'ondo' 'onido'
-                'onle' 'onme' 'orme' 'orte' 'ovo' 'pat{u00ed}a'
-                'pelo' 'poso' 'psida' 'rden' 'rnes' 'sica'
-                'sse' 'stian' 'suelo' 'tion' 'uan' 'uendo'
-                'uerte' 'ular' 'ume' 'unes' 'use' 'vela'
-                'wan' 'ware' 'wen' 'xido' 'zuela' '{u00e1}mara'
-                '{u00e1}mica' '{u00ed}mica' '{u00f3}nimo'
+'ac{u00e1}' 'aida' 'air' 'ander' 'andos' 'arate'
+'ard{u00ed}a' 'a{u00ed}s' 'bate' 'ceas' 'clase' 'dados'
+'dones' 'eban' 'enes' 'er{u00f3}n' 'estad' 'etivo'
+'falo' 'fase' 'fitas' 'gen' 'ges' 'icida'
+'ides' 'ien' 'ime' 'ines' 'ise' 'ken'
+'mala' 'mate' 'men' 'mundo' 'nnan' 'nnes'
+'nsen' 'nt{u00ed}a' 'od{u00ed}a' 'oir' 'ondo' 'onido'
+'onle' 'onme' 'orme' 'orte' 'ovo' 'pat{u00ed}a'
+'pelo' 'poso' 'psida' 'rden' 'rnes' 'sica'
+'sse' 'stian' 'suelo' 'tion' 'uan' 'uendo'
+'uerte' 'ular' 'ume' 'unes' 'use' 'vela'
+'wan' 'ware' 'wen' 'xido' 'zuela' '{u00e1}mara'
+'{u00e1}mica' '{u00ed}mica' '{u00f3}nimo'
                     ()
             )
         )
     )
-
-    /* Stage 4: Stem-End Morphophonemic Tail Normalization */
-    define normalize_tail as (false)
 )
 
-/* Stage 2a: Forward Prefix Stripping */
+/* Step: prefix (Forward Prefix Stripping) */
 define strip_prefix as (false)
 
+/* Pipeline: normalize -> prefix -> lookup -> suffix -> bridge */
 define lemmatize as (
     unset pfx_changed
     do strip_prefix
@@ -325,7 +324,7 @@ define lemmatize as (
             ( pfx_changed exceptions ) or (
                 unset pfx_changed
                 do apply_suffix_trie
-                ( pfx_changed exceptions ) or do normalize_tail
+                do ( pfx_changed exceptions )
             )
         )
     )

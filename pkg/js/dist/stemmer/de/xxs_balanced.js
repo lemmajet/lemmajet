@@ -9,155 +9,131 @@
 ============================================================================
 */
 
-const _OPS = [[4,"er"],[8,"tr"],[7,"gebaut"],[7,"z"],[4,"omm"],[5,"o"],[0,"n"],[3,"er"]];
-
-const _RAW = {$:0,a:{m:["he",{$:1,c:0}],w:["t",2]},h:{a:["s",2],c:{a:["br",3],u:{r:["p",3],b:{r:3,e:3,h:3}},o:["h",2]}},b:{a:{g:{$:2,e:0},t:["ßs",2]},e:["i",{r:["h",3],l:["b",3]}],i:["hre",3]},g:{a:["rtr",2],n:{a:{r:{d:3,p:3},w:3},i:["g",3]},u:{z:["gs",2],r:["rt",2]},o:{z:["n",2],l:["f",2]}},n:{e:{h:{$:2,c:{e:0,o:0,ä:1,l:0,r:0,ü:5,k:0,d:0,n:0,f:0,t:0,b:0},e:{$:0,r:2,g:4,t:4,i:5},t:{a:1,u:1,o:1,ä:1},p:{o:1,y:0},i:0,o:{z:1,h:3},ö:1},l:{$:2,a:["f",0],h:{ö:1,o:0},u:1,l:{a:0,ä:5,i:0,ö:0},e:{s:0,l:0},o:["p",0],b:3,d:3,k:["n",3]},n:{$:2,o:["z",1],n:{i:3,o:1},e:{z:0,v:1,j:1},h:["c",1],g:1,ä:{$:1,l:4},i:{s:1,h:1},a:["m",0],m:1,u:["m",1],f:1},t:{$:2,u:{a:3,e:1,m:1,n:1,o:1},t:{$:0,e:1,ä:1,a:1},r:{e:3,a:0,ö:3,r:3},s:{$:0,h:4,m:4,s:3,t:4,n:4,i:2,e:5,d:7,g:4,v:4,l:4,f:4},k:{c:3,r:6},h:{ü:3,o:3,u:3},f:{u:3,p:3,ä:5,r:3,l:1},e:{d:3,t:3,r:-2,p:1},n:{h:3,u:0,i:0},ß:{$:0,ö:1},l:{a:0,e:3,l:3},z:3,g:3,d:{$:0,ä:5},b:{u:3,e:3,o:3,ü:3},m:{$:3,h:2,a:0},p:{$:0,u:1,e:2},y:["z",0],o:{u:1,b:1,t:1,n:0,g:1},c:["a",0],ö:1,ü:1},d:{i:{$:1,o:2,r:0,z:2},l:["i",1],n:{$:2,i:1,u:0,a:5,ü:1,r:4,l:4,ä:5},a:{h:2,n:1},e:{r:1,j:1},r:["ö",1],o:["r",1],ö:1,u:1},r:{$:2,a:{w:0,f:0},u:{ä:1,a:0},h:{a:0,ö:1,i:0},o:{h:0,p:1},ä:{w:1,h:1},e:{h:4,t:4,v:4,l:4,n:4,g:4,d:1,m:4,k:1,s:0,r:4},i:["o",1]},u:{$:2,a:{b:-3,t:0},s:0},g:{$:2,n:{e:1,i:0,a:0},e:{w:0,g:0,d:0,s:0},l:{$:0,o:1},o:{$:0,z:-4,l:1,g:1},a:{l:0,r:0,w:0,h:0,m:0},ä:{$:4,w:2},u:{a:0,f:1},r:["o",0],ü:["z",4],g:0,ö:0},ß:{e:["i",5],o:["r",4],a:{m:3,r:1},ö:1,ä:2},m:{m:{a:2,i:2,e:2,u:2},e:{$:2,n:0},o:{n:2,t:2,i:2},h:{t:2,ö:1},r:2,a:{n:1,s:2,k:-5,r:2},s:2,l:2,y:["n",2],i:2,t:1,g:2},f:{u:["t",1],p:2,l:1,f:{i:2,o:2},r:{ä:2,ü:5,a:2},e:2,a:["r",2],ö:4,ü:2},s:{a:{$:1,g:2},s:["i",3],i:{e:1,r:1},e:["h",1],ö:{$:2,b:1},ü:1,o:["l",2],r:{u:2,e:1}},k:{c:{e:2,u:2,ü:2,i:2},n:{$:2,u:0},e:["h",2],i:2,r:{$:2,u:1,ü:1}},i:{r:["o",1],e:2,g:{$:1,n:0},d:{a:2,ö:1},p:{$:1,i:3},m:{$:1,a:0},h:1,a:{$:2,l:1}},z:{$:2,n:["ü",0],t:{a:1,ä:5},s:0},b:{a:{h:3,t:1},e:{g:6,r:2,w:1},u:["ä",2],o:["r",1],i:["e",5],l:{i:1,e:7},ü:2},e:["s",1],w:{ö:1,e:2},v:{i:{$:2,l:1},r:["u",1],a:["l",1]},p:{p:["o",2],o:["k",2]},c:["n",1],x:{o:["d",2],e:{$:2,h:1},i:["f",2]}},r:{e:{$:1,t:{l:0,ü:5},d:{e:3,l:3,ä:5},f:["o",0],k:["m",0],h:["t",0],s:{u:6,n:0},p:["y",0],ß:["u",4],b:["l",0],c:0},r:1},a:["tpl",2],h:["lo",3],n:["a",{w:["e",3],g:3}],l:["e",{$:1,i:0,z:["n",0],f:["i",3],m:["a",0]}],y:["se",1]},r:{e:{n:{e:{t:2,g:2,s:2,b:2,f:2,r:2,m:2,d:2,j:1},r:["e",2],i:["e",2],n:["ä",5],ü:2,ö:2},s:{s:["i",4],u:["ä",5],e:["i",2],o:2,ö:["i",2]},i:["re",2],h:{c:{s:2,i:2,ü:5,l:1},o:["h",3],ü:2,ä:3},d:{l:{$:2,ä:5},n:{r:4,e:2},e:{i:2,j:1},ä:["r",4],m:2},v:["i",{$:2,l:0}],t:{g:2,n:{n:2,a:2,e:2},r:{e:2,h:2,ö:5},e:{t:2,n:2,d:2},z:2,m:["h",2],f:2,l:{e:2,l:2,h:2},u:["a",2],k:2,ü:4,s:{m:4,h:4,g:4,s:2},ä:{v:4,p:2}},u:["e",{h:2,n:2}],r:{e:{n:4,t:4,g:4,w:2},a:2,ä:2},b:["el",1],g:["i",{l:2,g:2,d:2,s:2,r:2,t:2,b:2,h:2,ß:2,f:2,m:2}],m:{i:["t",2],r:["a",2],a:["s",2],ü:["t",4]},l:{l:{e:2,o:2},a:{$:2,h:0},i:["b",2],b:3,ä:4},ß:{o:{$:2,r:4},ä:2}},u:["z",1],o:["rl",2]},s:{t:{h:{$:1,g:0},r:{$:1,ä:0,o:{r:0,n:0}},o:1,n:1,t:1,i:{e:["h",1],z:1},c:["i",1],k:1,a:1,l:1,s:1,u:1,e:{$:1,t:0},p:1,m:1,f:1,d:1,ä:["r",1]},u:{r:["vi",2],a:{b:1,h:["n",3],g:1},m:["h",2]},n:{o:{r:1,t:1,s:1,l:1,n:1,d:1,e:1,x:1},e:{$:1,t:0,s:["n",0],b:["i",6],g:["i",0],m:{a:2,e:0},r:["e",3],c:0,l:["l",2],n:3},i:{$:1,k:0},a:{$:1,e:0},r:1,n:1,h:1,l:1},a:{l:["il",1],m:["li",1],e:["or",1],k:1,n:{$:1,o:0},r:["me",1],p:1},e:{$:2,r:{e:{t:4,ß:6,v:4,l:4,d:1,n:4,m:4,h:4,g:4,u:4},u:0,h:["i",0],t:0,n:1},d:{i:0,n:["r",4],o:{$:1,t:2},e:["j",1],u:1},k:["a",0],t:{a:["g",1],s:{h:6,g:4},y:1},l:{l:["i",0],p:0,b:3,r:0,u:0,d:3,k:0},h:{c:["l",1],o:["h",3]},g:{u:["a",1],e:["r",1],r:{$:1,e:2}},b:{r:1,e:0},n:{e:["j",1],o:0,g:0,n:0,a:0,y:0},s:{s:["i",3],o:["m",0],y:0},i:{$:0,e:2,n:1},u:{q:0,l:0},m:{r:["e",0],a:["j",0],i:["g",1]},c:0,p:0,e:1,o:0,y:0},d:{l:1,n:{a:1,u:1},e:1,r:{$:1,a:["d",0],i:0},i:{$:1,a:0},a:1,y:1,o:1},h:{$:1,c:{e:["s",0],a:{$:0,b:1},l:0},o:0},s:{u:["m",2],o:["l",3]},k:{$:1,c:["ri",0],r:["o",0],o:0},l:{$:1,e:["nf",0],a:{m:{$:0,a:2},h:0},l:{a:["f",0],i:0},i:["we",0],y:0,u:["p",0]},m:{m:1,u:1,o:1,a:{$:1,d:["a",0]},e:1,l:1,r:{$:1,o:["w",0]},i:1},r:{$:1,e:{s:["n",0],ß:["n",0]},u:{$:0,e:1},a:["i",0]},g:{$:1,n:{i:["d",0],u:{$:0,w:1},ä:0},e:["w",0],i:["rd",0],d:0},f:1,b:{e:["i",1],o:1,u:1,i:1,r:1},v:1,o:{i:["ud",1],n:["i",1],k:["i",1],t:{u:1,t:1,o:1}},p:{o:{t:1,k:1},p:1,y:1},y:["b",1]},l:{a:["nkm",2],e:{b:{a:["t",2],i:{$:2,b:0}},i:["f",3]},l:["nfa",3]},e:{l:{a:{m:{$:1,n:0},r:{$:1,i:0},n:1,w:1,u:1,k:1,i:1,e:1,t:1,s:1,b:1,g:1},l:{e:{r:1,i:1,n:1,m:1},a:["t",1],ä:4,o:{v:1,s:1}},e:{$:1,i:["f",4],e:0,f:3},h:{a:1,ü:["f",1],ä:1,e:["f",1]},b:["i",2],d:["e",2],i:{e:{h:1,t:1},b:1,t:1},k:["un",2],g:["o",2],f:2,m:2},r:{a:{b:1,p:1,l:1,t:1,e:["l",1]},h:{e:["w",1],a:1,ü:1,o:1},e:{$:1,t:{f:3,l:2,n:3,i:3,h:3,z:0,ä:3},h:{$:3,w:0,ö:-6,ä:1},d:0,g:{$:3,a:1},v:3,ß:{$:0,ö:5},l:3,n:{$:3,n:1},m:3,e:["b",0],r:{$:3,h:0},b:["o",0]},u:["e",1],t:["t",2],ä:{n:1,l:1,t:1,d:1},ö:1,r:["i",1]},n:{r:["e",{b:1,k:1,t:1,d:1}],o:{t:["n",1],m:["r",1],r:["h",1],f:["e",1]},n:{i:["s",1],e:["k",1],ö:1},i:{m:["a",1],e:{$:1,l:0}},a:{m:1,t:1,g:["r",1]},e:{g:1,h:1,b:["r",1],t:1,m:1,d:1,s:1,r:["h",1],f:1,n:6,i:["d",1]},u:["ra",1],ü:1,ö:["h",1],l:["ze",1]},d:{n:{e:{$:1,k:4,l:4,z:4,m:4,r:4,w:0,d:3},r:3,a:{l:1,t:1,w:1,r:1},u:{f:1,h:1},ä:{$:4,l:0},ü:{r:4,t:4},i:["w",1],l:3,o:["m",1]},l:["bi",1],e:["li",1],i:{o:1,z:1},r:{e:["f",1],o:["m",1]},a:["gr",1],o:["t",1]},h:{c:{s:{i:1,l:1,t:1,u:1},i:1,a:["f",1],u:{$:1,s:0},n:["ö",1],ü:{$:4,k:0}},t:["er",1],e:{t:3,g:3,w:1,i:["z",4]},o:{r:1,h:2}},t:{$:2,a:{$:0,r:["a",1],k:1,n:{$:1,a:0},v:1,a:1},k:{u:1,n:["u",1],r:{ä:5,a:1},a:1,e:1,i:1},e:{n:["d",1],i:1,r:{$:0,k:1},b:0,k:1,l:3,g:3,p:0},ä:{$:1,r:["r",3]},t:{$:0,i:{n:1,r:1},e:["b",1],a:["h",3]},h:["c",{i:0,ä:5,e:1,ü:0,ö:4}],n:{n:{$:1,ö:2},e:1,a:{$:1,d:0,i:0,t:0},o:{m:0,z:1},i:0},s:{$:3,ä:0,i:0,ü:0,e:{$:4,b:2,f:1,r:0},r:["e",0],b:{$:1,e:0},n:{$:1,i:3,ü:5},d:6,s:{$:2,u:1},u:{$:1,r:0},a:0,o:1,k:["r",0],p:1},r:{e:["w",1],ä:["h",0],i:["w",1],o:{$:1,f:0},a:{$:0,b:1}},o:{$:0,r:1},ß:{$:0,a:["f",3],u:["m",3]},m:{h:["ü",1],a:{$:0,s:1}},z:["r",{$:0,ü:2}],l:{e:{m:4,f:4},a:1,ä:4},g:["in",1],d:{$:0,ä:4},f:{ä:{$:4,h:1},a:1,i:1,n:5,l:0,e:["h",1]},p:{$:1,p:2},u:{$:0,l:1,e:{r:2,h:3},a:{$:2,b:1,l:1},t:1},c:0,b:{a:1,m:1},i:{$:0,e:["w",1],d:["e",1],z:1},x:1,ü:0,y:0,ö:0},b:{e:{i:["r",1],l:1},ä:3},i:["e",1],s:{s:{i:{$:2,r:1,e:3,w:1},ü:4,u:1,e:["z",1]},a:["g",1],r:["ku",1],o:["l",1],ö:{$:1,l:["r",0],b:0},u:["ha",1],e:["di",1],l:["u",1]},k:{c:{u:1,ü:{$:1,r:0},e:{t:1,w:1},i:1,r:1},r:{a:["t",1],e:1,i:1},n:{$:1,a:0}},g:{n:{u:["j",1],a:1,i:1},i:{$:1,e:["f",0]},ü:{$:3,l:0,n:1,f:1},a:{r:["t",1],t:{$:1,u:0}},e:{$:1,l:{$:0,r:1}},o:["al",1],u:{z:1,l:1,e:1},ö:3,ä:{$:3,r:0}},u:{a:{$:1,r:["f",0]},e:["n",1]},v:["i",{$:1,t:["u",0],s:["u",0],l:0}],m:{l:1,m:{a:["r",1],o:1},e:1,h:["e",4],a:["s",1],r:{o:1,u:1,a:1,i:1},u:{ä:4,a:1},i:{t:["i",1],e:1},y:1,o:{t:1,n:1,i:1}},f:{f:{o:1,i:1},u:{a:{$:1,t:0},r:1},p:{$:1,ö:{$:4,h:1},m:{ä:5,ü:0}},ö:3,o:1},z:{n:["ga",1],t:{e:1,ä:4,i:{s:1,l:1},a:{$:1,k:0},u:1,ü:["h",1]},r:{a:1,u:1},l:{i:1,o:1},i:["e",1],u:["re",1]},ß:{e:["li",4],a:["m",1],o:{r:3,l:1},i:1,ä:1},x:1},o:["kont",1],d:{n:{e:{$:3,g:{n:6,u:0},d:{$:2,i:6},t:{$:2,l:6},h:{e:5,t:0},b:{$:0,e:3,i:6},r:["t",0],n:{g:2,i:2},s:{e:0,u:0},f:["i",0],m:["h",6],ß:6},a:["ef",3],u:["es",3],r:2,l:2},a:["rr",2]},m:{u:{r:["nt",2],a:["r",{s:3,n:3}],z:1},a:["k",2],o:["v",1],i:["be",1],e:{$:2,h:{c:{l:1,n:1},e:0,t:0,o:["h",3]},d:{n:["i",0],r:6,a:0,e:{$:0,j:1},o:0,u:0,t:0,h:0,z:0},l:{b:0,l:["a",1],a:["s",0]},t:["s",0],n:{e:["j",1],o:0,n:0},r:{e:{d:1,g:4},t:0,u:["e",0],i:0,h:0},s:["i",0],c:0,u:["q",0],ß:["ro",4]},h:["a",3],r:["nte",1]},i:["se",-7],t:{k:{c:{$:1,u:["r",0],i:["h",0]},n:{a:1,e:1,i:1},r:{i:1,ä:1}},u:{a:{h:["c",1],r:{$:1,k:3,b:0}},e:["r",1]},m:{m:{$:1,i:["n",4],a:["s",0]},r:1,u:1,ö:1,o:["o",1],l:1},l:{l:{e:["s",1],ä:4},e:{k:1,p:["p",1],t:1,i:{$:4,p:1,z:1},s:1},o:{h:1,w:2},h:{ä:["z",1],e:1},i:["e",1],ä:{$:3,u:1},a:["nw",3]},e:{d:{n:1,i:1,e:1,m:["e",1]},f:{$:2,f:0},t:{$:3,i:1,s:{$:0,s:3},f:["a",1],ü:1,r:{a:1,o:1},h:1,l:{a:1,e:5},t:1,ö:0,e:["i",1],u:1,y:0,w:0,a:1,d:0,p:["u",1]},s:["s",2],r:{h:2,ö:2,r:2,e:{i:2,t:4,d:2,g:2},d:-8},h:{e:{$:2,t:4},c:2,i:["e",2]},z:2,g:{$:2,d:0,ö:4},n:{g:["u",1],e:["i",2],n:2},l:{l:2,i:["e",2],m:["m",3]},k:{$:2,c:{r:0,n:0},a:0},m:{m:2,r:2},b:{$:2,a:0,e:["g",0],i:5},u:{a:2,e:2}},h:{c:{a:{f:1,w:1},s:1},e:{$:3,r:1,g:["h",2],i:4},ü:1,o:1,u:1,ö:1},g:{$:1,n:["ri",4],a:["es",0],e:["l",{$:0,r:1,f:3}],ä:["pr",0],o:0},b:{e:{$:1,i:["g",0],u:0},i:{$:1,g:["r",3],e:4},o:1,u:1,ü:1,w:1},n:{u:["a",1],e:["di",1],n:{$:1,a:{$:0,k:4,n:4},i:{$:4,r:1}},h:{$:1,e:["z",0],a:["b",0]},r:1,i:["he",4],o:["t",1],ö:1},r:{e:{i:1,d:["r",1],u:["a",1],g:{$:1,a:0},t:1,m:["m",1],n:1,s:1},h:{a:["w",1],ü:{$:1,b:0},e:{$:1,k:0},ä:1},ö:1,r:1,a:["nb",1],ü:["p",1]},f:{u:["r",{$:3,g:0}],p:1,r:["ä",1],e:["i",1]},s:{b:{e:{$:2,n:0},i:2,u:2},e:{b:3,r:{$:3,t:-1,d:-1,o:0},t:{$:4,i:2,t:2,o:0},l:{$:3,e:5},d:2,n:{$:3,g:2},f:["p",3],s:3,g:{$:3,n:6,ö:5},u:3,m:{$:3,h:6},k:3,h:3,z:3,ß:6,p:["p",3]},m:{$:2,e:0},s:{$:1,i:["e",2],u:0},n:{h:2,n:2},r:{e:{i:2,t:2,d:2,g:2,ß:5},ö:2,h:2,r:2},g:{$:2,n:{$:0,i:5}},l:{$:2,e:4,u:["w",0]},k:2,h:{$:2,c:{ö:0,e:0,ä:0}},p:["p",2],f:2},ß:{a:{$:2,h:0},e:["i",{$:4,h:1,g:2,n:1}],ü:1,i:["e",{r:1,h:2}]},d:["wan",4],z:{t:{e:["n",1],ä:1,ü:1,i:1},n:{$:1,a:0},l:["i",4],r:["ü",1]},a:["tr",2],p:["p",1]},z:["at",{s:["s",3],l:3}],ß:{u:["m",1],e:["hli",3],o:["gr",2]},f:{e:["eri",3],o:["hnh",2]},x:["ode",2]};
-
+const _OPS = [[1,"",3,1],[0,"",2,0],[2,"",4,1],[3,"",5,1],[4,"",6,1],[5,"",7,1],[6,"",8,1],[7,"",9,1],[4,"er",5,1],[5,"o",6,1],[0,"n",1,1],[7,"z",8,1],[4,"omm",5,1],[8,"tr",9,1],[7,"gebaut",8,1],[3,"er",4,1]];
+const _RAW = {$:1,a:{m:["he",{$:0,c:1}],w:["t",2]},h:{a:["s",2],c:{a:["br",3],u:{r:["p",3],b:{r:3,e:3,h:3}},o:["h",2]}},b:{a:{g:{$:2,e:1},t:["ßs",2]},e:["i",{r:["h",3],l:["b",3]}],i:["hre",3]},g:{a:["rtr",2],n:{a:{r:{d:3,p:3},w:3},i:["g",3]},u:{z:["gs",2],r:["rt",2]},o:{z:["n",2],l:["f",2]}},n:{e:{h:{$:2,c:{e:1,o:1,ä:0,l:1,r:1,ü:5,k:1,d:1,n:1,f:1,t:1,b:1},e:{$:1,r:2,g:4,t:4,i:5},t:{a:0,u:0,o:0,ä:0},p:{o:0,y:1},i:1,o:{z:0,h:3},ö:0},l:{$:2,a:["f",1],h:{ö:0,o:1},u:0,l:{a:1,ä:5,i:1,ö:1},e:{s:1,l:1},o:["p",1],b:3,d:3,k:["n",3]},n:{$:2,o:["z",0],n:{i:3,o:0},e:{z:1,v:0,j:0},h:["c",0],g:0,ä:{$:0,l:4},i:{s:0,h:0},a:["m",1],m:0,u:["m",0],f:0},t:{$:2,u:{a:3,e:0,m:0,n:0,o:0},t:{$:1,e:0,ä:0,a:0},r:{e:3,a:1,ö:3,r:3},s:{$:1,h:4,m:4,s:3,t:4,n:4,i:2,e:5,d:7,g:4,v:4,l:4,f:4},k:{c:3,r:6},h:{ü:3,o:3,u:3},f:{u:3,p:3,ä:5,r:3,l:0},e:{d:3,t:3,r:13,p:0},n:{h:3,u:1,i:1},ß:{$:1,ö:0},l:{a:1,e:3,l:3},z:3,g:3,d:{$:1,ä:5},b:{u:3,e:3,o:3,ü:3},m:{$:3,h:2,a:1},p:{$:1,u:0,e:2},y:["z",1],o:{u:0,b:0,t:0,n:1,g:0},c:["a",1],ö:0,ü:0},d:{i:{$:0,o:2,r:1,z:2},l:["i",0],n:{$:2,i:0,u:1,a:5,ü:0,r:4,l:4,ä:5},a:{h:2,n:0},e:{r:0,j:0},r:["ö",0],o:["r",0],ö:0,u:0},r:{$:2,a:{w:1,f:1},u:{ä:0,a:1},h:{a:1,ö:0,i:1},o:{h:1,p:0},ä:{w:0,h:0},e:{h:4,t:4,v:4,l:4,n:4,g:4,d:0,m:4,k:0,s:1,r:4},i:["o",0]},u:{$:2,a:{b:14,t:1},s:1},g:{$:2,n:{e:0,i:1,a:1},e:{w:1,g:1,d:1,s:1},l:{$:1,o:0},o:{$:1,z:11,l:0,g:0},a:{l:1,r:1,w:1,h:1,m:1},ä:{$:4,w:2},u:{a:1,f:0},r:["o",1],ü:["z",4],g:1,ö:1},ß:{e:["i",5],o:["r",4],a:{m:3,r:0},ö:0,ä:2},m:{m:{a:2,i:2,e:2,u:2},e:{$:2,n:1},o:{n:2,t:2,i:2},h:{t:2,ö:0},r:2,a:{n:0,s:2,k:12,r:2},s:2,l:2,y:["n",2],i:2,t:0,g:2},f:{u:["t",0],p:2,l:0,f:{i:2,o:2},r:{ä:2,ü:5,a:2},e:2,a:["r",2],ö:4,ü:2},s:{a:{$:0,g:2},s:["i",3],i:{e:0,r:0},e:["h",0],ö:{$:2,b:0},ü:0,o:["l",2],r:{u:2,e:0}},k:{c:{e:2,u:2,ü:2,i:2},n:{$:2,u:1},e:["h",2],i:2,r:{$:2,u:0,ü:0}},i:{r:["o",0],e:2,g:{$:0,n:1},d:{a:2,ö:0},p:{$:0,i:3},m:{$:0,a:1},h:0,a:{$:2,l:0}},z:{$:2,n:["ü",1],t:{a:0,ä:5},s:1},b:{a:{h:3,t:0},e:{g:6,r:2,w:0},u:["ä",2],o:["r",0],i:["e",5],l:{i:0,e:7},ü:2},e:["s",0],w:{ö:0,e:2},v:{i:{$:2,l:0},r:["u",0],a:["l",0]},p:{p:["o",2],o:["k",2]},c:["n",0],x:{o:["d",2],e:{$:2,h:0},i:["f",2]}},r:{e:{$:0,t:{l:1,ü:5},d:{e:3,l:3,ä:5},f:["o",1],k:["m",1],h:["t",1],s:{u:6,n:1},p:["y",1],ß:["u",4],b:["l",1],c:1},r:0},a:["tpl",2],h:["lo",3],n:["a",{w:["e",3],g:3}],l:["e",{$:0,i:1,z:["n",1],f:["i",3],m:["a",1]}],y:["se",0]},r:{e:{n:{e:{t:2,g:2,s:2,b:2,f:2,r:2,m:2,d:2,j:0},r:["e",2],i:["e",2],n:["ä",5],ü:2,ö:2},s:{s:["i",4],u:["ä",5],e:["i",2],o:2,ö:["i",2]},i:["re",2],h:{c:{s:2,i:2,ü:5,l:0},o:["h",3],ü:2,ä:3},d:{l:{$:2,ä:5},n:{r:4,e:2},e:{i:2,j:0},ä:["r",4],m:2},v:["i",{$:2,l:1}],t:{g:2,n:{n:2,a:2,e:2},r:{e:2,h:2,ö:5},e:{t:2,n:2,d:2},z:2,m:["h",2],f:2,l:{e:2,l:2,h:2},u:["a",2],k:2,ü:4,s:{m:4,h:4,g:4,s:2},ä:{v:4,p:2}},u:["e",{h:2,n:2}],r:{e:{n:4,t:4,g:4,w:2},a:2,ä:2},b:["el",0],g:["i",{l:2,g:2,d:2,s:2,r:2,t:2,b:2,h:2,ß:2,f:2,m:2}],m:{i:["t",2],r:["a",2],a:["s",2],ü:["t",4]},l:{l:{e:2,o:2},a:{$:2,h:1},i:["b",2],b:3,ä:4},ß:{o:{$:2,r:4},ä:2}},u:["z",0],o:["rl",2]},s:{t:{h:{$:0,g:1},r:{$:0,ä:1,o:{r:1,n:1}},o:0,n:0,t:0,i:{e:["h",0],z:0},c:["i",0],k:0,a:0,l:0,s:0,u:0,e:{$:0,t:1},p:0,m:0,f:0,d:0,ä:["r",0]},u:{r:["vi",2],a:{b:0,h:["n",3],g:0},m:["h",2]},n:{o:{r:0,t:0,s:0,l:0,n:0,d:0,e:0,x:0},e:{$:0,t:1,s:["n",1],b:["i",6],g:["i",1],m:{a:2,e:1},r:["e",3],c:1,l:["l",2],n:3},i:{$:0,k:1},a:{$:0,e:1},r:0,n:0,h:0,l:0},a:{l:["il",0],m:["li",0],e:["or",0],k:0,n:{$:0,o:1},r:["me",0],p:0},e:{$:2,r:{e:{t:4,ß:6,v:4,l:4,d:0,n:4,m:4,h:4,g:4,u:4},u:1,h:["i",1],t:1,n:0},d:{i:1,n:["r",4],o:{$:0,t:2},e:["j",0],u:0},k:["a",1],t:{a:["g",0],s:{h:6,g:4},y:0},l:{l:["i",1],p:1,b:3,r:1,u:1,d:3,k:1},h:{c:["l",0],o:["h",3]},g:{u:["a",0],e:["r",0],r:{$:0,e:2}},b:{r:0,e:1},n:{e:["j",0],o:1,g:1,n:1,a:1,y:1},s:{s:["i",3],o:["m",1],y:1},i:{$:1,e:2,n:0},u:{q:1,l:1},m:{r:["e",1],a:["j",1],i:["g",0]},c:1,p:1,e:0,o:1,y:1},d:{l:0,n:{a:0,u:0},e:0,r:{$:0,a:["d",1],i:1},i:{$:0,a:1},a:0,y:0,o:0},h:{$:0,c:{e:["s",1],a:{$:1,b:0},l:1},o:1},s:{u:["m",2],o:["l",3]},k:{$:0,c:["ri",1],r:["o",1],o:1},l:{$:0,e:["nf",1],a:{m:{$:1,a:2},h:1},l:{a:["f",1],i:1},i:["we",1],y:1,u:["p",1]},m:{m:0,u:0,o:0,a:{$:0,d:["a",1]},e:0,l:0,r:{$:0,o:["w",1]},i:0},r:{$:0,e:{s:["n",1],ß:["n",1]},u:{$:1,e:0},a:["i",1]},g:{$:0,n:{i:["d",1],u:{$:1,w:0},ä:1},e:["w",1],i:["rd",1],d:1},f:0,b:{e:["i",0],o:0,u:0,i:0,r:0},v:0,o:{i:["ud",0],n:["i",0],k:["i",0],t:{u:0,t:0,o:0}},p:{o:{t:0,k:0},p:0,y:0},y:["b",0]},l:{a:["nkm",2],e:{b:{a:["t",2],i:{$:2,b:1}},i:["f",3]},l:["nfa",3]},e:{l:{a:{m:{$:0,n:1},r:{$:0,i:1},n:0,w:0,u:0,k:0,i:0,e:0,t:0,s:0,b:0,g:0},l:{e:{r:0,i:0,n:0,m:0},a:["t",0],ä:4,o:{v:0,s:0}},e:{$:0,i:["f",4],e:1,f:3},h:{a:0,ü:["f",0],ä:0,e:["f",0]},b:["i",2],d:["e",2],i:{e:{h:0,t:0},b:0,t:0},k:["un",2],g:["o",2],f:2,m:2},r:{a:{b:0,p:0,l:0,t:0,e:["l",0]},h:{e:["w",0],a:0,ü:0,o:0},e:{$:0,t:{f:3,l:2,n:3,i:3,h:3,z:1,ä:3},h:{$:3,w:1,ö:9,ä:0},d:1,g:{$:3,a:0},v:3,ß:{$:1,ö:5},l:3,n:{$:3,n:0},m:3,e:["b",1],r:{$:3,h:1},b:["o",1]},u:["e",0],t:["t",2],ä:{n:0,l:0,t:0,d:0},ö:0,r:["i",0]},n:{r:["e",{b:0,k:0,t:0,d:0}],o:{t:["n",0],m:["r",0],r:["h",0],f:["e",0]},n:{i:["s",0],e:["k",0],ö:0},i:{m:["a",0],e:{$:0,l:1}},a:{m:0,t:0,g:["r",0]},e:{g:0,h:0,b:["r",0],t:0,m:0,d:0,s:0,r:["h",0],f:0,n:6,i:["d",0]},u:["ra",0],ü:0,ö:["h",0],l:["ze",0]},d:{n:{e:{$:0,k:4,l:4,z:4,m:4,r:4,w:1,d:3},r:3,a:{l:0,t:0,w:0,r:0},u:{f:0,h:0},ä:{$:4,l:1},ü:{r:4,t:4},i:["w",0],l:3,o:["m",0]},l:["bi",0],e:["li",0],i:{o:0,z:0},r:{e:["f",0],o:["m",0]},a:["gr",0],o:["t",0]},h:{c:{s:{i:0,l:0,t:0,u:0},i:0,a:["f",0],u:{$:0,s:1},n:["ö",0],ü:{$:4,k:1}},t:["er",0],e:{t:3,g:3,w:0,i:["z",4]},o:{r:0,h:2}},t:{$:2,a:{$:1,r:["a",0],k:0,n:{$:0,a:1},v:0,a:0},k:{u:0,n:["u",0],r:{ä:5,a:0},a:0,e:0,i:0},e:{n:["d",0],i:0,r:{$:1,k:0},b:1,k:0,l:3,g:3,p:1},ä:{$:0,r:["r",3]},t:{$:1,i:{n:0,r:0},e:["b",0],a:["h",3]},h:["c",{i:1,ä:5,e:0,ü:1,ö:4}],n:{n:{$:0,ö:2},e:0,a:{$:0,d:1,i:1,t:1},o:{m:1,z:0},i:1},s:{$:3,ä:1,i:1,ü:1,e:{$:4,b:2,f:0,r:1},r:["e",1],b:{$:0,e:1},n:{$:0,i:3,ü:5},d:6,s:{$:2,u:0},u:{$:0,r:1},a:1,o:0,k:["r",1],p:0},r:{e:["w",0],ä:["h",1],i:["w",0],o:{$:0,f:1},a:{$:1,b:0}},o:{$:1,r:0},ß:{$:1,a:["f",3],u:["m",3]},m:{h:["ü",0],a:{$:1,s:0}},z:["r",{$:1,ü:2}],l:{e:{m:4,f:4},a:0,ä:4},g:["in",0],d:{$:1,ä:4},f:{ä:{$:4,h:0},a:0,i:0,n:5,l:1,e:["h",0]},p:{$:0,p:2},u:{$:1,l:0,e:{r:2,h:3},a:{$:2,b:0,l:0},t:0},c:1,b:{a:0,m:0},i:{$:1,e:["w",0],d:["e",0],z:0},x:0,ü:1,y:1,ö:1},b:{e:{i:["r",0],l:0},ä:3},i:["e",0],s:{s:{i:{$:2,r:0,e:3,w:0},ü:4,u:0,e:["z",0]},a:["g",0],r:["ku",0],o:["l",0],ö:{$:0,l:["r",1],b:1},u:["ha",0],e:["di",0],l:["u",0]},k:{c:{u:0,ü:{$:0,r:1},e:{t:0,w:0},i:0,r:0},r:{a:["t",0],e:0,i:0},n:{$:0,a:1}},g:{n:{u:["j",0],a:0,i:0},i:{$:0,e:["f",1]},ü:{$:3,l:1,n:0,f:0},a:{r:["t",0],t:{$:0,u:1}},e:{$:0,l:{$:1,r:0}},o:["al",0],u:{z:0,l:0,e:0},ö:3,ä:{$:3,r:1}},u:{a:{$:0,r:["f",1]},e:["n",0]},v:["i",{$:0,t:["u",1],s:["u",1],l:1}],m:{l:0,m:{a:["r",0],o:0},e:0,h:["e",4],a:["s",0],r:{o:0,u:0,a:0,i:0},u:{ä:4,a:0},i:{t:["i",0],e:0},y:0,o:{t:0,n:0,i:0}},f:{f:{o:0,i:0},u:{a:{$:0,t:1},r:0},p:{$:0,ö:{$:4,h:0},m:{ä:5,ü:1}},ö:3,o:0},z:{n:["ga",0],t:{e:0,ä:4,i:{s:0,l:0},a:{$:0,k:1},u:0,ü:["h",0]},r:{a:0,u:0},l:{i:0,o:0},i:["e",0],u:["re",0]},ß:{e:["li",4],a:["m",0],o:{r:3,l:0},i:0,ä:0},x:0},o:["kont",0],d:{n:{e:{$:3,g:{n:6,u:1},d:{$:2,i:6},t:{$:2,l:6},h:{e:5,t:1},b:{$:1,e:3,i:6},r:["t",1],n:{g:2,i:2},s:{e:1,u:1},f:["i",1],m:["h",6],ß:6},a:["ef",3],u:["es",3],r:2,l:2},a:["rr",2]},m:{u:{r:["nt",2],a:["r",{s:3,n:3}],z:0},a:["k",2],o:["v",0],i:["be",0],e:{$:2,h:{c:{l:0,n:0},e:1,t:1,o:["h",3]},d:{n:["i",1],r:6,a:1,e:{$:1,j:0},o:1,u:1,t:1,h:1,z:1},l:{b:1,l:["a",0],a:["s",1]},t:["s",1],n:{e:["j",0],o:1,n:1},r:{e:{d:0,g:4},t:1,u:["e",1],i:1,h:1},s:["i",1],c:1,u:["q",1],ß:["ro",4]},h:["a",3],r:["nte",0]},i:["se",10],t:{k:{c:{$:0,u:["r",1],i:["h",1]},n:{a:0,e:0,i:0},r:{i:0,ä:0}},u:{a:{h:["c",0],r:{$:0,k:3,b:1}},e:["r",0]},m:{m:{$:0,i:["n",4],a:["s",1]},r:0,u:0,ö:0,o:["o",0],l:0},l:{l:{e:["s",0],ä:4},e:{k:0,p:["p",0],t:0,i:{$:4,p:0,z:0},s:0},o:{h:0,w:2},h:{ä:["z",0],e:0},i:["e",0],ä:{$:3,u:0},a:["nw",3]},e:{d:{n:0,i:0,e:0,m:["e",0]},f:{$:2,f:1},t:{$:3,i:0,s:{$:1,s:3},f:["a",0],ü:0,r:{a:0,o:0},h:0,l:{a:0,e:5},t:0,ö:1,e:["i",0],u:0,y:1,w:1,a:0,d:1,p:["u",0]},s:["s",2],r:{h:2,ö:2,r:2,e:{i:2,t:4,d:2,g:2},d:15},h:{e:{$:2,t:4},c:2,i:["e",2]},z:2,g:{$:2,d:1,ö:4},n:{g:["u",0],e:["i",2],n:2},l:{l:2,i:["e",2],m:["m",3]},k:{$:2,c:{r:1,n:1},a:1},m:{m:2,r:2},b:{$:2,a:1,e:["g",1],i:5},u:{a:2,e:2}},h:{c:{a:{f:0,w:0},s:0},e:{$:3,r:0,g:["h",2],i:4},ü:0,o:0,u:0,ö:0},g:{$:0,n:["ri",4],a:["es",1],e:["l",{$:1,r:0,f:3}],ä:["pr",1],o:1},b:{e:{$:0,i:["g",1],u:1},i:{$:0,g:["r",3],e:4},o:0,u:0,ü:0,w:0},n:{u:["a",0],e:["di",0],n:{$:0,a:{$:1,k:4,n:4},i:{$:4,r:0}},h:{$:0,e:["z",1],a:["b",1]},r:0,i:["he",4],o:["t",0],ö:0},r:{e:{i:0,d:["r",0],u:["a",0],g:{$:0,a:1},t:0,m:["m",0],n:0,s:0},h:{a:["w",0],ü:{$:0,b:1},e:{$:0,k:1},ä:0},ö:0,r:0,a:["nb",0],ü:["p",0]},f:{u:["r",{$:3,g:1}],p:0,r:["ä",0],e:["i",0]},s:{b:{e:{$:2,n:1},i:2,u:2},e:{b:3,r:{$:3,t:8,d:8,o:1},t:{$:4,i:2,t:2,o:1},l:{$:3,e:5},d:2,n:{$:3,g:2},f:["p",3],s:3,g:{$:3,n:6,ö:5},u:3,m:{$:3,h:6},k:3,h:3,z:3,ß:6,p:["p",3]},m:{$:2,e:1},s:{$:0,i:["e",2],u:1},n:{h:2,n:2},r:{e:{i:2,t:2,d:2,g:2,ß:5},ö:2,h:2,r:2},g:{$:2,n:{$:1,i:5}},l:{$:2,e:4,u:["w",1]},k:2,h:{$:2,c:{ö:1,e:1,ä:1}},p:["p",2],f:2},ß:{a:{$:2,h:1},e:["i",{$:4,h:0,g:2,n:0}],ü:0,i:["e",{r:0,h:2}]},d:["wan",4],z:{t:{e:["n",0],ä:0,ü:0,i:0},n:{$:0,a:1},l:["i",4],r:["ü",0]},a:["tr",2],p:["p",0]},z:["at",{s:["s",3],l:3}],ß:{u:["m",0],e:["hli",3],o:["gr",2]},f:{e:["eri",3],o:["hnh",2]},x:["ode",2]};
 const _EXC = Object.assign(Object.create(null), {ält:"alt",jung:"jüng",hätte:"ha",müss:"mu",stärker:"stark",befinde:"bef",steigend:"steig",tiefer:"tief",bestehend:"best",leben:"leb",lebend:"leb",länder:"land",gegeben:"gib",konnt:"könn",gegründe:"gründe",enthalten:"enth",geschrieben:"schr",zunehmend:"zun",wäre:"sein",überzeugend:"überzeug",bezeichnet:"bezeichne",kinder:"kind",gesprochen:"sprach",erschein:"ersch",größte:"gr"});
-
-const _MSL = 2;
-
-const _MCSL = null;
-
 const _MAX_CODE = 252;
-
 const _SHIFT = 6;
-
-function _canBridge(add) { return 0; }
-
-function _linkNode(raw, msl, mcsl, dag, memo) {
-  if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === "number") {
-    const idx = raw[0];
-    let n = memo[idx];
-    if (n === undefined) memo[idx] = n = _linkNode(dag[idx], msl, mcsl, dag, memo);
-    return n;
-  }
-  let op = raw;
-  if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) op = raw.$;
-  let n = 999999, cut = 0, add = "", br = 0;
-  if (typeof op === "number") {
-    if (op >= 0) {
-      n = op + msl; cut = op; add = ""; br = 1;
-    } else {
-      const o = _OPS[-1 - op];
-      cut = o[0]; add = o[1];
-      n = mcsl !== null ? (add ? Math.max(cut + 1, cut + mcsl) : Math.max(cut + 1, cut + msl)) : Math.max(cut + 1, cut + msl - add.length);
-      br = _canBridge(add);
-    }
-  }
-  const c = Object.create(null);
-  const node = { c, n, cut, add, br };
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return node;
-  for (const k in raw) {
-    if (k === "$") continue;
-    let v = raw[k];
-    let child;
-    if (Array.isArray(v) && v.length === 2 && typeof v[0] === "string") {
-      const pfx = v[0];
-      child = _linkNode(v[1], msl, mcsl, dag, memo);
-      for (let j = 0; j < pfx.length; j++) {
-        const midC = Object.create(null);
-        midC[pfx[j]] = child;
-        child = { c: midC, n: 999999, cut: 0, add: "", br: 0 };
-      }
-    } else {
-      child = _linkNode(v, msl, mcsl, dag, memo);
-    }
-    node.c[k] = child;
-  }
-  return node;
+const _CID = new Uint8Array(_MAX_CODE + 1);
+let _nextCid = 1;
+function _linkNode(raw, dag, memo) {
+if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === "number") {
+const idx = raw[0];
+let n = memo[idx];
+if (n === undefined) memo[idx] = n = _linkNode(dag[idx], dag, memo);
+return n;
 }
-
-const _ROOT = _linkNode(_RAW, _MSL, _MCSL, [], {});
-
+let op = raw;
+if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) op = raw.$;
+let n = 999999, cut = 0, add = "", br = 0;
+if (typeof op === "number") {
+const o = _OPS[op];
+cut = o[0]; add = o[1]; n = o[2]; br = o[3];
+}
+const c = Object.create(null);
+const node = { c, n, cut, add, br };
+if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return node;
+for (const k in raw) {
+if (k === "$") continue;
+let v = raw[k];
+let child;
+if (Array.isArray(v) && v.length === 2 && typeof v[0] === "string") {
+const pfx = v[0];
+child = _linkNode(v[1], dag, memo);
+for (let j = 0; j < pfx.length; j++) {
+const midC = Object.create(null);
+midC[pfx[j]] = child;
+child = { c: midC, n: 999999, cut: 0, add: "", br: 0 };
+}
+} else {
+child = _linkNode(v, dag, memo);
+}
+node.c[k] = child;
+}
+return node;
+}
+const _ROOT = _linkNode(_RAW, [], {});
 const _STATES = [];
 const _NODE_TO_ID = new Map();
 function _assign(node) {
-  let id = _NODE_TO_ID.get(node);
-  if (id !== undefined) return id;
-  id = _STATES.length;
-  _NODE_TO_ID.set(node, id);
-  _STATES.push(node);
-  for (const ch in node.c) _assign(node.c[ch]);
-  return id;
+let id = _NODE_TO_ID.get(node);
+if (id !== undefined) return id;
+id = _STATES.length;
+_NODE_TO_ID.set(node, id);
+_STATES.push(node);
+for (const ch in node.c) _assign(node.c[ch]);
+return id;
 }
 _assign(_ROOT);
-
 const _NUM_STATES = _STATES.length;
-const _CID = new Uint8Array(_MAX_CODE + 1);
-let _nextCid = 1;
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  for (const ch in node.c) {
-    const code = ch.charCodeAt(0);
-    if (code <= _MAX_CODE && _CID[code] === 0) {
-      _CID[code] = _nextCid++;
-    }
-  }
+const node = _STATES[s];
+for (const ch in node.c) {
+const code = ch.charCodeAt(0);
+if (code <= _MAX_CODE && _CID[code] === 0) {
+_CID[code] = _nextCid++;
 }
-
+}
+}
 const _OP_MAP = new Map();
 const _OP_CUT_LIST = [];
 const _OP_ADD_LIST = [];
 const _OP_BR_LIST = [];
-
 function _getOp(cut, add, br) {
-  const k = cut + ":" + add + ":" + br;
-  let idx = _OP_MAP.get(k);
-  if (idx === undefined) {
-    idx = _OP_CUT_LIST.length;
-    _OP_MAP.set(k, idx);
-    _OP_CUT_LIST.push(cut);
-    _OP_ADD_LIST.push(add);
-    _OP_BR_LIST.push(br);
-  }
-  return idx;
+const k = cut + ":" + add + ":" + br;
+let idx = _OP_MAP.get(k);
+if (idx === undefined) {
+idx = _OP_CUT_LIST.length;
+_OP_MAP.set(k, idx);
+_OP_CUT_LIST.push(cut);
+_OP_ADD_LIST.push(add);
+_OP_BR_LIST.push(br);
 }
-
+return idx;
+}
 const _NEXT = new Int32Array(_NUM_STATES << _SHIFT);
 const _NEED = new Uint8Array(_NUM_STATES);
 const _OP = new Int32Array(_NUM_STATES);
-
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  if (node.n < 255) {
-    _NEED[s] = node.n;
-    _OP[s] = _getOp(node.cut, node.add, node.br);
-  } else {
-    _NEED[s] = 255;
-    _OP[s] = -1;
-  }
+const node = _STATES[s];
+if (node.n < 255) {
+_NEED[s] = node.n;
+_OP[s] = _getOp(node.cut, node.add, node.br);
+} else {
+_NEED[s] = 255;
+_OP[s] = -1;
 }
-
+}
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  const base = s << _SHIFT;
-  for (const ch in node.c) {
-    const code = ch.charCodeAt(0);
-    const cid = code <= _MAX_CODE ? _CID[code] : 0;
-    if (cid === 0) continue;
-    const child = node.c[ch];
-    const childId = _NODE_TO_ID.get(child);
-    let hasKids = false;
-    for (const _ in child.c) { hasKids = true; break; }
-    if (hasKids) {
-      _NEXT[base | cid] = childId;
-    } else {
-      _NEXT[base | cid] = ~childId;
-    }
-  }
+const node = _STATES[s];
+const base = s << _SHIFT;
+for (const ch in node.c) {
+const code = ch.charCodeAt(0);
+const cid = code <= _MAX_CODE ? _CID[code] : 0;
+if (cid === 0) continue;
+const child = node.c[ch];
+const childId = _NODE_TO_ID.get(child);
+let hasKids = false;
+for (const _ in child.c) { hasKids = true; break; }
+if (hasKids) {
+_NEXT[base | cid] = childId;
+} else {
+_NEXT[base | cid] = ~childId;
 }
-
+}
+}
 const _OP_CUT = new Int32Array(_OP_CUT_LIST);
 const _OP_ADD = _OP_ADD_LIST;
 const _OP_BR = new Uint8Array(_OP_BR_LIST);
-
 function _stemWord(word) {
 if (!word) return "";
+// normalize
 let w = word.toLowerCase();
+// lookup
 const exc = _EXC[w];
 if (typeof exc === "string") return exc;
-if (w.length < 2) return w;
+// prefix
+// suffix
 const wLen = w.length;
 let bestOp = -1;
 if (_NEED[0] <= wLen) bestOp = _OP[0];
@@ -177,13 +153,16 @@ break;
 state = nxt;
 if (_NEED[state] <= wLen) bestOp = _OP[state];
 }
+// bridge
 if (bestOp >= 0) {
 const cut = _OP_CUT[bestOp];
 const add = _OP_ADD[bestOp];
 if (cut > 0 || add.length > 0) {
 w = (cut > 0 ? w.slice(0, wLen - cut) : w) + add;
+if (_OP_BR[bestOp] === 1) {
 const excTrie = _EXC[w];
 if (typeof excTrie === "string") return excTrie;
+}
 }
 }
 return w;
@@ -285,4 +264,5 @@ Stemmer.stemWord = stemWord;
 Stemmer.stemWords = stemWords;
 Stemmer.clearCache = clearCache;
 export { Stemmer as GermanStemmer };
+export const MODEL_INFO = {name:"general_xxs-balanced",language:"de",language_name:"German",mode:"stem",size:"",variant:"",version:null,created_at:"2026-12-08T14:03:31.898659+00:00",vocabulary_size:291153,unique_exceptions:25,precision:0.9506,recall:0.8449,f1:0.8946};
 export default Stemmer;

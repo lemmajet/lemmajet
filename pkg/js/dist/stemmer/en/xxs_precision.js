@@ -9,155 +9,132 @@
 ============================================================================
 */
 
-const _OPS = [[3,"e"],[4,"y"]];
-
-const _RAW = {$:0,n:{e:{m:2,v:["i",2]},a:["m",{h:["c",2],s:2}]},g:["in",{$:3,n:{e:0,n:4},t:["t",4],b:["b",4],r:{r:4,i:-1,t:0},d:["d",4],h:["t",0],y:{n:4,l:4,f:4,r:4},m:["m",4],c:{$:-1,u:3},g:{a:-1,g:4},p:{p:4,e:0},u:-1,f:0,j:0}],r:["ghe",2],t:["es",{l:3,d:3,t:{$:3,t:4},s:2,i:{$:-2,l:4},g:["n",3],w:["o",3],h:3,k:3}],e:{d:["lu",1],n:["do",2],l:["mb",1],c:["odu",1],v:{i:["e",1],o:["m",1]},z:["li",1],k:["ma",2],m:["ca",3]},s:{$:1,u:0,e:{s:{u:{$:2,o:1},s:2},d:["lu",2],i:{$:3,c:["e",0],k:["o",1]},l:{b:["m",2],l:0},h:2,x:2,o:2},g:["in",{$:0,r:1}],n:["mo",0],i:0,a:{i:0,l:0,m:["ha",0],w:0},d:["mon",0],s:0,c:["i",{t:{s:0,e:0},n:0,p:["m",0]}],r:["m",0],b:["c",0],o:{l:0,a:0},w:["ne",0]},d:{e:{$:2,n:{i:["l",1],g:0,n:3},s:{a:1,u:["o",1],i:1,o:1,p:1},t:{a:{i:1,c:1,u:1,m:1},c:["e",0],t:3,i:{d:0,r:0,n:1}},b:{b:3,r:["u",0]},r:{r:3,u:{$:1,o:0},i:{$:1,a:0},e:["v",0],a:["c",1],f:0,d:0},d:{d:3,a:["e",0]},l:{b:{a:1,u:1},l:["e",3],p:1,t:["i",1]},g:{$:1,n:2,g:3,r:["e",2]},v:{e:1,a:1},m:{a:{$:1,e:2},m:3},i:{$:3,r:["f",0]},u:1,c:{$:1,n:["i",2]},z:["ri",1],e:0,p:{p:3,a:1},k:["i",1]},i:["pa",2],o:["to",3]},y:{l:{e:["k",1],p:["p",1]},r:{a:{r:["o",1],d:1},t:1,g:1,r:{$:1,e:0}},n:["pa",1],a:["p",1],t:{i:{s:["n",1],r:["o",1],t:["n",1]},s:["a",1],e:["i",1]},c:["n",1],g:["r",1],f:{$:1,f:0},s:["a",1]}};
-
+const _OPS = [[1,"",3,1],[0,"",2,0],[3,"",5,1],[2,"",4,1],[4,"",6,1],[3,"e",4,1],[4,"y",5,1]];
+const _RAW = {$:1,n:{e:{m:3,v:["i",3]},a:["m",{h:["c",3],s:3}]},g:["in",{$:2,n:{e:1,n:4},t:["t",4],b:["b",4],r:{r:4,i:5,t:1},d:["d",4],h:["t",1],y:{n:4,l:4,f:4,r:4},m:["m",4],c:{$:5,u:2},g:{a:5,g:4},p:{p:4,e:1},u:5,f:1,j:1}],r:["ghe",3],t:["es",{l:2,d:2,t:{$:2,t:4},s:3,i:{$:6,l:4},g:["n",2],w:["o",2],h:2,k:2}],e:{d:["lu",0],n:["do",3],l:["mb",0],c:["odu",0],v:{i:["e",0],o:["m",0]},z:["li",0],k:["ma",3],m:["ca",2]},s:{$:0,u:1,e:{s:{u:{$:3,o:0},s:3},d:["lu",3],i:{$:2,c:["e",1],k:["o",0]},l:{b:["m",3],l:1},h:3,x:3,o:3},g:["in",{$:1,r:0}],n:["mo",1],i:1,a:{i:1,l:1,m:["ha",1],w:1},d:["mon",1],s:1,c:["i",{t:{s:1,e:1},n:1,p:["m",1]}],r:["m",1],b:["c",1],o:{l:1,a:1},w:["ne",1]},d:{e:{$:3,n:{i:["l",0],g:1,n:2},s:{a:0,u:["o",0],i:0,o:0,p:0},t:{a:{i:0,c:0,u:0,m:0},c:["e",1],t:2,i:{d:1,r:1,n:0}},b:{b:2,r:["u",1]},r:{r:2,u:{$:0,o:1},i:{$:0,a:1},e:["v",1],a:["c",0],f:1,d:1},d:{d:2,a:["e",1]},l:{b:{a:0,u:0},l:["e",2],p:0,t:["i",0]},g:{$:0,n:3,g:2,r:["e",3]},v:{e:0,a:0},m:{a:{$:0,e:3},m:2},i:{$:2,r:["f",1]},u:0,c:{$:0,n:["i",3]},z:["ri",0],e:1,p:{p:2,a:0},k:["i",0]},i:["pa",3],o:["to",2]},y:{l:{e:["k",0],p:["p",0]},r:{a:{r:["o",0],d:0},t:0,g:0,r:{$:0,e:1}},n:["pa",0],a:["p",0],t:{i:{s:["n",0],r:["o",0],t:["n",0]},s:["a",0],e:["i",0]},c:["n",0],g:["r",0],f:{$:0,f:1},s:["a",0]}};
 const _EXC = Object.assign(Object.create(null), {your:"you",give:"giv",share:"shar",their:"they",study:"stud",our:"we",rule:"rul",drive:"driv",provide:"provid",date:"dat",file:"fil",have:"ha",score:"scor",vote:"vot",complet:"complete",was:"be",trade:"trad",arriv:"arrive",men:"man",produce:"produc",range:"rang",smile:"smil",his:"he",serve:"serv",relat:"relate"});
-
-const _MSL = 2;
-
-const _MCSL = null;
-
 const _MAX_CODE = 122;
-
 const _SHIFT = 6;
-
-function _canBridge(add) { return 0; }
-
-function _linkNode(raw, msl, mcsl, dag, memo) {
-  if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === "number") {
-    const idx = raw[0];
-    let n = memo[idx];
-    if (n === undefined) memo[idx] = n = _linkNode(dag[idx], msl, mcsl, dag, memo);
-    return n;
-  }
-  let op = raw;
-  if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) op = raw.$;
-  let n = 999999, cut = 0, add = "", br = 0;
-  if (typeof op === "number") {
-    if (op >= 0) {
-      n = op + msl; cut = op; add = ""; br = 1;
-    } else {
-      const o = _OPS[-1 - op];
-      cut = o[0]; add = o[1];
-      n = mcsl !== null ? (add ? Math.max(cut + 1, cut + mcsl) : Math.max(cut + 1, cut + msl)) : Math.max(cut + 1, cut + msl - add.length);
-      br = _canBridge(add);
-    }
-  }
-  const c = Object.create(null);
-  const node = { c, n, cut, add, br };
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return node;
-  for (const k in raw) {
-    if (k === "$") continue;
-    let v = raw[k];
-    let child;
-    if (Array.isArray(v) && v.length === 2 && typeof v[0] === "string") {
-      const pfx = v[0];
-      child = _linkNode(v[1], msl, mcsl, dag, memo);
-      for (let j = 0; j < pfx.length; j++) {
-        const midC = Object.create(null);
-        midC[pfx[j]] = child;
-        child = { c: midC, n: 999999, cut: 0, add: "", br: 0 };
-      }
-    } else {
-      child = _linkNode(v, msl, mcsl, dag, memo);
-    }
-    node.c[k] = child;
-  }
-  return node;
+const _CID = new Uint8Array(_MAX_CODE + 1);
+let _nextCid = 1;
+function _linkNode(raw, dag, memo) {
+if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === "number") {
+const idx = raw[0];
+let n = memo[idx];
+if (n === undefined) memo[idx] = n = _linkNode(dag[idx], dag, memo);
+return n;
 }
-
-const _ROOT = _linkNode(_RAW, _MSL, _MCSL, [], {});
-
+let op = raw;
+if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) op = raw.$;
+let n = 999999, cut = 0, add = "", br = 0;
+if (typeof op === "number") {
+const o = _OPS[op];
+cut = o[0]; add = o[1]; n = o[2]; br = o[3];
+}
+const c = Object.create(null);
+const node = { c, n, cut, add, br };
+if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return node;
+for (const k in raw) {
+if (k === "$") continue;
+let v = raw[k];
+let child;
+if (Array.isArray(v) && v.length === 2 && typeof v[0] === "string") {
+const pfx = v[0];
+child = _linkNode(v[1], dag, memo);
+for (let j = 0; j < pfx.length; j++) {
+const midC = Object.create(null);
+midC[pfx[j]] = child;
+child = { c: midC, n: 999999, cut: 0, add: "", br: 0 };
+}
+} else {
+child = _linkNode(v, dag, memo);
+}
+node.c[k] = child;
+}
+return node;
+}
+const _ROOT = _linkNode(_RAW, [], {});
 const _STATES = [];
 const _NODE_TO_ID = new Map();
 function _assign(node) {
-  let id = _NODE_TO_ID.get(node);
-  if (id !== undefined) return id;
-  id = _STATES.length;
-  _NODE_TO_ID.set(node, id);
-  _STATES.push(node);
-  for (const ch in node.c) _assign(node.c[ch]);
-  return id;
+let id = _NODE_TO_ID.get(node);
+if (id !== undefined) return id;
+id = _STATES.length;
+_NODE_TO_ID.set(node, id);
+_STATES.push(node);
+for (const ch in node.c) _assign(node.c[ch]);
+return id;
 }
 _assign(_ROOT);
-
 const _NUM_STATES = _STATES.length;
-const _CID = new Uint8Array(_MAX_CODE + 1);
-let _nextCid = 1;
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  for (const ch in node.c) {
-    const code = ch.charCodeAt(0);
-    if (code <= _MAX_CODE && _CID[code] === 0) {
-      _CID[code] = _nextCid++;
-    }
-  }
+const node = _STATES[s];
+for (const ch in node.c) {
+const code = ch.charCodeAt(0);
+if (code <= _MAX_CODE && _CID[code] === 0) {
+_CID[code] = _nextCid++;
 }
-
+}
+}
 const _OP_MAP = new Map();
 const _OP_CUT_LIST = [];
 const _OP_ADD_LIST = [];
 const _OP_BR_LIST = [];
-
 function _getOp(cut, add, br) {
-  const k = cut + ":" + add + ":" + br;
-  let idx = _OP_MAP.get(k);
-  if (idx === undefined) {
-    idx = _OP_CUT_LIST.length;
-    _OP_MAP.set(k, idx);
-    _OP_CUT_LIST.push(cut);
-    _OP_ADD_LIST.push(add);
-    _OP_BR_LIST.push(br);
-  }
-  return idx;
+const k = cut + ":" + add + ":" + br;
+let idx = _OP_MAP.get(k);
+if (idx === undefined) {
+idx = _OP_CUT_LIST.length;
+_OP_MAP.set(k, idx);
+_OP_CUT_LIST.push(cut);
+_OP_ADD_LIST.push(add);
+_OP_BR_LIST.push(br);
 }
-
+return idx;
+}
 const _NEXT = new Int32Array(_NUM_STATES << _SHIFT);
 const _NEED = new Uint8Array(_NUM_STATES);
 const _OP = new Int32Array(_NUM_STATES);
-
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  if (node.n < 255) {
-    _NEED[s] = node.n;
-    _OP[s] = _getOp(node.cut, node.add, node.br);
-  } else {
-    _NEED[s] = 255;
-    _OP[s] = -1;
-  }
+const node = _STATES[s];
+if (node.n < 255) {
+_NEED[s] = node.n;
+_OP[s] = _getOp(node.cut, node.add, node.br);
+} else {
+_NEED[s] = 255;
+_OP[s] = -1;
 }
-
+}
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  const base = s << _SHIFT;
-  for (const ch in node.c) {
-    const code = ch.charCodeAt(0);
-    const cid = code <= _MAX_CODE ? _CID[code] : 0;
-    if (cid === 0) continue;
-    const child = node.c[ch];
-    const childId = _NODE_TO_ID.get(child);
-    let hasKids = false;
-    for (const _ in child.c) { hasKids = true; break; }
-    if (hasKids) {
-      _NEXT[base | cid] = childId;
-    } else {
-      _NEXT[base | cid] = ~childId;
-    }
-  }
+const node = _STATES[s];
+const base = s << _SHIFT;
+for (const ch in node.c) {
+const code = ch.charCodeAt(0);
+const cid = code <= _MAX_CODE ? _CID[code] : 0;
+if (cid === 0) continue;
+const child = node.c[ch];
+const childId = _NODE_TO_ID.get(child);
+let hasKids = false;
+for (const _ in child.c) { hasKids = true; break; }
+if (hasKids) {
+_NEXT[base | cid] = childId;
+} else {
+_NEXT[base | cid] = ~childId;
 }
-
+}
+}
 const _OP_CUT = new Int32Array(_OP_CUT_LIST);
 const _OP_ADD = _OP_ADD_LIST;
 const _OP_BR = new Uint8Array(_OP_BR_LIST);
-
 function _stemWord(word) {
 if (!word) return "";
+// normalize
 let w = word.toLowerCase();
+// lookup
 const exc = _EXC[w];
 if (typeof exc === "string") return exc;
 if (w.length < 2) return w;
+// prefix
+// suffix
 const wLen = w.length;
 let bestOp = -1;
 if (_NEED[0] <= wLen) bestOp = _OP[0];
@@ -177,19 +154,22 @@ break;
 state = nxt;
 if (_NEED[state] <= wLen) bestOp = _OP[state];
 }
+// bridge
 if (bestOp >= 0) {
 const cut = _OP_CUT[bestOp];
 const add = _OP_ADD[bestOp];
 if (cut > 0 || add.length > 0) {
 w = (cut > 0 ? w.slice(0, wLen - cut) : w) + add;
+if (_OP_BR[bestOp] === 1) {
 const excTrie = _EXC[w];
 if (typeof excTrie === "string") return excTrie;
+}
 }
 }
 return w;
 }
 let _defaultCache = null;
-const _defaultCacheSize = 131072;
+const _defaultCacheSize = 65536;
 function _initCache(size) {
 const map = new Map();
 if (size > 0) {
@@ -244,7 +224,7 @@ return stem(optionsOrWord);
 return new Stemmer(optionsOrWord);
 }
 const opts = (typeof optionsOrWord === "object" && optionsOrWord !== null) ? optionsOrWord : {};
-this._cacheSize = typeof opts.cacheSize === "number" ? opts.cacheSize : 131072;
+this._cacheSize = typeof opts.cacheSize === "number" ? opts.cacheSize : 65536;
 this._cache = this._cacheSize > 0 ? _initCache(this._cacheSize) : null;
 }
 Stemmer.prototype.clearCache = function() {
@@ -285,4 +265,5 @@ Stemmer.stemWord = stemWord;
 Stemmer.stemWords = stemWords;
 Stemmer.clearCache = clearCache;
 export { Stemmer as EnglishStemmer };
+export const MODEL_INFO = {name:"general_xxs-precision",language:"en",language_name:"English",mode:"stem",size:"",variant:"",version:null,created_at:"2026-12-08T14:28:22.052632+00:00",vocabulary_size:98749,unique_exceptions:25,precision:0.9652,recall:0.9269,f1:0.9457};
 export default Stemmer;

@@ -9,237 +9,207 @@
 ============================================================================
 */
 
-const _OPS = [[2,"k"],[3,"t"],[2,"i"],[3,"i"],[3,"e"],[1,"s"],[3,"s"],[3,"c"],[3,"ni"],[3,"z"],[4,"c"],[4,"ni"],[4,"z"],[5,"j"],[3,"g"],[2,"ł"],[5,"e"],[3,"o"],[4,"j"],[2,"j"],[2,"oz"],[1,"i"],[3,"sz"],[1,"z"]];
-
-const _RAW = {$:1,a:{a:0,n:{o:{z:3,k:0,l:3,i:{$:3,l:1,s:6,z:6},c:3,j:4,ż:{$:3,e:4}},a:{$:2,w:{y:5,i:5},i:{r:0,l:1,m:1,d:1,z:3},m:{$:1,y:2},p:3},i:{m:["o",0],r:0}},b:{o:["od",0],y:["h",0]},h:{c:{u:["ł",0],o:["k",0]},a:0,s:0},k:{s:["ci",0],e:0,y:{t:{$:2,o:0},m:0},z:["es",0],u:["sz",0],ł:2,d:["o",2]},j:{i:0,a:["k",0]},d:{a:{g:0,i:0,ł:0,p:0},e:["z",0],ą:0},l:{e:["zi",0],a:0,y:0,ś:0,d:0},ł:{$:2,d:["a",{$:3,i:4}],a:{w:["i",5],i:{m:3,c:4,z:6},ż:["e",3]},o:0,ł:1,y:{$:3,r:2,s:0},i:{c:{$:3,ś:5},l:3,z:{$:3,o:4,a:4},s:3},r:["wa",4],g:3,ę:3,s:{$:3,e:4,o:["i",4]},k:["e",{$:3,l:4}],z:["es",4]},m:{o:["i",5],y:0},t:{s:["ra",0],y:{$:2,z:["c",0],p:0},i:["b",2],ę:{$:3,i:{n:4,m:0}},j:0},i:{n:{a:3,e:{$:4,j:5},ż:0,w:["a",0],ś:["a",0],ł:0,p:3},c:{i:3,ę:{$:5,l:4,z:4,j:4},ś:{j:5,o:3},y:3,u:3,r:5},b:{$:0,m:1},w:{$:0,o:1}},r:{e:["i",{$:0,r:1}],g:0,t:["is",2]},z:{c:{i:["l",0],y:0,a:{$:0,d:1},r:["a",0],z:0,ę:0,ą:0,d:0},s:{j:6,u:["r",0],a:["r",0],d:3,ż:4,t:3,w:3,e:0},r:["wa",0],o:["p",0],d:0},s:["ą",0],ż:{d:0,a:0,i:0},w:{o:["h",0],y:{$:0,t:1},e:0,r:["t",0],u:0},c:{ą:{$:4,j:{u:5,e:5},z:{$:3,s:4},i:3,c:3,n:3,l:3,ż:3,r:0},r:["ma",2],u:0,e:0,a:{$:0,r:["p",1]},ę:0},g:{a:["m",0],r:["io",7],e:0,ą:0},e:0,o:0},s:0,c:{$:3,a:0,b:0,ą:{j:{u:4,e:4},z:{$:2,s:3},i:2,c:{$:2,o:3},l:2,n:2,ż:2},i:0,e:{$:0,l:2,i:{n:4,w:3,b:1},z:1},t:0,f:0,y:0,r:0,u:0,n:0,o:0,s:0,l:0,p:0,ś:0,ó:2},n:{$:0,i:["jan",2]},m:{$:2,i:{$:1,k:{$:2,s:["w",1],c:["i",1],a:1},h:0,a:0,e:0,t:0,d:0,l:0,r:0,n:["a",0],o:3},a:{$:1,h:{$:0,c:1},r:["og",0],ł:{$:3,a:["w",6],y:{$:4,s:1},i:{l:4,c:4,z:4,s:4},g:4,d:4,ę:4,s:4,k:["e",4],o:1},i:["l",0],s:0,e:0},b:0,o:{t:["an",3],r:{f:0,g:0},i:{n:{$:4,e:5},c:{$:4,ę:6}},ł:{$:3,a:["w",6],y:4,i:{l:4,c:4,z:4,s:4},g:4,d:["a",4],ę:4,s:4},k:["n",3],o:0},e:{t:{a:["t",3],s:["y",0]},d:["ho",4],w:["ło",4],n:["ni",4],r:{o:["z",4],t:["s",3]},ł:{$:3,a:["w",6],o:4,y:{$:4,r:3},i:{l:4,c:4,z:4,s:4},g:4,d:{a:4,e:5},ą:4,s:{$:2,o:5},k:["e",4]},i:{$:4,n:["e",5],k:{y:3,i:3,a:3,r:3,o:3,e:3,s:3,ę:3,u:3,c:3},w:1,g:3,c:{ę:6,r:6},z:0,m:2},h:["t",0],j:["o",4],e:0},y:{n:{a:{$:3,w:6},o:{$:4,j:5}},z:["s",{$:7,ż:5,d:4,t:4,w:4,k:2,a:2}],b:{$:4,a:5,e:1,ł:{y:5,ą:5},o:1,ż:1,y:1},c:{$:5,ą:{z:4,i:4,c:4,n:4,l:4,ż:4},ę:2},t:{i:3,r:5,ę:{$:5,j:4,z:4},y:3}},u:{$:0,i:["r",2]},r:0,z:0,t:0,l:0,s:0,j:0,h:0,ł:0,m:0,k:0},g:0,y:{b:{$:4,e:0,b:0,a:["ł",{y:5,ę:5}],i:["el",6],o:{ł:["y",5],r:1,s:3},m:1,y:["d",0],ż:0,u:1,ł:{i:{$:3,l:4},a:3},j:0,ć:0,s:0,r:1,ę:1,ź:1,z:1},a:0,e:0,d:{a:["e",0],e:0,o:{b:0,h:3},d:0,ę:0,g:0},t:{i:{$:0,p:2,b:2,w:1},l:0,a:["t",2],h:0,y:2,ę:{$:4,i:{c:3,z:3},j:3,r:1,z:3},t:0},l:0,n:{a:{$:2,w:{y:5,i:5},i:{c:1,m:1,z:3}},o:{l:3,h:0,z:3,c:3,i:{$:3,l:1,s:6,z:6},j:4,ż:{$:3,e:4}},z:["zy",3]},c:{s:-1,a:{$:0,r:["p",1]},ą:{$:4,j:{u:5,e:5},z:{$:3,s:4},i:3,c:3,n:3,l:3,ż:3,d:3},c:-1,n:0,y:2,i:["n",{l:2,w:2,t:2}],ę:["si",3],u:0},z:{s:{j:6,w:{$:4,ą:5,y:5,o:3,r:1},d:3,ż:4,t:3,ł:{$:6,g:5},r:["a",3]},r:{o:{$:2,w:1},ó:2,p:0},d:{o:3,ę:0}},m:{$:6,ś:{$:5,y:["b",3],o:-7,e:0,a:3},e:{$:5,j:{a:3,i:4,y:4},c:3,z:["s",4],i:{$:4,z:7,m:3,s:6,w:2},ż:4,l:1},a:2,j:{$:3,u:4,e:4,y:["z",4]},z:{$:2,y:1,i:1},r:1,u:1,o:1,i:{$:3,n:2,w:2,c:["ś",5],m:2,z:["a",4],b:2,p:2},y:3,l:2,w:-3,ż:2,ć:{$:-8,ś:4},ń:{$:-9,a:["t",3]},ź:-10,p:-3,m:0},r:{o:["ct",0],e:["v",0],u:["b",0],a:{t:["n",0],n:0,r:0,e:0},i:["a",0],t:["n",0],r:0},s:["ea",0],ł:{$:2,a:{w:{o:5,i:5},i:{m:3,c:4,z:1},ż:["e",3],p:3},o:3,y:{$:3,r:2},i:{l:3,c:{$:3,ś:5},z:{$:3,o:4,a:4},s:3},g:3,d:{$:3,a:["i",4],o:1},ę:3,s:{$:3,y:1,o:["i",4]},k:["e",3],z:["es",4]},p:["p",0],h:{t:0,p:0},o:0,g:0,v:0,k:0,u:0,y:0},h:{$:3,s:0,a:0,t:0,c:{y:{n:{a:4,o:5},z:{$:8,c:3,r:0},c:6,t:{$:6,a:0,s:3,i:4,u:4,ą:3,y:4}},a:{i:{n:5,c:5},k:{t:4,w:4,ł:4,d:4},ł:["o",5],o:0,e:0},i:{k:{a:2,t:4},r:0,n:2,w:0,o:4},e:0,s:0,u:0,o:0,r:0,t:0,n:0},o:0,e:0,p:0,g:0},t:{$:0,a:{i:["św",2],t:1},ą:2,ó:2},r:{$:0,ó:["z",2]},e:{$:0,n:{p:1,j:1,t:1,l:1,a:{$:2,w:{y:5,i:5},i:["z",6],p:["r",3]},o:{l:3,i:{$:3,z:6,s:6},c:3,z:3,j:4,ż:3},n:1,r:{$:1,u:0},w:1,z:1,s:1,ż:1,m:1,c:1,d:1,ł:1,h:1,b:1,ź:1},r:["ó",1],i:{$:3,d:0,b:{$:2,o:["s",4]},k:{$:2,t:["s",3],a:1},n:{a:["p",4],t:0,l:0,j:0,w:0,i:2,o:2,z:0,e:{$:4,r:2,j:5},r:0,n:0,y:2,g:{$:2,e:4},ś:0,k:{$:2,e:4,ę:3},d:{$:0,e:1},m:0,u:2,ź:{$:4,a:0},ż:0,h:2,b:0,p:0,c:0},c:{$:6,n:3,ś:{o:0,e:0,a:4,j:5},a:3,j:{$:4,u:5,e:5},e:{n:3,ż:5},k:-2,i:{$:3,l:4,c:4,z:4,s:4},r:-2,y:{$:4,b:3,r:3},z:{$:3,d:5},o:-2,u:3,w:-4,ę:{$:5,j:4,z:4},l:3,ż:3,ć:{$:-11,ś:5},ń:{$:-12,a:4},ź:-13,p:-4},z:{d:{j:5,g:0},i:2,o:2,e:2,a:2,u:2},w:{$:2,o:{$:4,p:0},y:["z",0],i:0,a:["k",0],d:["e",0]},m:{$:2,u:["z",1],j:-14},s:{$:2,e:["i",4]},r:1,l:0,g:1,f:2,p:2,h:0,t:1,v:0},z:{d:-15,s:{$:6,u:1,o:1,y:1,a:1,ż:4,t:3,w:{$:3,r:1},i:2,k:1,p:1},r:{$:2,a:{$:1,z:2},e:["z",0],b:0},c:1},t:{i:["b",2],y:2,r:4,s:1,ę:{$:4,i:{c:3,z:3},j:3,z:3},ą:1},l:{a:{n:["i",2],i:["z",-16]},e:1,o:{$:1,k:3},y:["t",1]},s:["an",1],c:{ą:{$:4,j:{u:5,e:5},z:{$:3,s:4},i:3,c:3,n:3,l:3,ż:3,d:3},s:2,i:{w:1,n:1,z:1},y:2,t:{$:-1,ó:0},z:2,w:2,ł:2,l:["a",2],o:1,m:1,ę:1,h:1,ż:2},w:{$:1,t:["a",0]},j:{$:1,u:{$:3,z:["c",2]},e:3,i:2,o:3,y:2},ż:{a:["k",2],j:{a:3,u:4}},ł:1},u:{a:0,t:{a:["t",2],s:{e:["i",3],a:3},o:["r",3]},o:0,e:0,r:["zo",3],m:["e",{$:4,n:{t:3,j:3,l:3,w:3,z:3,r:3,o:5,ż:3,n:3,m:3,c:3,d:3,s:3,b:3},z:{$:8,c:3},c:6,i:["n",3],w:3,ż:3,ł:3,t:{ę:6,s:3,r:6},d:3,r:3,j:["o",5],m:3}],d:["o",3],b:["a",0],i:{n:{$:3,a:{w:6,p:4},e:{$:4,j:5}},c:{$:3,ę:{$:5,z:4,j:4},ś:["j",5]}},l:["b",2],k:{ł:2,t:2,n:{$:2,a:1},z:{$:2,d:1},d:2,b:2},j:["o",3],c:["w",2],g:["ior",7],ł:["na",2]},q:0,ł:{a:{w:{o:{m:4,d:4,n:4},y:{t:4,w:4,d:4,n:4,m:4},h:0,i:4},z:{c:["y",2],r:{o:2,j:2},s:["y",2]},i:{m:2,n:{t:2,m:2},c:3,p:["r",2],z:0},ż:["e",2]},o:0,u:["t",0],y:{z:2,ż:2},i:{c:{$:2,ś:4},z:{$:2,o:3,a:3},l:2,s:2},ó:{$:2,p:0},ą:2,e:{$:2,i:{$:0,g:3}},g:{$:2,ó:3,ą:3},d:{$:2,a:["i",3],e:-17},s:{$:3,y:0,ó:["r",-18],a:2},k:{$:2,ó:3},r:["wa",3],z:{$:0,y:2}},b:{$:0,ó:["s",2]},k:{$:0,e:{t:2,m:2,d:2,r:["ó",2],n:2,z:2,ł:2,b:2,w:2,ż:2}},o:{$:3,c:{$:0,w:1,d:1},j:1,d:0,s:0,g:{e:{n:{a:4,o:5},z:{$:8,c:3},c:6,t:{r:6,ę:6,y:4}},o:0,n:1,a:0,i:0,r:0,u:0},ł:{$:2,d:["a",3],a:{w:{a:-19,i:5},i:{m:3,c:4,z:3},ż:["e",3]},y:{$:3,r:2},i:{l:3,c:{$:3,ś:5},z:{$:3,o:4,a:4},s:3},g:3,ę:3,k:["e",3],s:{$:3,o:["i",4]},o:0,z:["es",4]},b:0,n:{$:2,t:1,j:1,l:1,i:0,r:1,a:{w:["i",5],i:["z",6]},w:{$:1,ó:0},o:{$:3,z:["s",4],i:{s:6,z:6},r:1,j:4},z:1,e:0,n:1,y:1,u:0,ż:1,m:1,c:1,d:1,b:0,p:1},w:{$:1,o:{n:0,k:0,s:0,r:0,i:0,ł:0}},t:{$:0,s:["a",1],y:2,i:["b",2],ę:{$:4,j:3,i:["c",3],z:3}},l:0,i:0,f:0,k:{$:1,a:0,l:["y",0],b:0,ć:0,w:["ci",0],ś:0,ł:2,o:0,d:0,p:0},u:0,r:{$:0,o:{i:6,k:1}},h:0,z:{$:0,c:["aw",1],d:1},p:0,m:{$:0,a:1},e:0,a:0,y:0,o:0,v:0,ż:0},i:{n:{$:2,a:{w:{y:5,i:5},ł:["p",1],i:["z",3],p:3},t:0,j:1,l:1,i:0,w:{$:1,o:0},z:1,o:0,m:1,y:0,r:1,e:{$:3,i:{c:2,s:6},ż:["e",4],j:4},n:1,ś:0,ż:1,c:0,d:0,b:1,k:0,ł:0,h:0},k:{s:{ń:0,w:0,r:["i",0],l:{$:0,e:1},o:["i",2]},z:["c",2],t:{a:["d",2],ą:2},c:0,y:["it",2],e:["l",0],b:["ro",2],n:["u",2],ł:2,w:2,ż:{$:2,i:1},d:["ą",2],ó:0},r:0,d:0,l:{$:2,e:{$:1,i:{n:3,m:3},ż:0,l:3,z:3},a:["iw",5],o:1,l:1,g:3,u:{$:1,z:["c",2]},y:{$:3,r:2},i:{w:["h",1],l:3,c:{$:3,ś:5},z:{$:3,o:4,a:4},s:3},r:4,k:["e",3],d:{$:3,e:4},ę:3,w:1,ś:{$:0,e:{$:4,r:1},a:3},z:["es",4],b:["a",0],ź:4},h:0,f:0,i:{v:0,i:0},m:{$:3,a:{k:{z:4,n:4,w:4},i:{n:5,c:5}},y:{n:{a:4,o:5},z:{$:8,c:3},c:6,t:{$:6,i:4,s:3,u:4,y:4}},i:{k:["a",2],n:2,o:4},e:0,u:0,o:0,z:0},c:{ś:{$:2,i:3,y:3,u:{$:3,j:0},a:["p",3]},n:2,a:{$:2,r:["t",1],ł:1},i:2,y:2,r:2,ę:{$:4,i:{c:3,w:1},j:3,r:1,z:3}},w:{$:3,o:{k:{t:4,n:4,z:4,d:4},j:["o",5],i:5},a:0,t:0,i:1,y:0,ó:0},z:{a:2,o:2},s:{$:5,r:2,a:0,s:0,e:1,i:0,u:0,o:1,ż:3,t:2,w:2,y:0},u:0,v:0,a:0,o:0,e:0,t:0,b:0,p:0,x:0},w:{$:2,o:0,ó:{d:["ho",4],t:{n:["a",3],s:{y:4,i:4},a:["t",3]},i:["c",4],n:["z",0],k:{ł:3,t:3,b:["o",3],n:{$:3,a:2},z:3,d:3}},e:0,t:0,y:0,a:0,i:0,r:0,u:0,z:0},d:{$:0,ó:{$:2,r:["ś",0],z:0}},p:0,j:{e:{$:2,i:{$:3,k:["a",2],n:{$:1,t:2,m:0,c:3},m:2,w:{$:1,t:3},p:0,c:{$:1,b:4}},n:{a:{$:3,w:6},o:{$:4,j:5}},z:{$:7,s:{ż:5,t:4,w:4,a:2},r:0,c:{$:2,a:0},d:["ę",3]},w:["r",0],c:{$:5,ą:{z:4,i:4,c:4,n:4,l:4,ż:4},ę:0},l:1,t:{i:3,ę:{$:5,j:4,z:4},u:3,r:5,y:3},ż:0,j:["wo",4]},y:{$:-20,z:["r",2],ż:1},u:2,o:0,a:{r:{o:0,k:0},z:["yc",0],i:["s",0]},i:{r:0,n:{k:2,g:{$:2,e:4},d:["a",4]}},ó:2},l:{$:0,e:["b",2]},ę:{j:{u:{$:3,z:["c",2]},e:3,i:2,y:2},m:["j",2],k:{y:["r",2],s:["l",2],ż:2},t:{s:["li",3],y:2},z:["s",{o:2,u:["m",2]}],d:{a:["j",-5],j:["e",3]},n:{k:["e",3],g:["e",3],z:["c",2],d:3,a:["t",2]},ż:{ą:["si",3],a:["k",2]},h:["roc",0],s:{o:["i",3],a:["p",2]}},ć:{a:{w:{o:{r:4,m:4,n:4},y:{t:4,w:4,d:4,n:4,m:4},i:4},i:["z",2]},ś:{e:["i",3],u:2,j:3,a:2,ą:3},e:{$:2,z:["pr",4],i:["z",3]},i:{l:2,c:{$:2,ś:{$:4,m:1}},z:{$:2,o:3,a:3},o:2,s:2},y:{z:2,ż:{$:2,e:1}},ę:{$:3,z:2,i:{n:{d:5,ś:5},c:2,p:1},j:2},ą:{$:2,n:{g:["e",4],s:["o",4]}},o:0,ź:{$:3,y:2}},z:{$:0,s:{y:{z:3,ż:3},e:{$:5,j:{a:3,i:4,y:4},c:3,i:{$:4,z:7,m:3,s:6,w:2},ż:4},i:{$:2,l:3,c:{$:3,ś:5},z:{$:3,o:4,a:4},s:3},a:2},ó:-21,d:["e",2]},ą:{j:{u:{$:3,z:["c",2]},e:3,a:2,i:2,o:3,y:2},n:{a:{$:2,w:{y:5,i:5},i:["m",1]},o:{z:3,l:3,i:{$:3,z:6,s:6},c:3,j:4,ż:3},d:["a",3],s:["ro",3],g:["e",3],k:["e",3]},k:{ż:2,a:-22},z:{s:{j:6,ż:4,t:3,w:3,o:2,u:["m",2]},d:["da",3]},c:["ą",{$:4,j:{u:5,e:5},z:{$:3,s:4},i:3,c:3,n:3,l:3,ż:3,d:3}],t:{i:["b",2],u:2,y:2,ę:{$:4,i:["c",3],j:3,z:3},r:["a",4]},i:{c:3,z:["d",3]},s:{o:["i",3],a:["p",2]},d:{a:["j",-5],j:{$:-23,e:3}},m:["j",2],b:["so",0],ż:{o:["w",2],a:["k",2]}},f:0,ś:{$:3,y:{$:0,b:{$:1,ł:{$:4,y:5}}},a:{ł:{a:["w",6],y:4,i:{l:4,c:4,z:4,s:4},g:4,d:["a",4],ę:4,s:4},p:1},e:{ł:{a:["w",6],y:4,i:{l:4,c:4,z:4,s:4},g:4,d:["a",4],ą:4,s:4,k:["e",4]},ż:0,z:0,i:["n",2]},o:{ł:{a:["w",6],y:4,i:{l:4,c:4,z:4,s:4},g:4,d:4,ę:4,s:4},b:0,c:0,n:-6,r:-6,t:0},i:0,u:1,j:0},x:0,ń:{a:{w:{o:{r:4,d:4,n:4},y:{d:4,w:4},i:4},p:2},e:{$:2,z:{c:["z",6],s:["o",3]},i:{c:1,s:{$:4,e:5}},ż:{e:["z",3],a:["r",3]},j:3}},v:0,ż:{$:0,a:["k",1]},ź:{$:-24,d:{j:["e",3],e:{j:2,i:1}},a:1}};
-
+const _OPS = [[0,"",2,0],[3,"",5,1],[4,"",6,1],[2,"",4,1],[1,"",3,1],[5,"",7,1],[6,"",8,1],[7,"",9,1],[8,"",10,1],[2,"k",3,1],[3,"t",4,1],[3,"i",4,1],[2,"i",3,1],[3,"e",4,1],[1,"s",2,1],[4,"c",5,1],[4,"ni",5,1],[4,"z",5,1],[5,"j",6,1],[2,"ł",3,1],[3,"g",4,1],[2,"j",3,1],[4,"j",5,1],[3,"c",4,1],[3,"ni",4,1],[3,"s",4,1],[3,"z",4,1],[2,"oz",3,1],[3,"sz",4,1],[1,"i",2,1],[5,"e",6,1],[3,"o",4,1],[1,"z",2,1]];
+const _RAW = {$:4,a:{a:0,n:{o:{z:1,k:0,l:1,i:{$:1,l:4,s:6,z:6},c:1,j:2,ż:{$:1,e:2}},a:{$:3,w:{y:5,i:5},i:{r:0,l:4,m:4,d:4,z:1},m:{$:4,y:3},p:1},i:{m:["o",0],r:0}},b:{o:["od",0],y:["h",0]},h:{c:{u:["ł",0],o:["k",0]},a:0,s:0},k:{s:["ci",0],e:0,y:{t:{$:3,o:0},m:0},z:["es",0],u:["sz",0],ł:3,d:["o",3]},j:{i:0,a:["k",0]},d:{a:{g:0,i:0,ł:0,p:0},e:["z",0],ą:0},l:{e:["zi",0],a:0,y:0,ś:0,d:0},ł:{$:3,d:["a",{$:1,i:2}],a:{w:["i",5],i:{m:1,c:2,z:6},ż:["e",1]},o:0,ł:4,y:{$:1,r:3,s:0},i:{c:{$:1,ś:5},l:1,z:{$:1,o:2,a:2},s:1},r:["wa",2],g:1,ę:1,s:{$:1,e:2,o:["i",2]},k:["e",{$:1,l:2}],z:["es",2]},m:{o:["i",5],y:0},t:{s:["ra",0],y:{$:3,z:["c",0],p:0},i:["b",3],ę:{$:1,i:{n:2,m:0}},j:0},i:{n:{a:1,e:{$:2,j:5},ż:0,w:["a",0],ś:["a",0],ł:0,p:1},c:{i:1,ę:{$:5,l:2,z:2,j:2},ś:{j:5,o:1},y:1,u:1,r:5},b:{$:0,m:4},w:{$:0,o:4}},r:{e:["i",{$:0,r:4}],g:0,t:["is",3]},z:{c:{i:["l",0],y:0,a:{$:0,d:4},r:["a",0],z:0,ę:0,ą:0,d:0},s:{j:6,u:["r",0],a:["r",0],d:1,ż:2,t:1,w:1,e:0},r:["wa",0],o:["p",0],d:0},s:["ą",0],ż:{d:0,a:0,i:0},w:{o:["h",0],y:{$:0,t:4},e:0,r:["t",0],u:0},c:{ą:{$:2,j:{u:5,e:5},z:{$:1,s:2},i:1,c:1,n:1,l:1,ż:1,r:0},r:["ma",3],u:0,e:0,a:{$:0,r:["p",4]},ę:0},g:{a:["m",0],r:["io",7],e:0,ą:0},e:0,o:0},s:0,c:{$:1,a:0,b:0,ą:{j:{u:2,e:2},z:{$:3,s:1},i:3,c:{$:3,o:1},l:3,n:3,ż:3},i:0,e:{$:0,l:3,i:{n:2,w:1,b:4},z:4},t:0,f:0,y:0,r:0,u:0,n:0,o:0,s:0,l:0,p:0,ś:0,ó:3},n:{$:0,i:["jan",3]},m:{$:3,i:{$:4,k:{$:3,s:["w",4],c:["i",4],a:4},h:0,a:0,e:0,t:0,d:0,l:0,r:0,n:["a",0],o:1},a:{$:4,h:{$:0,c:4},r:["og",0],ł:{$:1,a:["w",6],y:{$:2,s:4},i:{l:2,c:2,z:2,s:2},g:2,d:2,ę:2,s:2,k:["e",2],o:4},i:["l",0],s:0,e:0},b:0,o:{t:["an",1],r:{f:0,g:0},i:{n:{$:2,e:5},c:{$:2,ę:6}},ł:{$:1,a:["w",6],y:2,i:{l:2,c:2,z:2,s:2},g:2,d:["a",2],ę:2,s:2},k:["n",1],o:0},e:{t:{a:["t",1],s:["y",0]},d:["ho",2],w:["ło",2],n:["ni",2],r:{o:["z",2],t:["s",1]},ł:{$:1,a:["w",6],o:2,y:{$:2,r:1},i:{l:2,c:2,z:2,s:2},g:2,d:{a:2,e:5},ą:2,s:{$:3,o:5},k:["e",2]},i:{$:2,n:["e",5],k:{y:1,i:1,a:1,r:1,o:1,e:1,s:1,ę:1,u:1,c:1},w:4,g:1,c:{ę:6,r:6},z:0,m:3},h:["t",0],j:["o",2],e:0},y:{n:{a:{$:1,w:6},o:{$:2,j:5}},z:["s",{$:7,ż:5,d:2,t:2,w:2,k:3,a:3}],b:{$:2,a:5,e:4,ł:{y:5,ą:5},o:4,ż:4,y:4},c:{$:5,ą:{z:2,i:2,c:2,n:2,l:2,ż:2},ę:3},t:{i:1,r:5,ę:{$:5,j:2,z:2},y:1}},u:{$:0,i:["r",3]},r:0,z:0,t:0,l:0,s:0,j:0,h:0,ł:0,m:0,k:0},g:0,y:{b:{$:2,e:0,b:0,a:["ł",{y:5,ę:5}],i:["el",6],o:{ł:["y",5],r:4,s:1},m:4,y:["d",0],ż:0,u:4,ł:{i:{$:1,l:2},a:1},j:0,ć:0,s:0,r:4,ę:4,ź:4,z:4},a:0,e:0,d:{a:["e",0],e:0,o:{b:0,h:1},d:0,ę:0,g:0},t:{i:{$:0,p:3,b:3,w:4},l:0,a:["t",3],h:0,y:3,ę:{$:2,i:{c:1,z:1},j:1,r:4,z:1},t:0},l:0,n:{a:{$:3,w:{y:5,i:5},i:{c:4,m:4,z:1}},o:{l:1,h:0,z:1,c:1,i:{$:1,l:4,s:6,z:6},j:2,ż:{$:1,e:2}},z:["zy",1]},c:{s:9,a:{$:0,r:["p",4]},ą:{$:2,j:{u:5,e:5},z:{$:1,s:2},i:1,c:1,n:1,l:1,ż:1,d:1},c:9,n:0,y:3,i:["n",{l:3,w:3,t:3}],ę:["si",1],u:0},z:{s:{j:6,w:{$:2,ą:5,y:5,o:1,r:4},d:1,ż:2,t:1,ł:{$:6,g:5},r:["a",1]},r:{o:{$:3,w:4},ó:3,p:0},d:{o:1,ę:0}},m:{$:6,ś:{$:5,y:["b",1],o:25,e:0,a:1},e:{$:5,j:{a:1,i:2,y:2},c:1,z:["s",2],i:{$:2,z:7,m:1,s:6,w:3},ż:2,l:4},a:3,j:{$:1,u:2,e:2,y:["z",2]},z:{$:3,y:4,i:4},r:4,u:4,o:4,i:{$:1,n:3,w:3,c:["ś",5],m:3,z:["a",2],b:3,p:3},y:1,l:3,w:12,ż:3,ć:{$:23,ś:2},ń:{$:24,a:["t",1]},ź:26,p:12,m:0},r:{o:["ct",0],e:["v",0],u:["b",0],a:{t:["n",0],n:0,r:0,e:0},i:["a",0],t:["n",0],r:0},s:["ea",0],ł:{$:3,a:{w:{o:5,i:5},i:{m:1,c:2,z:4},ż:["e",1],p:1},o:1,y:{$:1,r:3},i:{l:1,c:{$:1,ś:5},z:{$:1,o:2,a:2},s:1},g:1,d:{$:1,a:["i",2],o:4},ę:1,s:{$:1,y:4,o:["i",2]},k:["e",1],z:["es",2]},p:["p",0],h:{t:0,p:0},o:0,g:0,v:0,k:0,u:0,y:0},h:{$:1,s:0,a:0,t:0,c:{y:{n:{a:2,o:5},z:{$:8,c:1,r:0},c:6,t:{$:6,a:0,s:1,i:2,u:2,ą:1,y:2}},a:{i:{n:5,c:5},k:{t:2,w:2,ł:2,d:2},ł:["o",5],o:0,e:0},i:{k:{a:3,t:2},r:0,n:3,w:0,o:2},e:0,s:0,u:0,o:0,r:0,t:0,n:0},o:0,e:0,p:0,g:0},t:{$:0,a:{i:["św",3],t:4},ą:3,ó:3},r:{$:0,ó:["z",3]},e:{$:0,n:{p:4,j:4,t:4,l:4,a:{$:3,w:{y:5,i:5},i:["z",6],p:["r",1]},o:{l:1,i:{$:1,z:6,s:6},c:1,z:1,j:2,ż:1},n:4,r:{$:4,u:0},w:4,z:4,s:4,ż:4,m:4,c:4,d:4,ł:4,h:4,b:4,ź:4},r:["ó",4],i:{$:1,d:0,b:{$:3,o:["s",2]},k:{$:3,t:["s",1],a:4},n:{a:["p",2],t:0,l:0,j:0,w:0,i:3,o:3,z:0,e:{$:2,r:3,j:5},r:0,n:0,y:3,g:{$:3,e:2},ś:0,k:{$:3,e:2,ę:1},d:{$:0,e:4},m:0,u:3,ź:{$:2,a:0},ż:0,h:3,b:0,p:0,c:0},c:{$:6,n:1,ś:{o:0,e:0,a:2,j:5},a:1,j:{$:2,u:5,e:5},e:{n:1,ż:5},k:10,i:{$:1,l:2,c:2,z:2,s:2},r:10,y:{$:2,b:1,r:1},z:{$:1,d:5},o:10,u:1,w:11,ę:{$:5,j:2,z:2},l:1,ż:1,ć:{$:15,ś:5},ń:{$:16,a:2},ź:17,p:11},z:{d:{j:5,g:0},i:3,o:3,e:3,a:3,u:3},w:{$:3,o:{$:2,p:0},y:["z",0],i:0,a:["k",0],d:["e",0]},m:{$:3,u:["z",4],j:18},s:{$:3,e:["i",2]},r:4,l:0,g:4,f:3,p:3,h:0,t:4,v:0},z:{d:20,s:{$:6,u:4,o:4,y:4,a:4,ż:2,t:1,w:{$:1,r:4},i:3,k:4,p:4},r:{$:3,a:{$:4,z:3},e:["z",0],b:0},c:4},t:{i:["b",3],y:3,r:2,s:4,ę:{$:2,i:{c:1,z:1},j:1,z:1},ą:4},l:{a:{n:["i",3],i:["z",19]},e:4,o:{$:4,k:1},y:["t",4]},s:["an",4],c:{ą:{$:2,j:{u:5,e:5},z:{$:1,s:2},i:1,c:1,n:1,l:1,ż:1,d:1},s:3,i:{w:4,n:4,z:4},y:3,t:{$:9,ó:0},z:3,w:3,ł:3,l:["a",3],o:4,m:4,ę:4,h:4,ż:3},w:{$:4,t:["a",0]},j:{$:4,u:{$:1,z:["c",3]},e:1,i:3,o:1,y:3},ż:{a:["k",3],j:{a:1,u:2}},ł:4},u:{a:0,t:{a:["t",3],s:{e:["i",1],a:1},o:["r",1]},o:0,e:0,r:["zo",1],m:["e",{$:2,n:{t:1,j:1,l:1,w:1,z:1,r:1,o:5,ż:1,n:1,m:1,c:1,d:1,s:1,b:1},z:{$:8,c:1},c:6,i:["n",1],w:1,ż:1,ł:1,t:{ę:6,s:1,r:6},d:1,r:1,j:["o",5],m:1}],d:["o",1],b:["a",0],i:{n:{$:1,a:{w:6,p:2},e:{$:2,j:5}},c:{$:1,ę:{$:5,z:2,j:2},ś:["j",5]}},l:["b",3],k:{ł:3,t:3,n:{$:3,a:4},z:{$:3,d:4},d:3,b:3},j:["o",1],c:["w",3],g:["ior",7],ł:["na",3]},q:0,ł:{a:{w:{o:{m:2,d:2,n:2},y:{t:2,w:2,d:2,n:2,m:2},h:0,i:2},z:{c:["y",3],r:{o:3,j:3},s:["y",3]},i:{m:3,n:{t:3,m:3},c:1,p:["r",3],z:0},ż:["e",3]},o:0,u:["t",0],y:{z:3,ż:3},i:{c:{$:3,ś:2},z:{$:3,o:1,a:1},l:3,s:3},ó:{$:3,p:0},ą:3,e:{$:3,i:{$:0,g:1}},g:{$:3,ó:1,ą:1},d:{$:3,a:["i",1],e:30},s:{$:1,y:0,ó:["r",31],a:3},k:{$:3,ó:1},r:["wa",1],z:{$:0,y:3}},b:{$:0,ó:["s",3]},k:{$:0,e:{t:3,m:3,d:3,r:["ó",3],n:3,z:3,ł:3,b:3,w:3,ż:3}},o:{$:1,c:{$:0,w:4,d:4},j:4,d:0,s:0,g:{e:{n:{a:2,o:5},z:{$:8,c:1},c:6,t:{r:6,ę:6,y:2}},o:0,n:4,a:0,i:0,r:0,u:0},ł:{$:3,d:["a",1],a:{w:{a:22,i:5},i:{m:1,c:2,z:1},ż:["e",1]},y:{$:1,r:3},i:{l:1,c:{$:1,ś:5},z:{$:1,o:2,a:2},s:1},g:1,ę:1,k:["e",1],s:{$:1,o:["i",2]},o:0,z:["es",2]},b:0,n:{$:3,t:4,j:4,l:4,i:0,r:4,a:{w:["i",5],i:["z",6]},w:{$:4,ó:0},o:{$:1,z:["s",2],i:{s:6,z:6},r:4,j:2},z:4,e:0,n:4,y:4,u:0,ż:4,m:4,c:4,d:4,b:0,p:4},w:{$:4,o:{n:0,k:0,s:0,r:0,i:0,ł:0}},t:{$:0,s:["a",4],y:3,i:["b",3],ę:{$:2,j:1,i:["c",1],z:1}},l:0,i:0,f:0,k:{$:4,a:0,l:["y",0],b:0,ć:0,w:["ci",0],ś:0,ł:3,o:0,d:0,p:0},u:0,r:{$:0,o:{i:6,k:4}},h:0,z:{$:0,c:["aw",4],d:4},p:0,m:{$:0,a:4},e:0,a:0,y:0,o:0,v:0,ż:0},i:{n:{$:3,a:{w:{y:5,i:5},ł:["p",4],i:["z",1],p:1},t:0,j:4,l:4,i:0,w:{$:4,o:0},z:4,o:0,m:4,y:0,r:4,e:{$:1,i:{c:3,s:6},ż:["e",2],j:2},n:4,ś:0,ż:4,c:0,d:0,b:4,k:0,ł:0,h:0},k:{s:{ń:0,w:0,r:["i",0],l:{$:0,e:4},o:["i",3]},z:["c",3],t:{a:["d",3],ą:3},c:0,y:["it",3],e:["l",0],b:["ro",3],n:["u",3],ł:3,w:3,ż:{$:3,i:4},d:["ą",3],ó:0},r:0,d:0,l:{$:3,e:{$:4,i:{n:1,m:1},ż:0,l:1,z:1},a:["iw",5],o:4,l:4,g:1,u:{$:4,z:["c",3]},y:{$:1,r:3},i:{w:["h",4],l:1,c:{$:1,ś:5},z:{$:1,o:2,a:2},s:1},r:2,k:["e",1],d:{$:1,e:2},ę:1,w:4,ś:{$:0,e:{$:2,r:4},a:1},z:["es",2],b:["a",0],ź:2},h:0,f:0,i:{v:0,i:0},m:{$:1,a:{k:{z:2,n:2,w:2},i:{n:5,c:5}},y:{n:{a:2,o:5},z:{$:8,c:1},c:6,t:{$:6,i:2,s:1,u:2,y:2}},i:{k:["a",3],n:3,o:2},e:0,u:0,o:0,z:0},c:{ś:{$:3,i:1,y:1,u:{$:1,j:0},a:["p",1]},n:3,a:{$:3,r:["t",4],ł:4},i:3,y:3,r:3,ę:{$:2,i:{c:1,w:4},j:1,r:4,z:1}},w:{$:1,o:{k:{t:2,n:2,z:2,d:2},j:["o",5],i:5},a:0,t:0,i:4,y:0,ó:0},z:{a:3,o:3},s:{$:5,r:3,a:0,s:0,e:4,i:0,u:0,o:4,ż:1,t:3,w:3,y:0},u:0,v:0,a:0,o:0,e:0,t:0,b:0,p:0,x:0},w:{$:3,o:0,ó:{d:["ho",2],t:{n:["a",1],s:{y:2,i:2},a:["t",1]},i:["c",2],n:["z",0],k:{ł:1,t:1,b:["o",1],n:{$:1,a:3},z:1,d:1}},e:0,t:0,y:0,a:0,i:0,r:0,u:0,z:0},d:{$:0,ó:{$:3,r:["ś",0],z:0}},p:0,j:{e:{$:3,i:{$:1,k:["a",3],n:{$:4,t:3,m:0,c:1},m:3,w:{$:4,t:1},p:0,c:{$:4,b:2}},n:{a:{$:1,w:6},o:{$:2,j:5}},z:{$:7,s:{ż:5,t:2,w:2,a:3},r:0,c:{$:3,a:0},d:["ę",1]},w:["r",0],c:{$:5,ą:{z:2,i:2,c:2,n:2,l:2,ż:2},ę:0},l:4,t:{i:1,ę:{$:5,j:2,z:2},u:1,r:5,y:1},ż:0,j:["wo",2]},y:{$:21,z:["r",3],ż:4},u:3,o:0,a:{r:{o:0,k:0},z:["yc",0],i:["s",0]},i:{r:0,n:{k:3,g:{$:3,e:2},d:["a",2]}},ó:3},l:{$:0,e:["b",3]},ę:{j:{u:{$:1,z:["c",3]},e:1,i:3,y:3},m:["j",3],k:{y:["r",3],s:["l",3],ż:3},t:{s:["li",1],y:3},z:["s",{o:3,u:["m",3]}],d:{a:["j",13],j:["e",1]},n:{k:["e",1],g:["e",1],z:["c",3],d:1,a:["t",3]},ż:{ą:["si",1],a:["k",3]},h:["roc",0],s:{o:["i",1],a:["p",3]}},ć:{a:{w:{o:{r:2,m:2,n:2},y:{t:2,w:2,d:2,n:2,m:2},i:2},i:["z",3]},ś:{e:["i",1],u:3,j:1,a:3,ą:1},e:{$:3,z:["pr",2],i:["z",1]},i:{l:3,c:{$:3,ś:{$:2,m:4}},z:{$:3,o:1,a:1},o:3,s:3},y:{z:3,ż:{$:3,e:4}},ę:{$:1,z:3,i:{n:{d:5,ś:5},c:3,p:4},j:3},ą:{$:3,n:{g:["e",2],s:["o",2]}},o:0,ź:{$:1,y:3}},z:{$:0,s:{y:{z:1,ż:1},e:{$:5,j:{a:1,i:2,y:2},c:1,i:{$:2,z:7,m:1,s:6,w:3},ż:2},i:{$:3,l:1,c:{$:1,ś:5},z:{$:1,o:2,a:2},s:1},a:3},ó:27,d:["e",3]},ą:{j:{u:{$:1,z:["c",3]},e:1,a:3,i:3,o:1,y:3},n:{a:{$:3,w:{y:5,i:5},i:["m",4]},o:{z:1,l:1,i:{$:1,z:6,s:6},c:1,j:2,ż:1},d:["a",1],s:["ro",1],g:["e",1],k:["e",1]},k:{ż:3,a:29},z:{s:{j:6,ż:2,t:1,w:1,o:3,u:["m",3]},d:["da",1]},c:["ą",{$:2,j:{u:5,e:5},z:{$:1,s:2},i:1,c:1,n:1,l:1,ż:1,d:1}],t:{i:["b",3],u:3,y:3,ę:{$:2,i:["c",1],j:1,z:1},r:["a",2]},i:{c:1,z:["d",1]},s:{o:["i",1],a:["p",3]},d:{a:["j",13],j:{$:28,e:1}},m:["j",3],b:["so",0],ż:{o:["w",3],a:["k",3]}},f:0,ś:{$:1,y:{$:0,b:{$:4,ł:{$:2,y:5}}},a:{ł:{a:["w",6],y:2,i:{l:2,c:2,z:2,s:2},g:2,d:["a",2],ę:2,s:2},p:4},e:{ł:{a:["w",6],y:2,i:{l:2,c:2,z:2,s:2},g:2,d:["a",2],ą:2,s:2,k:["e",2]},ż:0,z:0,i:["n",3]},o:{ł:{a:["w",6],y:2,i:{l:2,c:2,z:2,s:2},g:2,d:2,ę:2,s:2},b:0,c:0,n:14,r:14,t:0},i:0,u:4,j:0},x:0,ń:{a:{w:{o:{r:2,d:2,n:2},y:{d:2,w:2},i:2},p:3},e:{$:3,z:{c:["z",6],s:["o",1]},i:{c:4,s:{$:2,e:5}},ż:{e:["z",1],a:["r",1]},j:1}},v:0,ż:{$:0,a:["k",4]},ź:{$:32,d:{j:["e",1],e:{j:3,i:4}},a:4}};
 const _EXC = Object.assign(Object.create(null), {chcia:"chc",wykonywa:"wykon",kierowa:"kier",musia:"mus",traktowa:"trakt",dokonywa:"dokon",podejmowa:"podejm",organizowa:"organiz",produkowa:"produk",reprezentowa:"reprezent",wywoływa:"wywoł",przekonywa:"przekon",słysza:"słysz",przyjmowa:"przyjm",opuszcz:"opu",wspomnia:"wspomni",pomyśla:"pomyśl",otw:"otworz",zajmowa:"zajm",porównywa:"porówn",prezentowa:"prezent",obserwowa:"obserw",przechowywa:"przechow",proponowa:"propon",występowa:"występ"});
-
 const _PFX_TRIE = {n:{a:{j:{a:{d:0,r:0,z:0},d:{w:0,ą:0,ę:0,ź:0},e:{f:3,g:3,k:3,l:3,n:3,s:3,"":0},i:{f:0},k:{i:0,w:0},m:{e:0,u:0,y:0,ó:0},t:{c:0,k:0,u:0},u:{k:0,l:0},w:{ż:0},ą:0,ę:0,ś:{p:0},"":3}},i:{e:{a:{g:0,u:0},b:{e:0,i:0,o:0,y:0,ó:0,ą:0},c:{c:0,k:0,n:0,u:0,ą:0},d:{b:0,i:0,w:0,ł:0,ź:0,ż:0},e:{e:0,f:0,n:0,t:0,u:0},g:{d:0},h:{i:0},k:{e:0,t:0},l:{b:0,s:0,z:0},m:{c:0,k:0,ł:0},n:{c:0,s:0},p:{e:0,p:0,t:0,w:0},r:{d:0,ó:0},s:{e:0,o:0},t:{z:0},w:{o:0,ó:0,ą:0},ć:{k:0},ś:{m:0,t:0,ć:0},ź:0,ż:{m:0,o:0},"":3}}}};
-
 const _AFF_MIN = 4;
-
-const _MSL = 2;
-
-const _MCSL = null;
-
 const _MAX_CODE = 380;
-
 const _SHIFT = 6;
-
-function _canBridge(add) { return 0; }
-
-function _linkNode(raw, msl, mcsl, dag, memo) {
-  if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === "number") {
-    const idx = raw[0];
-    let n = memo[idx];
-    if (n === undefined) memo[idx] = n = _linkNode(dag[idx], msl, mcsl, dag, memo);
-    return n;
-  }
-  let op = raw;
-  if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) op = raw.$;
-  let n = 999999, cut = 0, add = "", br = 0;
-  if (typeof op === "number") {
-    if (op >= 0) {
-      n = op + msl; cut = op; add = ""; br = 1;
-    } else {
-      const o = _OPS[-1 - op];
-      cut = o[0]; add = o[1];
-      n = mcsl !== null ? (add ? Math.max(cut + 1, cut + mcsl) : Math.max(cut + 1, cut + msl)) : Math.max(cut + 1, cut + msl - add.length);
-      br = _canBridge(add);
-    }
-  }
-  const c = Object.create(null);
-  const node = { c, n, cut, add, br };
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return node;
-  for (const k in raw) {
-    if (k === "$") continue;
-    let v = raw[k];
-    let child;
-    if (Array.isArray(v) && v.length === 2 && typeof v[0] === "string") {
-      const pfx = v[0];
-      child = _linkNode(v[1], msl, mcsl, dag, memo);
-      for (let j = 0; j < pfx.length; j++) {
-        const midC = Object.create(null);
-        midC[pfx[j]] = child;
-        child = { c: midC, n: 999999, cut: 0, add: "", br: 0 };
-      }
-    } else {
-      child = _linkNode(v, msl, mcsl, dag, memo);
-    }
-    node.c[k] = child;
-  }
-  return node;
+const _CID = new Uint8Array(_MAX_CODE + 1);
+let _nextCid = 1;
+function _linkNode(raw, dag, memo) {
+if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === "number") {
+const idx = raw[0];
+let n = memo[idx];
+if (n === undefined) memo[idx] = n = _linkNode(dag[idx], dag, memo);
+return n;
 }
-
-const _ROOT = _linkNode(_RAW, _MSL, _MCSL, [], {});
-
+let op = raw;
+if (raw !== null && typeof raw === "object" && !Array.isArray(raw)) op = raw.$;
+let n = 999999, cut = 0, add = "", br = 0;
+if (typeof op === "number") {
+const o = _OPS[op];
+cut = o[0]; add = o[1]; n = o[2]; br = o[3];
+}
+const c = Object.create(null);
+const node = { c, n, cut, add, br };
+if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return node;
+for (const k in raw) {
+if (k === "$") continue;
+let v = raw[k];
+let child;
+if (Array.isArray(v) && v.length === 2 && typeof v[0] === "string") {
+const pfx = v[0];
+child = _linkNode(v[1], dag, memo);
+for (let j = 0; j < pfx.length; j++) {
+const midC = Object.create(null);
+midC[pfx[j]] = child;
+child = { c: midC, n: 999999, cut: 0, add: "", br: 0 };
+}
+} else {
+child = _linkNode(v, dag, memo);
+}
+node.c[k] = child;
+}
+return node;
+}
+const _ROOT = _linkNode(_RAW, [], {});
 const _STATES = [];
 const _NODE_TO_ID = new Map();
 function _assign(node) {
-  let id = _NODE_TO_ID.get(node);
-  if (id !== undefined) return id;
-  id = _STATES.length;
-  _NODE_TO_ID.set(node, id);
-  _STATES.push(node);
-  for (const ch in node.c) _assign(node.c[ch]);
-  return id;
+let id = _NODE_TO_ID.get(node);
+if (id !== undefined) return id;
+id = _STATES.length;
+_NODE_TO_ID.set(node, id);
+_STATES.push(node);
+for (const ch in node.c) _assign(node.c[ch]);
+return id;
 }
 _assign(_ROOT);
-
 const _NUM_STATES = _STATES.length;
-const _CID = new Uint8Array(_MAX_CODE + 1);
-let _nextCid = 1;
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  for (const ch in node.c) {
-    const code = ch.charCodeAt(0);
-    if (code <= _MAX_CODE && _CID[code] === 0) {
-      _CID[code] = _nextCid++;
-    }
-  }
+const node = _STATES[s];
+for (const ch in node.c) {
+const code = ch.charCodeAt(0);
+if (code <= _MAX_CODE && _CID[code] === 0) {
+_CID[code] = _nextCid++;
+}
+}
 }
 const _PFX_STATES = [];
 const _PFX_NODE_TO_ID = new Map();
 function _assignPfx(node) {
-  let id = _PFX_NODE_TO_ID.get(node);
-  if (id !== undefined) return id;
-  id = _PFX_STATES.length;
-  _PFX_NODE_TO_ID.set(node, id);
-  _PFX_STATES.push(node);
-  if (node !== null && typeof node === "object") {
-    for (const ch in node) {
-      if (ch === "") continue;
-      _assignPfx(node[ch]);
-    }
-  }
-  return id;
+let id = _PFX_NODE_TO_ID.get(node);
+if (id !== undefined) return id;
+id = _PFX_STATES.length;
+_PFX_NODE_TO_ID.set(node, id);
+_PFX_STATES.push(node);
+if (node !== null && typeof node === "object") {
+for (const ch in node) {
+if (ch === "") continue;
+_assignPfx(node[ch]);
+}
+}
+return id;
 }
 _assignPfx(_PFX_TRIE);
-
 const _NUM_PFX_STATES = _PFX_STATES.length;
 for (let s = 0; s < _NUM_PFX_STATES; s++) {
-  const node = _PFX_STATES[s];
-  if (node !== null && typeof node === "object") {
-    for (const ch in node) {
-      if (ch === "") continue;
-      const code = ch.charCodeAt(0);
-      if (code <= _MAX_CODE && _CID[code] === 0) {
-        _CID[code] = _nextCid++;
-      }
-    }
-  }
+const node = _PFX_STATES[s];
+if (node !== null && typeof node === "object") {
+for (const ch in node) {
+if (ch === "") continue;
+const code = ch.charCodeAt(0);
+if (code <= _MAX_CODE && _CID[code] === 0) {
+_CID[code] = _nextCid++;
 }
-
+}
+}
+}
 const _PFX_NEXT = new Int32Array(_NUM_PFX_STATES << _SHIFT);
 const _PFX_NEED = new Uint8Array(_NUM_PFX_STATES);
 const _PFX_OP = new Int8Array(_NUM_PFX_STATES);
-
 for (let s = 0; s < _NUM_PFX_STATES; s++) {
-  const node = _PFX_STATES[s];
-  let op = -1;
-  if (typeof node === "number") {
-    op = node;
-  } else if (node !== null && typeof node === "object" && typeof node[""] === "number") {
-    op = node[""];
-  }
-  _PFX_OP[s] = op;
-  if (op === 0) {
-    _PFX_NEED[s] = 0;
-  } else if (op > 0) {
-    _PFX_NEED[s] = op + _AFF_MIN;
-  } else {
-    _PFX_NEED[s] = 255;
-  }
+const node = _PFX_STATES[s];
+let op = -1;
+if (typeof node === "number") {
+op = node;
+} else if (node !== null && typeof node === "object" && typeof node[""] === "number") {
+op = node[""];
 }
-
+_PFX_OP[s] = op;
+if (op === 0) {
+_PFX_NEED[s] = 0;
+} else if (op > 0) {
+_PFX_NEED[s] = op + _AFF_MIN;
+} else {
+_PFX_NEED[s] = 255;
+}
+}
 for (let s = 0; s < _NUM_PFX_STATES; s++) {
-  const node = _PFX_STATES[s];
-  if (node === null || typeof node !== "object") continue;
-  const base = s << _SHIFT;
-  for (const ch in node) {
-    if (ch === "") continue;
-    const code = ch.charCodeAt(0);
-    const cid = code <= _MAX_CODE ? _CID[code] : 0;
-    if (cid === 0) continue;
-    const child = node[ch];
-    const childId = _PFX_NODE_TO_ID.get(child);
-    let hasKids = false;
-    if (child !== null && typeof child === "object") {
-      for (const k in child) {
-        if (k !== "") { hasKids = true; break; }
-      }
-    }
-    if (hasKids) {
-      _PFX_NEXT[base | cid] = childId;
-    } else {
-      _PFX_NEXT[base | cid] = ~childId;
-    }
-  }
+const node = _PFX_STATES[s];
+if (node === null || typeof node !== "object") continue;
+const base = s << _SHIFT;
+for (const ch in node) {
+if (ch === "") continue;
+const code = ch.charCodeAt(0);
+const cid = code <= _MAX_CODE ? _CID[code] : 0;
+if (cid === 0) continue;
+const child = node[ch];
+const childId = _PFX_NODE_TO_ID.get(child);
+let hasKids = false;
+if (child !== null && typeof child === "object") {
+for (const k in child) {
+if (k !== "") { hasKids = true; break; }
 }
-
+}
+if (hasKids) {
+_PFX_NEXT[base | cid] = childId;
+} else {
+_PFX_NEXT[base | cid] = ~childId;
+}
+}
+}
 const _OP_MAP = new Map();
 const _OP_CUT_LIST = [];
 const _OP_ADD_LIST = [];
 const _OP_BR_LIST = [];
-
 function _getOp(cut, add, br) {
-  const k = cut + ":" + add + ":" + br;
-  let idx = _OP_MAP.get(k);
-  if (idx === undefined) {
-    idx = _OP_CUT_LIST.length;
-    _OP_MAP.set(k, idx);
-    _OP_CUT_LIST.push(cut);
-    _OP_ADD_LIST.push(add);
-    _OP_BR_LIST.push(br);
-  }
-  return idx;
+const k = cut + ":" + add + ":" + br;
+let idx = _OP_MAP.get(k);
+if (idx === undefined) {
+idx = _OP_CUT_LIST.length;
+_OP_MAP.set(k, idx);
+_OP_CUT_LIST.push(cut);
+_OP_ADD_LIST.push(add);
+_OP_BR_LIST.push(br);
 }
-
+return idx;
+}
 const _NEXT = new Int32Array(_NUM_STATES << _SHIFT);
 const _NEED = new Uint8Array(_NUM_STATES);
 const _OP = new Int32Array(_NUM_STATES);
-
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  if (node.n < 255) {
-    _NEED[s] = node.n;
-    _OP[s] = _getOp(node.cut, node.add, node.br);
-  } else {
-    _NEED[s] = 255;
-    _OP[s] = -1;
-  }
+const node = _STATES[s];
+if (node.n < 255) {
+_NEED[s] = node.n;
+_OP[s] = _getOp(node.cut, node.add, node.br);
+} else {
+_NEED[s] = 255;
+_OP[s] = -1;
 }
-
+}
 for (let s = 0; s < _NUM_STATES; s++) {
-  const node = _STATES[s];
-  const base = s << _SHIFT;
-  for (const ch in node.c) {
-    const code = ch.charCodeAt(0);
-    const cid = code <= _MAX_CODE ? _CID[code] : 0;
-    if (cid === 0) continue;
-    const child = node.c[ch];
-    const childId = _NODE_TO_ID.get(child);
-    let hasKids = false;
-    for (const _ in child.c) { hasKids = true; break; }
-    if (hasKids) {
-      _NEXT[base | cid] = childId;
-    } else {
-      _NEXT[base | cid] = ~childId;
-    }
-  }
+const node = _STATES[s];
+const base = s << _SHIFT;
+for (const ch in node.c) {
+const code = ch.charCodeAt(0);
+const cid = code <= _MAX_CODE ? _CID[code] : 0;
+if (cid === 0) continue;
+const child = node.c[ch];
+const childId = _NODE_TO_ID.get(child);
+let hasKids = false;
+for (const _ in child.c) { hasKids = true; break; }
+if (hasKids) {
+_NEXT[base | cid] = childId;
+} else {
+_NEXT[base | cid] = ~childId;
 }
-
+}
+}
 const _OP_CUT = new Int32Array(_OP_CUT_LIST);
 const _OP_ADD = _OP_ADD_LIST;
 const _OP_BR = new Uint8Array(_OP_BR_LIST);
-
 function _stemWord(word) {
 if (!word) return "";
+// normalize
 let w = word.toLowerCase();
+// lookup
 const exc = _EXC[w];
 if (typeof exc === "string") return exc;
 if (w.length < 2) return w;
+// prefix
 if (w.length > _AFF_MIN) {
 let pstate = 0;
 let bestP = _PFX_NEED[0] <= w.length && _PFX_OP[0] >= 0 ? _PFX_OP[0] : 0;
@@ -270,6 +240,7 @@ const excPfx = _EXC[w];
 if (typeof excPfx === "string") return excPfx;
 }
 }
+// suffix
 const wLen = w.length;
 let bestOp = -1;
 if (_NEED[0] <= wLen) bestOp = _OP[0];
@@ -289,13 +260,16 @@ break;
 state = nxt;
 if (_NEED[state] <= wLen) bestOp = _OP[state];
 }
+// bridge
 if (bestOp >= 0) {
 const cut = _OP_CUT[bestOp];
 const add = _OP_ADD[bestOp];
 if (cut > 0 || add.length > 0) {
 w = (cut > 0 ? w.slice(0, wLen - cut) : w) + add;
+if (_OP_BR[bestOp] === 1) {
 const excTrie = _EXC[w];
 if (typeof excTrie === "string") return excTrie;
+}
 }
 }
 return w;
@@ -397,4 +371,5 @@ Stemmer.stemWord = stemWord;
 Stemmer.stemWords = stemWords;
 Stemmer.clearCache = clearCache;
 export { Stemmer as PolishStemmer };
+export const MODEL_INFO = {name:"general_xxs-precision",language:"pl",language_name:"Polish",mode:"stem",size:"",variant:"",version:null,created_at:"2026-12-08T14:41:40.021816+00:00",vocabulary_size:473361,unique_exceptions:25,precision:0.9205,recall:0.7926,f1:0.8518};
 export default Stemmer;

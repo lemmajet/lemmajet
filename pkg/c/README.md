@@ -115,8 +115,12 @@ int main(void) {
 | `int lemmajet_stem_cstr(m, word, out, cap)` | Convenience wrapper passing `len = (size_t)-1`. |
 | `int lemmajet_lemmatize_cstr(m, word, out, cap)` | Convenience wrapper passing `len = (size_t)-1`. |
 | `const lemmajet_dict_t* lemmajet_get_dict(lang, mode, profile)` | Looks up a compiled `static const` model by `(lang, mode, profile)` in [`lemmajet_dict.h`](lemmajet_dict.h). |
-| `const lemmajet_model_t* lemmajet_lookup_model(alg)` | Looks up `"pl"`/`"polish"`, `"en_lemma"`, etc. in `lemmajet_registry.h`. |
+| `const lemmajet_model_t* lemmajet_lookup_model(alg)` | Looks up `"pl"`/`"polish"`, `"en_lemma"`, etc. in [`lemmajet_registry.h`](lemmajet_registry.h). |
 | `void lemmajet_registry_init(void)` | Registers `lemmajet_lookup_model` for `sb_stemmer_new`. |
+
+### Compile-Time `ModelInfo` Metadata Macros (`v0.9.0`)
+
+Each emitted model header defines compile-time metadata macros prefixed by `<SYMBOL_UPPER>_*` (for example, `LEMMAJET_MODEL_PL_GENERAL_MD_BALANCED_STEM_NAME`, `..._LANGUAGE`, `..._LANGUAGE_NAME`, `..._MODE`, `..._SIZE`, `..._VARIANT`, plus `..._VERSION`, `..._CREATED_AT`, `..._VOCAB_SIZE`, `..._UNIQUE_EXCEPTIONS`, `..._PRECISION`, `..._RECALL`, and `..._F1` when present).
 
 ---
 
@@ -173,7 +177,7 @@ Targets exported by [`CMakeLists.txt`](CMakeLists.txt):
 
 ### Regenerating Model Headers (Dense vs `--compact` DAT)
 
-From the repository root, rebuild generated C headers with [`scripts/build_pkg.py`](../../scripts/build_pkg.py):
+From the compiler repository root, rebuild generated C headers with `scripts/build_pkg.py`:
 
 ```bash
 # Default dense byte-trie headers (fastest single-model throughput)

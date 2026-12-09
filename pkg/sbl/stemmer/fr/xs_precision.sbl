@@ -8,6 +8,8 @@
           /             License : MIT (Please retain this header)
 ============================================================================
 */
+/* Pipeline: normalize -> lookup -> prefix -> suffix -> bridge */
+/* ModelInfo: name=general_xs-precision, language=fr, language_name=French, mode=stem, size=, variant=, created_at=2026-12-08T14:37:06.583585+00:00, vocabulary_size=185324, unique_exceptions=200, precision=0.9251, recall=0.8434, f1=0.8824 */
 
 stringescapes {}
 
@@ -30,7 +32,6 @@ routines (
     strip_prefix
     strip_enclitics
     apply_suffix_trie
-    normalize_tail
     op_0_1
     op_0_2
     op_0_3
@@ -59,7 +60,7 @@ routines (
 externals ( lemmatize stem )
 
 backwardmode (
-    /* Stage 1: Suppletive / Irregular Exceptions Lookup */
+    /* Step: lookup (Suppletive / Irregular Exceptions Lookup) */
     define exceptions as (
         [substring] atlimit among (
   'a' (<- 'av')
@@ -265,7 +266,7 @@ backwardmode (
         )
     )
 
-    /* Stage 2b: Movable Enclitic Stripping */
+    /* Step: prefix (Movable Enclitic Stripping) */
     define strip_enclitics as (false)
 
     define op_0_1 as ($cutv = 1 set pfx_changed)
@@ -292,152 +293,150 @@ backwardmode (
     define op_4_7 as (test hop 4 $cutv = 7 set pfx_changed)
     define op_4_8 as (test hop 4 $cutv = 8 set pfx_changed)
 
-    /* Stage 3: Pruned Reversed Suffix-Trie CutAdd Transducer */
+    /* Step: suffix (Pruned Reversed Suffix-Trie CutAdd Transducer) */
     define apply_suffix_trie as (
         $cutv = 0
         (
             [ test substring hop cutv ] among (
-                'ai' op_2_2 'aines' op_0_2 'ais' op_2_3 'aisons' op_0_1 'aisse' op_0_1 'aisses' op_0_2
-                'aissez' op_0_2 'aite' op_0_1 'aites' op_0_2 'ait{u00e9}' op_0_1 'ait{u00e9}s' op_0_2 'ale' op_0_1
-                'ales' op_1_3 'amener' op_0_4 'amis' op_0_1 'ancer' op_0_2 'ann{u00e9}es' op_0_1 'ant' op_2_3
-                'antes' op_2_5 'an{u00e9}e' op_0_1 'appe' op_0_1 'arent' op_0_3 'arons' op_0_3 'asmes' op_2_5
-                'asse' op_2_4 'asses' op_2_5 'atrice' op_0_4 'attit' op_0_3 'attra' op_0_3 'attre' op_0_3
-                'auses' op_0_1 'aut{u00e9}s' op_0_1 'aux' op_1_2 'ayer' op_0_2 'a{u00ee}t' op_2_3 'a{u00ee}tre' op_2_5
-                'bent' op_1_3 'bions' op_1_4 'bla' op_0_1 'blie' op_0_1 'blis' op_0_1 'bra' op_0_1
-                'brent' op_0_3 'bue' op_0_1 'caine' op_0_1 'cal' op_0_1 'cale' op_0_2 'cer' op_2_3
-                'cera' op_2_4 'cerai' op_2_5 'cerais' op_2_6 'cerait' op_2_6 'ceras' op_2_5 'cerez' op_2_5
-                'ceriez' op_2_6 'cerne' op_0_1 'cerons' op_2_6 'ceront' op_2_6 'cevant' op_2_6 'cevez' op_2_5
-                'cevons' op_2_6 'cez' op_2_3 'cha' op_0_1 'ciale' op_0_2 'ciez' op_2_4 'cions' op_2_5
-                'cir' op_0_1 'clure' op_0_2 'clut' op_0_1 'crite' op_0_2 'crites' op_0_3 'crivez' op_0_3
-                'cs' op_1_1 'cte' op_0_1 'ctes' op_0_2 'cult{u00e9}s' op_0_1 'c{u00e8}de' op_1_3 'c{u00e8}rent' op_2_6
-                'c{u00e9}' op_2_2 'c{u00e9}s' op_2_3 'dante' op_1_4 'dants' op_1_4 'das' op_1_2 'dent' op_1_3
-                'dient' op_0_3 'dions' op_1_4 'dir' op_0_1 'dire' op_0_2 'disait' op_0_4 'disant' op_0_4
-                'disent' op_0_4 'dit' op_0_1 'dons' op_1_3 'dra' op_1_2 'drai' op_1_3 'drais' op_1_4
-                'drait' op_1_4 'dras' op_1_3 'drez' op_1_3 'driez' op_1_4 'drions' op_3_7 'drons' op_1_4
-                'dront' op_1_4 'ds' op_1_1 'du' op_1_1 'due' op_1_2 'dues' op_1_3 'duis' op_0_1
-                'duise' op_0_2 'duite' op_0_2 'dus' op_1_2 'ea' op_2_2 'eai' op_2_3 'eaient' op_2_6
-                'eais' op_2_4 'eait' op_2_4 'eant' op_2_4 'eantes' op_2_6 'eants' op_2_5 'eas' op_2_3
-                'easse' op_2_5 'easses' op_2_6 'eaux' op_0_1 'efs' op_0_1 'eint' op_0_2 'elles' op_0_3
-                'emble' op_0_1 'enais' op_2_5 'enait' op_2_5 'enant' op_2_5 'enants' op_2_6 'ende' op_0_1
-                'end{u00ee}t' op_0_2 'enez' op_2_4 'eniez' op_2_5 'enions' op_2_6 'ennent' op_3_7 'enons' op_2_5
-                'ental' op_0_1 'enu' op_2_3 'enus' op_2_4 'eons' op_2_4 'er' op_2_2 'erai' op_2_4
-                'erait' op_2_5 'erez' op_2_4 'eriiez' op_2_6 'eroies' op_2_6 'erois' op_2_5 'eroit' op_2_5
-                'es' op_1_1 'essent' op_0_3 'essiez' op_0_3 'etiens' op_0_4 'ettant' op_2_6 'ettent' op_2_6
-                'eule' op_0_1 'eure' op_0_1 'eures' op_0_2 'euse' op_0_2 'eux' op_0_1 'evoir' op_3_6
-                'ez' op_2_2 'e{u00e2}mes' op_2_5 'e{u00e2}t' op_2_3 'e{u00e2}tes' op_2_5 'ferme' op_0_1 'ffe' op_0_1
-                'fia' op_0_1 'fias' op_0_2 'fie' op_0_1 'fient' op_0_3 'fies' op_0_2 'fiez' op_0_2
-                'figure' op_0_1 'fions' op_0_3 'fle' op_0_1 'frent' op_1_4 'fs' op_2_2 'fuse' op_0_1
-                'f{u00e8}re' op_1_3 'garde' op_0_1 'gent' op_1_3 'gions' op_1_4 'gir' op_0_1 'git' op_0_1
-                'gna' op_0_1 'gnis' op_2_4 'gnisse' op_2_6 'gnit' op_2_4 'gn{u00ee}mes' op_2_6 'gn{u00ee}t' op_2_4
-                'gn{u00ee}tes' op_2_6 'gs' op_1_1 'g{u00e8}re' op_1_3 'g{u00e8}res' op_1_4 'has' op_1_2 'hent' op_1_3
-                'heures' op_0_1 'hions' op_1_4 'hir' op_0_1 'hit' op_0_1 'hons' op_1_3 'hute' op_0_1
-                'iante' op_1_4 'iants' op_1_4 'idus' op_0_1 'ielle' op_0_2 'iendra' op_2_6 'ient' op_3_5
-                'iez' op_2_3 'if' op_1_1 'iiens' op_4_7 'iions' op_1_4 'ilibre' op_0_1 'imas' op_0_2
-                'imite' op_0_1 'indra' op_1_4 'indrai' op_1_5 'indras' op_1_5 'indre' op_1_4 'indrez' op_1_5
-                'inir' op_0_1 'ints' op_1_3 'inue' op_0_1 'ipal' op_0_1 'ira' op_1_2 'irai' op_1_3
-                'irais' op_1_4 'irait' op_1_4 'iras' op_1_3 'irez' op_1_3 'iriez' op_1_4 'irions' op_1_5
-                'irons' op_1_4 'iront' op_1_4 'ise' op_0_1 'isent' op_0_3 'ises' op_0_2 'isions' op_0_4
-                'issais' op_1_5 'issait' op_1_5 'issant' op_1_5 'isse' op_1_3 'issent' op_1_5 'isses' op_1_4
-                'issez' op_1_4 'issiez' op_1_5 'issons' op_1_5 'is{u00ee}t' op_1_3 'it' op_3_3 'it{u00e9}s' op_0_1
-                'ivante' op_0_4 'ive' op_1_2 'ives' op_1_3 'ivre' op_0_1 'ivres' op_0_2 'i{u00e8}res' op_1_4
-                'lacent' op_0_4 'lac{u00e9}e' op_0_3 'lac{u00e9}es' op_0_4 'lama' op_0_1 'lame' op_0_1 'las' op_1_2
-                'lent' op_1_3 'lever' op_1_4 'lev{u00e9}' op_1_3 'lev{u00e9}es' op_1_5 'lev{u00e9}s' op_1_4 'lient' op_0_3
-                'lies' op_0_2 'lige' op_0_1 'lions' op_1_4 'lir' op_0_1 'lirent' op_0_4 'lit' op_0_1
-                'li{u00e8}re' op_0_3 'lla' op_0_1 'lons' op_1_3 'ls' op_1_1 'lue' op_0_1 'lues' op_0_2
-                'l{u00e8}ve' op_1_3 'manda' op_0_1 'mande' op_0_1 'mandes' op_0_2 'marque' op_0_1 'men{u00e9}' op_1_3
-                'met' op_1_2 'mets' op_1_3 'mettez' op_1_5 'mina' op_0_1 'mions' op_1_4 'mis' op_1_2
-                'mise' op_1_3 'mises' op_1_4 'mit' op_1_2 'mons' op_1_3 'montre' op_0_1 'mplis' op_0_1
-                'mpte' op_0_1 'ms' op_1_1 'mule' op_0_1 'nal' op_0_1 'nante' op_1_4 'nants' op_1_4
-                'nas' op_1_2 'ncent' op_1_4 'ndis' op_0_2 'ndit' op_0_2 'ndre' op_0_2 'nelle' op_0_2
-                'nent' op_1_3 'nions' op_1_4 'nir' op_3_4 'nirent' op_3_7 'nit' op_0_1 'nna' op_0_1
-                'nne' op_1_2 'nnes' op_1_3 'nomme' op_0_1 'nonce' op_0_2 'nons' op_1_3 'note' op_0_1
-                'nrent' op_3_6 'ns' op_1_1 'nsent' op_0_3 'nsse' op_3_5 'nssent' op_3_7 'nsses' op_3_6
-                'nssiez' op_3_7 'ntale' op_0_2 'nte' op_0_1 'ntes' op_0_2 'ntions' op_0_4 'ntrait' op_0_3
-                'nue' op_1_2 'nues' op_1_3 'n{u00e7}ons' op_1_4 'oint' op_0_2 'oisse' op_0_1 'oites' op_0_2
-                'oivent' op_3_7 'ompre' op_0_2 'onale' op_0_2 'onne' op_0_1 'onnes' op_0_2 'onnu' op_0_1
-                'onnus' op_0_2 'orais' op_0_3 'oras' op_0_2 'orent' op_0_3 'oriez' op_0_3 'orions' op_0_4
-                'orons' op_0_3 'orte' op_0_1 'osants' op_0_4 'osent' op_0_3 'osions' op_0_4 'ouble' op_0_1
-                'oue' op_0_1 'oues' op_0_2 'oule' op_0_1 'oure' op_0_1 'ourne' op_0_1 'ourus' op_0_2
-                'ouve' op_0_1 'ouvre' op_0_2 'o{u00ee}tre' op_1_4 'pants' op_1_4 'pare' op_0_1 'pense' op_0_1
-                'penses' op_0_2 'pent' op_1_3 'peu' op_0_1 'pirait' op_0_3 'pirent' op_0_3 'plie' op_0_1
-                'plique' op_0_1 'pons' op_1_3 'pose' op_0_1 'poses' op_0_2 'ppa' op_0_1 'ppelle' op_0_2
-                'presse' op_0_1 'pris' op_0_2 'prit' op_0_2 'quise' op_0_3 'quit' op_0_2 'qu{u00e9}rir' op_0_4
-                'ra' op_3_3 'raient' op_3_7 'rais' op_3_5 'rales' op_0_2 'randit' op_0_1 'rante' op_1_4
-                'rants' op_1_4 'ras' op_3_4 'relle' op_0_2 'rend' op_1_3 'rendra' op_1_5 'rendre' op_1_5
-                'rends' op_1_4 'renne' op_1_4 'rent' op_3_5 'reste' op_0_1 'rfs' op_0_1 'rient' op_0_3
-                'riez' op_3_5 'rige' op_0_1 'rime' op_0_1 'rions' op_3_6 'rir' op_0_1 'rire' op_0_2
-                'rises' op_0_1 'rit' op_0_1 'rits' op_0_2 'rive' op_0_1 'rma' op_0_1 'rmas' op_0_2
-                'rment' op_0_3 'rna' op_0_1 'rnir' op_0_1 'roche' op_0_1 'roient' op_3_7 'rons' op_3_5
-                'ront' op_3_5 'rra' op_0_1 'rrais' op_0_3 'rriez' op_0_3 'rrions' op_0_4 'rrons' op_0_3
-                'rs' op_1_1 'ruite' op_0_2 'rurent' op_1_5 'rve' op_0_1 'rves' op_0_2 'r{u00e8}tes' op_1_4
-                'sa' op_1_1 'sacre' op_0_1 'sas' op_1_2 'sent' op_4_6 'signe' op_0_1 'sirent' op_2_6
-                'siste' op_0_1 'soiz' op_4_6 'sons' op_1_3 'spire' op_0_1 'sp{u00e8}re' op_0_3 'ssiez' op_3_6
-                'ssions' op_3_7 'suites' op_0_1 'sulte' op_0_1 'sume' op_0_1 'ta' op_1_1 'tache' op_0_1
-                'tante' op_1_4 'tants' op_1_4 'tas' op_1_2 'tent' op_1_3 'tenues' op_1_5 'tient' op_1_4
-                'tir' op_0_1 'tire' op_0_1 'tis' op_0_1 'tit' op_0_1 'tons' op_1_3 'tous' op_0_1
-                'trais' op_4_7 'trait' op_4_7 'tras' op_0_2 'trent' op_0_3 'triez' op_4_7 'trions' op_4_8
-                'trons' op_0_3 'tront' op_4_7 'ts' op_1_1 'ttions' op_0_4 'ttra' op_3_5 'ttre' op_3_5
-                'ttu' op_1_2 'tue' op_0_1 'ua' op_1_1 'uante' op_1_4 'uants' op_1_4 'uas' op_1_2
-                'uelle' op_0_2 'uent' op_1_3 'uient' op_1_4 'uiert' op_1_4 'uions' op_1_4 'uir' op_0_1
-                'uire' op_0_2 'uisais' op_0_4 'uisait' op_0_4 'uisant' op_0_4 'uisent' op_0_4 'uisez' op_0_3
-                'uisis' op_0_3 'uisons' op_0_4 'uisses' op_0_1 'uit' op_0_1 'uites' op_0_3 'uits' op_0_2
-                'ula' op_0_1 'umaine' op_0_1 'unies' op_0_2 'unir' op_0_1 'uons' op_1_3 'ups' op_0_1
-                'ura' op_0_1 'urais' op_0_3 'uras' op_0_2 'urent' op_0_3 'uriez' op_0_3 'urions' op_0_4
-                'urir' op_0_2 'urons' op_0_3 'uru' op_0_1 'urut' op_0_2 'usent' op_0_3 'uses' op_1_3
-                'uvrant' op_0_4 'uvrez' op_0_3 'va' op_1_1 'valent' op_0_4 'vants' op_1_4 'vas' op_1_2
-                'vaut' op_0_2 'veille' op_0_1 'vent' op_1_3 'vert' op_1_3 'verts' op_1_4 'vienne' op_1_5
-                'viens' op_1_4 'vient' op_1_4 'vions' op_1_4 'vive' op_0_1 'vons' op_1_3 'voque' op_0_1
-                'vra' op_0_1 'vrais' op_1_4 'vrait' op_1_4 'vras' op_0_2 'vrent' op_1_4 'vriez' op_1_4
-                'vrions' op_1_5 'vrir' op_1_3 'vrira' op_1_4 'vriras' op_1_5 'vrit' op_1_3 'vrons' op_1_4
-                'vront' op_1_4 'yai' op_2_3 'yaient' op_2_6 'yais' op_2_4 'yait' op_2_4 'yant' op_2_4
-                'yer' op_2_3 'yez' op_2_3 'yiez' op_2_4 'yions' op_2_5 'yons' op_2_4 'y{u00e8}rent' op_2_6
-                'y{u00e9}' op_2_2 'y{u00e9}e' op_2_3 'y{u00e9}es' op_2_4 'y{u00e9}s' op_2_3 'zaines' op_0_1 '{u00e2}mes' op_2_4
-                '{u00e2}t' op_2_2 '{u00e2}tes' op_2_4 '{u00e7}a' op_2_2 '{u00e7}ai' op_2_3 '{u00e7}aient' op_2_6 '{u00e7}ais' op_2_4
-                '{u00e7}ait' op_2_4 '{u00e7}ant' op_2_4 '{u00e7}as' op_2_3 '{u00e7}asse' op_2_5 '{u00e7}asses' op_2_6 '{u00e7}oit' op_2_4
-                '{u00e7}u' op_2_2 '{u00e7}ue' op_2_3 '{u00e7}ues' op_2_4 '{u00e7}us' op_2_3 '{u00e7}ut' op_2_3 '{u00e7}{u00e2}mes' op_2_5
-                '{u00e7}{u00e2}t' op_2_3 '{u00e7}{u00e2}tes' op_2_5 '{u00e8}dent' op_2_5 '{u00e8}nent' op_2_5 '{u00e8}rera' op_2_5 '{u00e8}rerai' op_2_6
-                '{u00e8}reras' op_2_6 '{u00e8}rerez' op_2_6 '{u00e8}tent' op_2_5 '{u00e8}vent' op_2_5 '{u00e8}vera' op_2_5 '{u00e8}ves' op_2_4
-                '{u00e9}' op_2_1 '{u00e9}dait' op_2_5 '{u00e9}dant' op_2_5 '{u00e9}der' op_2_4 '{u00e9}dite' op_0_1 '{u00e9}d{u00e9}' op_2_3
-                '{u00e9}d{u00e9}s' op_2_4 '{u00e9}e' op_2_2 '{u00e9}es' op_2_3 '{u00e9}gions' op_0_1 '{u00e9}rai' op_2_4 '{u00e9}rait' op_2_5
-                '{u00e9}rant' op_2_5 '{u00e9}rasse' op_2_6 '{u00e9}rer' op_2_4 '{u00e9}rera' op_2_5 '{u00e9}rez' op_2_4 '{u00e9}r{u00e2}mes' op_2_6
-                '{u00e9}r{u00e2}t' op_2_4 '{u00e9}r{u00e2}tes' op_2_6 '{u00e9}r{u00e9}' op_2_3 '{u00e9}r{u00e9}e' op_2_4 '{u00e9}r{u00e9}es' op_2_5 '{u00e9}r{u00e9}s' op_2_4
-                '{u00e9}s' op_2_2 '{u00e9}tait' op_2_5 '{u00e9}tant' op_2_5 '{u00e9}ter' op_2_4 '{u00e9}t{u00e9}e' op_2_4 '{u00e9}t{u00e9}s' op_0_1
-                '{u00ee}nmes' op_2_5 '{u00ee}ntes' op_2_5 '{u00ee}tra' op_3_5 '{u00fb}mes' op_2_4
+'ai' op_2_2 'aines' op_0_2 'ais' op_2_3 'aisons' op_0_1 'aisse' op_0_1 'aisses' op_0_2
+'aissez' op_0_2 'aite' op_0_1 'aites' op_0_2 'ait{u00e9}' op_0_1 'ait{u00e9}s' op_0_2 'ale' op_0_1
+'ales' op_1_3 'amener' op_0_4 'amis' op_0_1 'ancer' op_0_2 'ann{u00e9}es' op_0_1 'ant' op_2_3
+'antes' op_2_5 'an{u00e9}e' op_0_1 'appe' op_0_1 'arent' op_0_3 'arons' op_0_3 'asmes' op_2_5
+'asse' op_2_4 'asses' op_2_5 'atrice' op_0_4 'attit' op_0_3 'attra' op_0_3 'attre' op_0_3
+'auses' op_0_1 'aut{u00e9}s' op_0_1 'aux' op_1_2 'ayer' op_0_2 'a{u00ee}t' op_2_3 'a{u00ee}tre' op_2_5
+'bent' op_1_3 'bions' op_1_4 'bla' op_0_1 'blie' op_0_1 'blis' op_0_1 'bra' op_0_1
+'brent' op_0_3 'bue' op_0_1 'caine' op_0_1 'cal' op_0_1 'cale' op_0_2 'cer' op_2_3
+'cera' op_2_4 'cerai' op_2_5 'cerais' op_2_6 'cerait' op_2_6 'ceras' op_2_5 'cerez' op_2_5
+'ceriez' op_2_6 'cerne' op_0_1 'cerons' op_2_6 'ceront' op_2_6 'cevant' op_2_6 'cevez' op_2_5
+'cevons' op_2_6 'cez' op_2_3 'cha' op_0_1 'ciale' op_0_2 'ciez' op_2_4 'cions' op_2_5
+'cir' op_0_1 'clure' op_0_2 'clut' op_0_1 'crite' op_0_2 'crites' op_0_3 'crivez' op_0_3
+'cs' op_1_1 'cte' op_0_1 'ctes' op_0_2 'cult{u00e9}s' op_0_1 'c{u00e8}de' op_1_3 'c{u00e8}rent' op_2_6
+'c{u00e9}' op_2_2 'c{u00e9}s' op_2_3 'dante' op_1_4 'dants' op_1_4 'das' op_1_2 'dent' op_1_3
+'dient' op_0_3 'dions' op_1_4 'dir' op_0_1 'dire' op_0_2 'disait' op_0_4 'disant' op_0_4
+'disent' op_0_4 'dit' op_0_1 'dons' op_1_3 'dra' op_1_2 'drai' op_1_3 'drais' op_1_4
+'drait' op_1_4 'dras' op_1_3 'drez' op_1_3 'driez' op_1_4 'drions' op_3_7 'drons' op_1_4
+'dront' op_1_4 'ds' op_1_1 'du' op_1_1 'due' op_1_2 'dues' op_1_3 'duis' op_0_1
+'duise' op_0_2 'duite' op_0_2 'dus' op_1_2 'ea' op_2_2 'eai' op_2_3 'eaient' op_2_6
+'eais' op_2_4 'eait' op_2_4 'eant' op_2_4 'eantes' op_2_6 'eants' op_2_5 'eas' op_2_3
+'easse' op_2_5 'easses' op_2_6 'eaux' op_0_1 'efs' op_0_1 'eint' op_0_2 'elles' op_0_3
+'emble' op_0_1 'enais' op_2_5 'enait' op_2_5 'enant' op_2_5 'enants' op_2_6 'ende' op_0_1
+'end{u00ee}t' op_0_2 'enez' op_2_4 'eniez' op_2_5 'enions' op_2_6 'ennent' op_3_7 'enons' op_2_5
+'ental' op_0_1 'enu' op_2_3 'enus' op_2_4 'eons' op_2_4 'er' op_2_2 'erai' op_2_4
+'erait' op_2_5 'erez' op_2_4 'eriiez' op_2_6 'eroies' op_2_6 'erois' op_2_5 'eroit' op_2_5
+'es' op_1_1 'essent' op_0_3 'essiez' op_0_3 'etiens' op_0_4 'ettant' op_2_6 'ettent' op_2_6
+'eule' op_0_1 'eure' op_0_1 'eures' op_0_2 'euse' op_0_2 'eux' op_0_1 'evoir' op_3_6
+'ez' op_2_2 'e{u00e2}mes' op_2_5 'e{u00e2}t' op_2_3 'e{u00e2}tes' op_2_5 'ferme' op_0_1 'ffe' op_0_1
+'fia' op_0_1 'fias' op_0_2 'fie' op_0_1 'fient' op_0_3 'fies' op_0_2 'fiez' op_0_2
+'figure' op_0_1 'fions' op_0_3 'fle' op_0_1 'frent' op_1_4 'fs' op_2_2 'fuse' op_0_1
+'f{u00e8}re' op_1_3 'garde' op_0_1 'gent' op_1_3 'gions' op_1_4 'gir' op_0_1 'git' op_0_1
+'gna' op_0_1 'gnis' op_2_4 'gnisse' op_2_6 'gnit' op_2_4 'gn{u00ee}mes' op_2_6 'gn{u00ee}t' op_2_4
+'gn{u00ee}tes' op_2_6 'gs' op_1_1 'g{u00e8}re' op_1_3 'g{u00e8}res' op_1_4 'has' op_1_2 'hent' op_1_3
+'heures' op_0_1 'hions' op_1_4 'hir' op_0_1 'hit' op_0_1 'hons' op_1_3 'hute' op_0_1
+'iante' op_1_4 'iants' op_1_4 'idus' op_0_1 'ielle' op_0_2 'iendra' op_2_6 'ient' op_3_5
+'iez' op_2_3 'if' op_1_1 'iiens' op_4_7 'iions' op_1_4 'ilibre' op_0_1 'imas' op_0_2
+'imite' op_0_1 'indra' op_1_4 'indrai' op_1_5 'indras' op_1_5 'indre' op_1_4 'indrez' op_1_5
+'inir' op_0_1 'ints' op_1_3 'inue' op_0_1 'ipal' op_0_1 'ira' op_1_2 'irai' op_1_3
+'irais' op_1_4 'irait' op_1_4 'iras' op_1_3 'irez' op_1_3 'iriez' op_1_4 'irions' op_1_5
+'irons' op_1_4 'iront' op_1_4 'ise' op_0_1 'isent' op_0_3 'ises' op_0_2 'isions' op_0_4
+'issais' op_1_5 'issait' op_1_5 'issant' op_1_5 'isse' op_1_3 'issent' op_1_5 'isses' op_1_4
+'issez' op_1_4 'issiez' op_1_5 'issons' op_1_5 'is{u00ee}t' op_1_3 'it' op_3_3 'it{u00e9}s' op_0_1
+'ivante' op_0_4 'ive' op_1_2 'ives' op_1_3 'ivre' op_0_1 'ivres' op_0_2 'i{u00e8}res' op_1_4
+'lacent' op_0_4 'lac{u00e9}e' op_0_3 'lac{u00e9}es' op_0_4 'lama' op_0_1 'lame' op_0_1 'las' op_1_2
+'lent' op_1_3 'lever' op_1_4 'lev{u00e9}' op_1_3 'lev{u00e9}es' op_1_5 'lev{u00e9}s' op_1_4 'lient' op_0_3
+'lies' op_0_2 'lige' op_0_1 'lions' op_1_4 'lir' op_0_1 'lirent' op_0_4 'lit' op_0_1
+'li{u00e8}re' op_0_3 'lla' op_0_1 'lons' op_1_3 'ls' op_1_1 'lue' op_0_1 'lues' op_0_2
+'l{u00e8}ve' op_1_3 'manda' op_0_1 'mande' op_0_1 'mandes' op_0_2 'marque' op_0_1 'men{u00e9}' op_1_3
+'met' op_1_2 'mets' op_1_3 'mettez' op_1_5 'mina' op_0_1 'mions' op_1_4 'mis' op_1_2
+'mise' op_1_3 'mises' op_1_4 'mit' op_1_2 'mons' op_1_3 'montre' op_0_1 'mplis' op_0_1
+'mpte' op_0_1 'ms' op_1_1 'mule' op_0_1 'nal' op_0_1 'nante' op_1_4 'nants' op_1_4
+'nas' op_1_2 'ncent' op_1_4 'ndis' op_0_2 'ndit' op_0_2 'ndre' op_0_2 'nelle' op_0_2
+'nent' op_1_3 'nions' op_1_4 'nir' op_3_4 'nirent' op_3_7 'nit' op_0_1 'nna' op_0_1
+'nne' op_1_2 'nnes' op_1_3 'nomme' op_0_1 'nonce' op_0_2 'nons' op_1_3 'note' op_0_1
+'nrent' op_3_6 'ns' op_1_1 'nsent' op_0_3 'nsse' op_3_5 'nssent' op_3_7 'nsses' op_3_6
+'nssiez' op_3_7 'ntale' op_0_2 'nte' op_0_1 'ntes' op_0_2 'ntions' op_0_4 'ntrait' op_0_3
+'nue' op_1_2 'nues' op_1_3 'n{u00e7}ons' op_1_4 'oint' op_0_2 'oisse' op_0_1 'oites' op_0_2
+'oivent' op_3_7 'ompre' op_0_2 'onale' op_0_2 'onne' op_0_1 'onnes' op_0_2 'onnu' op_0_1
+'onnus' op_0_2 'orais' op_0_3 'oras' op_0_2 'orent' op_0_3 'oriez' op_0_3 'orions' op_0_4
+'orons' op_0_3 'orte' op_0_1 'osants' op_0_4 'osent' op_0_3 'osions' op_0_4 'ouble' op_0_1
+'oue' op_0_1 'oues' op_0_2 'oule' op_0_1 'oure' op_0_1 'ourne' op_0_1 'ourus' op_0_2
+'ouve' op_0_1 'ouvre' op_0_2 'o{u00ee}tre' op_1_4 'pants' op_1_4 'pare' op_0_1 'pense' op_0_1
+'penses' op_0_2 'pent' op_1_3 'peu' op_0_1 'pirait' op_0_3 'pirent' op_0_3 'plie' op_0_1
+'plique' op_0_1 'pons' op_1_3 'pose' op_0_1 'poses' op_0_2 'ppa' op_0_1 'ppelle' op_0_2
+'presse' op_0_1 'pris' op_0_2 'prit' op_0_2 'quise' op_0_3 'quit' op_0_2 'qu{u00e9}rir' op_0_4
+'ra' op_3_3 'raient' op_3_7 'rais' op_3_5 'rales' op_0_2 'randit' op_0_1 'rante' op_1_4
+'rants' op_1_4 'ras' op_3_4 'relle' op_0_2 'rend' op_1_3 'rendra' op_1_5 'rendre' op_1_5
+'rends' op_1_4 'renne' op_1_4 'rent' op_3_5 'reste' op_0_1 'rfs' op_0_1 'rient' op_0_3
+'riez' op_3_5 'rige' op_0_1 'rime' op_0_1 'rions' op_3_6 'rir' op_0_1 'rire' op_0_2
+'rises' op_0_1 'rit' op_0_1 'rits' op_0_2 'rive' op_0_1 'rma' op_0_1 'rmas' op_0_2
+'rment' op_0_3 'rna' op_0_1 'rnir' op_0_1 'roche' op_0_1 'roient' op_3_7 'rons' op_3_5
+'ront' op_3_5 'rra' op_0_1 'rrais' op_0_3 'rriez' op_0_3 'rrions' op_0_4 'rrons' op_0_3
+'rs' op_1_1 'ruite' op_0_2 'rurent' op_1_5 'rve' op_0_1 'rves' op_0_2 'r{u00e8}tes' op_1_4
+'sa' op_1_1 'sacre' op_0_1 'sas' op_1_2 'sent' op_4_6 'signe' op_0_1 'sirent' op_2_6
+'siste' op_0_1 'soiz' op_4_6 'sons' op_1_3 'spire' op_0_1 'sp{u00e8}re' op_0_3 'ssiez' op_3_6
+'ssions' op_3_7 'suites' op_0_1 'sulte' op_0_1 'sume' op_0_1 'ta' op_1_1 'tache' op_0_1
+'tante' op_1_4 'tants' op_1_4 'tas' op_1_2 'tent' op_1_3 'tenues' op_1_5 'tient' op_1_4
+'tir' op_0_1 'tire' op_0_1 'tis' op_0_1 'tit' op_0_1 'tons' op_1_3 'tous' op_0_1
+'trais' op_4_7 'trait' op_4_7 'tras' op_0_2 'trent' op_0_3 'triez' op_4_7 'trions' op_4_8
+'trons' op_0_3 'tront' op_4_7 'ts' op_1_1 'ttions' op_0_4 'ttra' op_3_5 'ttre' op_3_5
+'ttu' op_1_2 'tue' op_0_1 'ua' op_1_1 'uante' op_1_4 'uants' op_1_4 'uas' op_1_2
+'uelle' op_0_2 'uent' op_1_3 'uient' op_1_4 'uiert' op_1_4 'uions' op_1_4 'uir' op_0_1
+'uire' op_0_2 'uisais' op_0_4 'uisait' op_0_4 'uisant' op_0_4 'uisent' op_0_4 'uisez' op_0_3
+'uisis' op_0_3 'uisons' op_0_4 'uisses' op_0_1 'uit' op_0_1 'uites' op_0_3 'uits' op_0_2
+'ula' op_0_1 'umaine' op_0_1 'unies' op_0_2 'unir' op_0_1 'uons' op_1_3 'ups' op_0_1
+'ura' op_0_1 'urais' op_0_3 'uras' op_0_2 'urent' op_0_3 'uriez' op_0_3 'urions' op_0_4
+'urir' op_0_2 'urons' op_0_3 'uru' op_0_1 'urut' op_0_2 'usent' op_0_3 'uses' op_1_3
+'uvrant' op_0_4 'uvrez' op_0_3 'va' op_1_1 'valent' op_0_4 'vants' op_1_4 'vas' op_1_2
+'vaut' op_0_2 'veille' op_0_1 'vent' op_1_3 'vert' op_1_3 'verts' op_1_4 'vienne' op_1_5
+'viens' op_1_4 'vient' op_1_4 'vions' op_1_4 'vive' op_0_1 'vons' op_1_3 'voque' op_0_1
+'vra' op_0_1 'vrais' op_1_4 'vrait' op_1_4 'vras' op_0_2 'vrent' op_1_4 'vriez' op_1_4
+'vrions' op_1_5 'vrir' op_1_3 'vrira' op_1_4 'vriras' op_1_5 'vrit' op_1_3 'vrons' op_1_4
+'vront' op_1_4 'yai' op_2_3 'yaient' op_2_6 'yais' op_2_4 'yait' op_2_4 'yant' op_2_4
+'yer' op_2_3 'yez' op_2_3 'yiez' op_2_4 'yions' op_2_5 'yons' op_2_4 'y{u00e8}rent' op_2_6
+'y{u00e9}' op_2_2 'y{u00e9}e' op_2_3 'y{u00e9}es' op_2_4 'y{u00e9}s' op_2_3 'zaines' op_0_1 '{u00e2}mes' op_2_4
+'{u00e2}t' op_2_2 '{u00e2}tes' op_2_4 '{u00e7}a' op_2_2 '{u00e7}ai' op_2_3 '{u00e7}aient' op_2_6 '{u00e7}ais' op_2_4
+'{u00e7}ait' op_2_4 '{u00e7}ant' op_2_4 '{u00e7}as' op_2_3 '{u00e7}asse' op_2_5 '{u00e7}asses' op_2_6 '{u00e7}oit' op_2_4
+'{u00e7}u' op_2_2 '{u00e7}ue' op_2_3 '{u00e7}ues' op_2_4 '{u00e7}us' op_2_3 '{u00e7}ut' op_2_3 '{u00e7}{u00e2}mes' op_2_5
+'{u00e7}{u00e2}t' op_2_3 '{u00e7}{u00e2}tes' op_2_5 '{u00e8}dent' op_2_5 '{u00e8}nent' op_2_5 '{u00e8}rera' op_2_5 '{u00e8}rerai' op_2_6
+'{u00e8}reras' op_2_6 '{u00e8}rerez' op_2_6 '{u00e8}tent' op_2_5 '{u00e8}vent' op_2_5 '{u00e8}vera' op_2_5 '{u00e8}ves' op_2_4
+'{u00e9}' op_2_1 '{u00e9}dait' op_2_5 '{u00e9}dant' op_2_5 '{u00e9}der' op_2_4 '{u00e9}dite' op_0_1 '{u00e9}d{u00e9}' op_2_3
+'{u00e9}d{u00e9}s' op_2_4 '{u00e9}e' op_2_2 '{u00e9}es' op_2_3 '{u00e9}gions' op_0_1 '{u00e9}rai' op_2_4 '{u00e9}rait' op_2_5
+'{u00e9}rant' op_2_5 '{u00e9}rasse' op_2_6 '{u00e9}rer' op_2_4 '{u00e9}rera' op_2_5 '{u00e9}rez' op_2_4 '{u00e9}r{u00e2}mes' op_2_6
+'{u00e9}r{u00e2}t' op_2_4 '{u00e9}r{u00e2}tes' op_2_6 '{u00e9}r{u00e9}' op_2_3 '{u00e9}r{u00e9}e' op_2_4 '{u00e9}r{u00e9}es' op_2_5 '{u00e9}r{u00e9}s' op_2_4
+'{u00e9}s' op_2_2 '{u00e9}tait' op_2_5 '{u00e9}tant' op_2_5 '{u00e9}ter' op_2_4 '{u00e9}t{u00e9}e' op_2_4 '{u00e9}t{u00e9}s' op_0_1
+'{u00ee}nmes' op_2_5 '{u00ee}ntes' op_2_5 '{u00ee}tra' op_3_5 '{u00fb}mes' op_2_4
                     (delete)
-                '{u00ee}mes' op_1_4 '{u00ee}t' op_1_2 '{u00ee}tes' op_1_4
+'{u00ee}mes' op_1_4 '{u00ee}t' op_1_2 '{u00ee}tes' op_1_4
                     (<- 'i')
-                'rront' op_2_6
+'rront' op_2_6
                     (<- 'o')
-                'ab{u00e9}e' 'acier' 'alais' 'anais' 'andais' 'andre'
-                'anne' 'annes' 'ara' 'arm{u00e9}e' 'asa' 'ata'
-                'atient' 'aut{u00e9}' 'avant' 'berger' 'bier' 'bit'
-                'bonne' 'bras' 'cant' 'cens' 'cient' 'cit'
-                'cques' 'crise' 'dale' 'dans' 'dens' 'dise'
-                'drent' 'eer' 'eit' 'embl{u00e9}e' 'emise' 'entr{u00e9}e'
-                'ert{u00e9}' 'et{u00e9}' 'faux' 'fils' 'fit' 'front'
-                'gant' 'gens' 'ghts' 'gr{u00e9}' 'hier' 'hner'
-                'idu' 'inoise' 'inte' 'it{u00e9}' 'ker' 'laise'
-                'live' 'mars' 'mier' 'moins' 'nier' 'nstant'
-                'nuit' 'ods' 'oids' 'olas' 'onais' 'oots'
-                'ora' 'ors' 'o{u00e9}' 'pier' 'pit' 'prise'
-                'rles' 'roit' 'rras' 'rrent' 'sdits' 'sier'
-                'sieurs' 'tans' 'tems' 'ther' 'th{u00e9}' 'th{u00e9}e'
-                'tier' 'tinent' 'ti{u00e9}' 'tra' 'trans' 'tts'
-                'tuit' 'ufs' 'uier' 'uisse' 'uss{u00e9}e' 'vers'
-                'vier' 'wer' 'zer' '{u00e9}dent' '{u00e9}dit' '{u00e9}rent'
-                '{u00e9}t{u00e9}'
+'ab{u00e9}e' 'acier' 'alais' 'anais' 'andais' 'andre'
+'anne' 'annes' 'ara' 'arm{u00e9}e' 'asa' 'ata'
+'atient' 'aut{u00e9}' 'avant' 'berger' 'bier' 'bit'
+'bonne' 'bras' 'cant' 'cens' 'cient' 'cit'
+'cques' 'crise' 'dale' 'dans' 'dens' 'dise'
+'drent' 'eer' 'eit' 'embl{u00e9}e' 'emise' 'entr{u00e9}e'
+'ert{u00e9}' 'et{u00e9}' 'faux' 'fils' 'fit' 'front'
+'gant' 'gens' 'ghts' 'gr{u00e9}' 'hier' 'hner'
+'idu' 'inoise' 'inte' 'it{u00e9}' 'ker' 'laise'
+'live' 'mars' 'mier' 'moins' 'nier' 'nstant'
+'nuit' 'ods' 'oids' 'olas' 'onais' 'oots'
+'ora' 'ors' 'o{u00e9}' 'pier' 'pit' 'prise'
+'rles' 'roit' 'rras' 'rrent' 'sdits' 'sier'
+'sieurs' 'tans' 'tems' 'ther' 'th{u00e9}' 'th{u00e9}e'
+'tier' 'tinent' 'ti{u00e9}' 'tra' 'trans' 'tts'
+'tuit' 'ufs' 'uier' 'uisse' 'uss{u00e9}e' 'vers'
+'vier' 'wer' 'zer' '{u00e9}dent' '{u00e9}dit' '{u00e9}rent'
+'{u00e9}t{u00e9}'
                     ()
             )
         )
     )
-
-    /* Stage 4: Stem-End Morphophonemic Tail Normalization */
-    define normalize_tail as (false)
 )
 
-/* Stage 2a: Forward Prefix Stripping */
+/* Step: prefix (Forward Prefix Stripping) */
 define strip_prefix as (false)
 
+/* Pipeline: normalize -> prefix -> lookup -> suffix -> bridge */
 define lemmatize as (
     unset pfx_changed
     do strip_prefix
@@ -448,7 +447,7 @@ define lemmatize as (
             ( pfx_changed exceptions ) or (
                 unset pfx_changed
                 do apply_suffix_trie
-                ( pfx_changed exceptions ) or do normalize_tail
+                do ( pfx_changed exceptions )
             )
         )
     )

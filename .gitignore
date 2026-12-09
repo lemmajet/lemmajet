@@ -40,5 +40,8 @@ pkg/c/**/*.so
 pkg/c/**/*.dylib
 pkg/c/**/*.dSYM/
 
+# Java / Maven build artifacts (pkg/java only)
+pkg/java/**/target/
+
 # Release staging directory
 dist/release/

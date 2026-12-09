@@ -6,43 +6,37 @@
 #    //////  / ////       Sponsor : https://lemmajet.org/sponsor
 #           /             License : MIT (Please retain this header)
 # ============================================================================
-
 _EXC = {"your":"you","give":"giv","share":"shar","their":"they","study":"stud","our":"we","rule":"rul","drive":"driv","provide":"provid","date":"dat","file":"fil","have":"ha","score":"scor","vote":"vot","complet":"complete","was":"be","trade":"trad","arriv":"arrive","men":"man","produce":"produc","range":"rang","smile":"smil","his":"he","serve":"serv","relat":"relate"}
-_RAW = {"":0,"n":{"e":{"m":2,"vi":2},"am":{"hc":2,"s":2}},"gni":{"":3,"n":{"e":0,"n":4},"tt":4,"bb":4,"r":{"r":4,"i":(3,"e"),"t":0},"dd":4,"ht":0,"y":{"n":4,"l":4,"f":4,"r":4},"mm":4,"c":{"":(3,"e"),"u":3},"g":{"a":(3,"e"),"g":4},"p":{"p":4,"e":0},"u":(3,"e"),"f":0,"j":0},"rehg":2,"tse":{"l":3,"d":3,"t":{"":3,"t":4},"s":2,"i":{"":(4,"y"),"l":4},"gn":3,"wo":3,"h":3,"k":3},"e":{"dul":1,"nod":2,"lbm":1,"cudo":1,"v":{"ie":1,"om":1},"zil":1,"kam":2,"mac":3},"s":{"":1,"u":0,"e":{"s":{"u":{"":2,"o":1},"s":2},"dul":2,"i":{"":3,"ce":0,"ko":1},"l":{"bm":2,"l":0},"h":2,"x":2,"o":2},"gni":{"":0,"r":1},"nom":0,"i":0,"a":{"i":0,"l":0,"mah":0,"w":0},"dnom":0,"s":0,"ci":{"t":{"s":0,"e":0},"n":0,"pm":0},"rm":0,"bc":0,"o":{"l":0,"a":0},"wen":0},"d":{"e":{"":2,"n":{"il":1,"g":0,"n":3},"s":{"a":1,"uo":1,"i":1,"o":1,"p":1},"t":{"a":{"i":1,"c":1,"u":1,"m":1},"ce":0,"t":3,"i":{"d":0,"r":0,"n":1}},"b":{"b":3,"ru":0},"r":{"r":3,"u":{"":1,"o":0},"i":{"":1,"a":0},"ev":0,"ac":1,"f":0,"d":0},"d":{"d":3,"ae":0},"l":{"b":{"a":1,"u":1},"le":3,"p":1,"ti":1},"g":{"":1,"n":2,"g":3,"re":2},"v":{"e":1,"a":1},"m":{"a":{"":1,"e":2},"m":3},"i":{"":3,"rf":0},"u":1,"c":{"":1,"ni":2},"zir":1,"e":0,"p":{"p":3,"a":1},"ki":1},"iap":2,"oot":3},"y":{"l":{"ek":1,"pp":1},"r":{"a":{"ro":1,"d":1},"t":1,"g":1,"r":{"":1,"e":0}},"nap":1,"ap":1,"t":{"i":{"sn":1,"ro":1,"tn":1},"sa":1,"ei":1},"cn":1,"gr":1,"f":{"":1,"f":0},"sa":1}}
-_MSL = 2
-_MCSL = None
+_OPS = ((2,None),(4,(-2,"",True)),(5,(-3,"",True)),(3,(-1,"",True)),(6,(-4,"",True)),(4,(-3,"e",True)),(5,(-4,"y",True)))
+_RAW = {"":0,"n":{"e":{"m":1,"vi":1},"am":{"hc":1,"s":1}},"gni":{"":2,"n":{"e":0,"n":4},"tt":4,"bb":4,"r":{"r":4,"i":5,"t":0},"dd":4,"ht":0,"y":{"n":4,"l":4,"f":4,"r":4},"mm":4,"c":{"":5,"u":2},"g":{"a":5,"g":4},"p":{"p":4,"e":0},"u":5,"f":0,"j":0},"rehg":1,"tse":{"l":2,"d":2,"t":{"":2,"t":4},"s":1,"i":{"":6,"l":4},"gn":2,"wo":2,"h":2,"k":2},"e":{"dul":3,"nod":1,"lbm":3,"cudo":3,"v":{"ie":3,"om":3},"zil":3,"kam":1,"mac":2},"s":{"":3,"u":0,"e":{"s":{"u":{"":1,"o":3},"s":1},"dul":1,"i":{"":2,"ce":0,"ko":3},"l":{"bm":1,"l":0},"h":1,"x":1,"o":1},"gni":{"":0,"r":3},"nom":0,"i":0,"a":{"i":0,"l":0,"mah":0,"w":0},"dnom":0,"s":0,"ci":{"t":{"s":0,"e":0},"n":0,"pm":0},"rm":0,"bc":0,"o":{"l":0,"a":0},"wen":0},"d":{"e":{"":1,"n":{"il":3,"g":0,"n":2},"s":{"a":3,"uo":3,"i":3,"o":3,"p":3},"t":{"a":{"i":3,"c":3,"u":3,"m":3},"ce":0,"t":2,"i":{"d":0,"r":0,"n":3}},"b":{"b":2,"ru":0},"r":{"r":2,"u":{"":3,"o":0},"i":{"":3,"a":0},"ev":0,"ac":3,"f":0,"d":0},"d":{"d":2,"ae":0},"l":{"b":{"a":3,"u":3},"le":2,"p":3,"ti":3},"g":{"":3,"n":1,"g":2,"re":1},"v":{"e":3,"a":3},"m":{"a":{"":3,"e":1},"m":2},"i":{"":2,"rf":0},"u":3,"c":{"":3,"ni":1},"zir":3,"e":0,"p":{"p":2,"a":3},"ki":3},"iap":1,"oot":2},"y":{"l":{"ek":3,"pp":3},"r":{"a":{"ro":3,"d":3},"t":3,"g":3,"r":{"":3,"e":0}},"nap":3,"ap":3,"t":{"i":{"sn":3,"ro":3,"tn":3},"sa":3,"ei":3},"cn":3,"gr":3,"f":{"":3,"f":0},"sa":3}}
 
 
 _N = 999999
 _E = {}
 
 
-def _opinfo(raw, msl, mcsl):
+def _opinfo(raw):
     if type(raw) is dict:
         raw = raw.get("")
     if raw is None:
         return _N, None
-    if type(raw) is int:
-        return raw + msl, ((-raw, '') if raw else None)
-    c, a = raw
-    need = (max(c + 1, c + mcsl) if a else max(c + 1, c + msl)) if mcsl is not None else max(c + 1, c + msl - len(a))
-    return need, (((-c if c else None), a) if (c or a) else None)
+    return _OPS[raw]
 
 
-def _link(raw, msl, mcsl, dag, memo):
+def _link(raw, dag, memo):
     out = {}
     for k, v in raw.items():
         if not k:
             continue
-        if type(v) in (list, tuple) and len(v) == 1:
+        if type(v) is tuple and len(v) == 1:
             i = v[0]
             v = dag[i]
             child = memo.get(i)
             if child is None:
-                child = memo[i] = _link(v, msl, mcsl, dag, memo) if type(v) is dict else _E
+                child = memo[i] = _link(v, dag, memo) if type(v) is dict else _E
         else:
-            child = _link(v, msl, mcsl, dag, memo) if type(v) is dict else _E
-        nd, op = _opinfo(v, msl, mcsl)
+            child = _link(v, dag, memo) if type(v) is dict else _E
+        nd, op = _opinfo(v)
         ent = (child, nd, op)
         for ch in reversed(k[1:]):
             ent = ({ch: ent}, _N, None)
@@ -50,10 +44,9 @@ def _link(raw, msl, mcsl, dag, memo):
     return out
 
 
-_ROOT = _link(_RAW, _MSL, _MCSL, (), {}) if type(_RAW) is dict else {}
-_ROOT_NEED, _ROOT_OP = _opinfo(_RAW, _MSL, _MCSL)
+_ROOT = _link(_RAW, (), {}) if type(_RAW) is dict else {}
+_ROOT_NEED, _ROOT_OP = _opinfo(_RAW)
 del _RAW
-
 
 def _jump(root, root_need, root_op, k=3):
     table = {}
@@ -69,7 +62,7 @@ def _jump(root, root_need, root_op, k=3):
                 ch_chain = ((nd, op),) + tuple(c for c in chain if c[0] < nd)
             rec(child, ch + path, ch_chain, depth + 1)
 
-    rec(root, '', ((root_need, root_op),) if root_need < _N else (), 0)
+    rec(root, "", ((root_need, root_op),) if root_need < _N else (), 0)
     return table
 
 
@@ -79,10 +72,14 @@ _jget = _jump(_ROOT, _ROOT_NEED, _ROOT_OP, 3).get
 def _stem_word(word: str) -> str:
     if not word:
         return ""
+    # normalize
     w = word.lower()
+    # lookup
     exc = _EXC.get(w)
     if exc is not None:
         return exc
+    # prefix
+    # suffix
     wl = len(w)
     t = _jget(w[-3:]) if wl >= 3 else None
     if t is not None:
@@ -115,12 +112,14 @@ def _stem_word(word: str) -> str:
             if nd <= wl:
                 best = op
             i -= 1
+    # bridge
     if best is not None:
-        nc, s = best[:2]
+        nc, s, cb = best
         w = w[:nc] + s
-        exc_trie = _EXC.get(w)
-        if exc_trie is not None:
-            return exc_trie
+        if cb:
+            exc_trie = _EXC.get(w)
+            if exc_trie is not None:
+                return exc_trie
     return w
 
 
@@ -230,9 +229,19 @@ stemWords = stem_words
 clear_cache = _DEFAULT_STEMMER.clear_cache
 
 
+MODEL_INFO: dict[str, str | int | float | None] = {"name":"general_xxs-precision","language":"en","language_name":"English","mode":"stem","size":"","variant":"","version":None,"created_at":"2026-12-08T14:28:22.052632+00:00","vocabulary_size":98749,"unique_exceptions":25,"precision":0.9652,"recall":0.9269,"f1":0.9457}
+
+
+def info() -> dict[str, str | int | float | None]:
+    """Return a shallow copy of the model's runtime metadata."""
+    return dict(MODEL_INFO)
+
+
 __all__ = [
     "Stemmer",
     "EnglishStemmer",
+    "MODEL_INFO",
+    "info",
     "clear_cache",
     "stem",
     "stemWord",

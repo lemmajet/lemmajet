@@ -18,7 +18,7 @@ Each `lemmajet_<lang>` extension wraps LemmaJet's ANSI C runtime (`pkg/c/lemmaje
 
 ## 2. Quick Start with Docker (`postgres:17`)
 
-The multi-stage `pkg/c/postgres/Dockerfile` supports `PG_MAJOR` (`15`, `16`, `17`), `LANGS`, and `PROFILES` build arguments:
+The multi-stage `pkg/c/postgres/Dockerfile` supports `PG_MAJOR` (`15`, `16`, `17`), `LANGS`, `PROFILES` (default `"md_balanced"`), and `WITH_STEM` (default `0`, lemma-only; set `1` to opt into `Mode = 'stem'`) build arguments:
 
 - **`builder` stage**: Installs `build-essential` and `postgresql-server-dev-${PG_MAJOR}`, compiles `liblemmajet` objects with `-fPIC`, and builds/installs each `lemmajet_<lang>.so`.
 - **`runtime` stage**: Copies only `lemmajet_*.so`, `lemmajet_*.control`, and `lemmajet_*--1.0.sql` into a clean `postgres:${PG_MAJOR}` image (zero compiler or `-dev` header bloat).
@@ -30,11 +30,18 @@ The multi-stage `pkg/c/postgres/Dockerfile` supports `PG_MAJOR` (`15`, `16`, `17
 # Build lean runtime image with all 6 languages and run the 6-language PGXS smoke suite
 make -C pkg/c/postgres pg-test
 
-# Or build a minimal single-language runtime image (e.g., Polish only)
+# Or build a minimal single-language runtime image (defaults to lemma-only, md_balanced)
+docker build -f pkg/c/postgres/Dockerfile --target runtime \
+  --build-arg PG_MAJOR=17 \
+  --build-arg LANGS="pl" \
+  -t lemmajet-pg-pl:17 pkg/c
+
+# Opt in to additional profiles and/or Mode = 'stem'
 docker build -f pkg/c/postgres/Dockerfile --target runtime \
   --build-arg PG_MAJOR=17 \
   --build-arg LANGS="pl" \
   --build-arg PROFILES="sm_balanced md_balanced" \
+  --build-arg WITH_STEM=1 \
   -t lemmajet-pg-pl:17 pkg/c
 ```
 
@@ -64,7 +71,11 @@ The core `make -C pkg/c` target remains 100% free of PostgreSQL or SQLite depend
 
 ```bash
 # Build and install Polish and English extensions into PostgreSQL's libdir/extension
-sudo make -C pkg/c/postgres install LANGS="pl en" PROFILES="xs_balanced sm_balanced md_balanced"
+# (defaults to lemma-only, md_balanced profile)
+sudo make -C pkg/c/postgres install LANGS="pl en"
+
+# Opt in to additional profiles and/or Mode = 'stem'
+sudo make -C pkg/c/postgres install LANGS="pl en" PROFILES="xs_balanced sm_balanced md_balanced" WITH_STEM=1
 
 # Or build via pkg/c delegation (without installing)
 make -C pkg/c postgres LANGS="pl en"
@@ -129,6 +140,8 @@ Create a custom dictionary from `lemmajet_<lang>_template` with any combination 
 > # or Docker:
 > make -C pkg/c/postgres docker-build PROFILES="xs_balanced sm_balanced md_balanced" WITH_STEM=1
 > ```
+
+Example custom stem-mode dictionary (requires building with `PROFILES="xs_balanced md_balanced"` and `WITH_STEM=1`):
 
 ```sql
 CREATE TEXT SEARCH DICTIONARY en_stem_xs (
@@ -215,7 +228,7 @@ The script walks through:
 
 ## 7. 6-Language & `hunspell-pl` Benchmarks (`bench_pg.py`)
 
-Measured with `uv run python3 pkg/c/postgres/bench_pg.py --no-build --json-out /tmp/lemmajet_pg_bench.json` inside PostgreSQL `17.12 (Debian 17.12-1.pgdg13+1)` (`--reps 500`: `7,000` Polish docs, `19,000` English docs, `5,000` docs each for `de`/`es`/`fr`/`cs`).
+Measured with `uv run python3 pkg/c/postgres/bench_pg.py --no-build --json-out /tmp/lemmajet_pg_bench.json` inside PostgreSQL `17.12 (Debian 17.12-1.pgdg13+1)` against a multi-profile + stem build (`PROFILES="xs_balanced sm_balanced md_balanced" WITH_STEM=1`) to compare all profiles and modes side by side (`--reps 500`: `7,000` Polish docs, `19,000` English docs, `5,000` docs each for `de`/`es`/`fr`/`cs`).
 
 ### Smoke Recall, `ts_stat()` Lexeme Reduction, GIN Throughput & `ts_rank_cd()` Latency
 
@@ -254,7 +267,7 @@ Measured with `uv run python3 pkg/c/postgres/bench_pg.py --no-build --json-out /
 
 ### Compiled `.so` Sizes & Polish Per-Backend Worker RAM (`/proc/<pid>/smaps_rollup`)
 
-Compiled `.so` sizes (all 3 profiles bundled per language for `en`; `sm_balanced` + `md_balanced` for `pl`/`de`/`es`/`fr`/`cs`):
+Compiled `.so` sizes below reflect the full multi-profile + `WITH_STEM=1` build (all 3 profiles in both `lemma` and `stem` modes for `en`; `sm_balanced` + `md_balanced` in both modes for `pl`/`de`/`es`/`fr`/`cs`). The default single-profile `lemma`-only build (`PROFILES="md_balanced"`, `WITH_STEM=0`) omits the extra profiles and stem models for a substantially smaller `.so` footprint:
 
 | Extension | `.so` Size |
 | :--- | :---: |

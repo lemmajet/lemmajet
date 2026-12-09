@@ -1,6 +1,6 @@
 # ANSI C Emitter (`c_emitter.py`) & Runtime (`lemmajet.h`) Architecture & Optimizations
 
-This document explains how LemmaJet's optimized ANSI C (C99) emitter and header-only runtime implement the [Universal 4-Stage Inference Pipeline](model-inference-and-bridge-architecture.md), why the finalized architecture delivers a **1.9x–2.5x cold-stream speedup**, **2.1x–2.6x Zipf-stream speedup**, and **2.9x–4.1x hot-set speedup** (up to **78M–81.5M words/s** on English and **52M–63M words/s** on Slavic/Germanic models) with **zero dynamic memory allocation** and **zero external dependencies**, and which optimization ideas were accepted or rejected after empirical verification across Spikes `007`–`013`.
+This document explains how LemmaJet's optimized ANSI C (C99) emitter and header-only runtime implement the [Universal 4-Stage Inference Pipeline](model-inference-and-bridge-architecture.md), why the finalized architecture delivers a **1.9x–2.5x cold-stream speedup**, **2.1x–2.6x Zipf-stream speedup**, and **2.9x–4.1x hot-set speedup** (up to **78M–81.5M words/s** on English and **52M–63M words/s** on Slavic/Germanic models) with **zero dynamic memory allocation** and **zero external dependencies**, and which optimization ideas were accepted or rejected after empirical verification.
 
 > **Distribution Notice**:
 > This document is bundled directly into the standalone ANSI C package distribution (`pkg/c/docs/c-emitter-optimizations.md`) so systems engineers embedding LemmaJet into C/C++ search engines, databases, or indexing daemons understand every memory-layout, cache, and Unicode design decision.
@@ -9,7 +9,7 @@ This document explains how LemmaJet's optimized ANSI C (C99) emitter and header-
 
 ## 1. Why the Baseline ANSI C Engine Bottlenecked (`lemmajet.h` V1)
 
-An honest cross-TU benchmark against real `libstemmer.a` (Snowball C, Spike `007`) revealed why the initial C99 implementation (`6.1M–9.7M w/s` on `cold-50k`, `15.6M–20.9M w/s` on `hot-10`) trailed Snowball's hand-written C code on Polish (`0.31x–0.37x`), Czech (`0.39x–0.43x`), and Spanish (`0.63x–0.79x`), while exposing two structural hazards:
+An honest cross-TU benchmark against real `libstemmer.a` (Snowball C) revealed why the initial C99 implementation (`6.1M–9.7M w/s` on `cold-50k`, `15.6M–20.9M w/s` on `hot-10`) trailed Snowball's hand-written C code on Polish (`0.31x–0.37x`), Czech (`0.39x–0.43x`), and Spanish (`0.63x–0.79x`), while exposing two structural hazards:
 
 ### Four Runtime Bottlenecks in the Baseline Loop
 1. **`bsearch` + `strcmp` Exception Lookups (Up to 4× per Word)**:
@@ -21,7 +21,7 @@ An honest cross-TU benchmark against real `libstemmer.a` (Snowball C, Spike `007
 4. **Redundant Output Buffer Copy (`stem_buf[512]`)**:
    - The baseline formatted the candidate stem into a 512-byte stack scratch buffer, ran bridge checks, applied tail substitutions, and only then copied into `out`.
 
-### Measurement & Header Hygiene Hazards Discovered in Spike 007
+### Measurement & Header Hygiene Hazards Found During Initial Benchmarking
 - **Self-Benchmarking Bug**: `pkg/c/benchmarks/bench_c.c` compiled with `-DLEMMAJET_ENABLE_SNOWBALL_COMPAT`, which `#define`d `sb_stemmer_stem` to `lj_sb_stemmer_stem` — causing "Snowball" benchmarks in the same translation unit to call LemmaJet itself. Isolating `libstemmer.h` in a separate C99 TU fixed this permanently.
 - **`sb_symbol` Redefinition Collision**: `pkg/c/lemmajet.h:129` declared `typedef unsigned char sb_symbol;` unconditionally, colliding with `libstemmer.h` under `-std=c99 -pedantic -Werror`. `sb_symbol` and Snowball shim declarations must be guarded behind `#ifdef LEMMAJET_ENABLE_SNOWBALL_COMPAT`.
 
@@ -31,14 +31,14 @@ An honest cross-TU benchmark against real `libstemmer.a` (Snowball C, Spike `007
 
 Every optimization below was verified against the unoptimized V1 C reference across **600,000+ words** (`0` mismatches) under `-std=c99 -O3 -Wall -Wextra -Werror -pedantic` across three memory regimes (`hot-10`, `cold-50k` unique words, `zipf-200k` `tf`-weighted tokens).
 
-### Optimization 1: Compile-Time Open-Addressed FNV-1a Exception Hash Table (Spike 008 — `c_v2`)
+### Optimization 1: Compile-Time Open-Addressed FNV-1a Exception Hash Table (`c_v2`)
 Replace sorted `lemmajet_exc_entry_t` arrays and `bsearch`/`strcmp` with a power-of-2 open-addressed hash table generated at compile time:
 - **64-bit Length Bitmask (`uint64_t len_mask`)**: Immediately rejects candidate lengths that do not exist in the exception set in 1 bitwise instruction (`!(ht->len_mask & (1ULL << len))`).
 - **Incremental Stage 0 FNV-1a**: Compute the 32-bit FNV-1a hash inline while lowercasing the input bytes in Stage 0, so Stage 1 enters the hash slot directly with zero second pass over the word.
 - **Packed Contiguous Byte Blob (`uint8_t blob[]`)**: Both exception keys and stems live inside a flat `uint8_t` byte array indexed by `(word_off, word_len, stem_off, stem_len)` inside `lj_exc_hash_slot_t`, avoiding `-Woverlength-strings` (>4095-char literal error in pedantic C99) and hex-escape greediness.
 - **Impact**: **2.14x–2.90x** `hot-10`, **1.79x–2.21x** `cold-50k`, and **1.54x–2.18x** `zipf-200k` speedup across all 12 models. Immediately puts `en`, `de`, `es`, and `fr` ahead of real Snowball C across all 3 regimes.
 
-### Optimization 2: Pure Byte-Level UTF-8 Tries (`byte_cid[256]`) & Single-Pass Stage 0 (Spike 011 — `c_v5`)
+### Optimization 2: Pure Byte-Level UTF-8 Tries (`byte_cid[256]`) & Single-Pass Stage 0 (`c_v5`)
 Rather than decoding UTF-8 into code points (`uint16_t cp_arr[128]`), constructing `byte_off[129]`, and checking `c <= max_code` in `cid[]`, compile Stage 2 (prefix) and Stage 3 (reversed suffix) directly over **UTF-8 bytes**:
 - **Fixed `byte_cid[256]` Alphabet**: `byte_cid[b]` maps each possible UTF-8 byte directly (`0..N`) without bounds checking — every byte value fits in `uint8_t`, eliminating `c <= max_code` and deleting ~514 bytes of stack arrays (`cp_arr` + `byte_off`).
 - **Reversed Multibyte Sequences**: In the suffix trie, multibyte UTF-8 characters (`2..4` bytes) are expanded in reverse byte order (trailing continuation byte first, leading byte last), matching backward scanning directly from `active_utf8[active_utf8_len - 1]` down to `0`.
@@ -49,20 +49,20 @@ Rather than decoding UTF-8 into code points (`uint16_t cp_arr[128]`), constructi
 
 > [!WARNING]
 > **Critical Implementation Subtlety (`pfx_op` Units in Byte Tries)**:
-> When deeper nodes in a Stage 2 byte prefix trie inherit an ancestor `pfx_op`, `pfx_op[state]` still encodes the number of *code points* to strip (`3` for Polish `"naj"`/`"nie"`), **not** the raw loop byte index `i + 1`! Stepping `bestP_cp` characters forward from `w_utf8[0]` (or checking `bestP_bytes` carefully) is essential; assuming `i + 1` bytes produced `125 / 50,000` Polish mismatches during Spike `011` until corrected (`0 / 600,072`).
+> When deeper nodes in a Stage 2 byte prefix trie inherit an ancestor `pfx_op`, `pfx_op[state]` still encodes the number of *code points* to strip (`3` for Polish `"naj"`/`"nie"`), **not** the raw loop byte index `i + 1`! Stepping `bestP_cp` characters forward from `w_utf8[0]` (or checking `bestP_bytes` carefully) is essential; assuming `i + 1` bytes produced `125 / 50,000` Polish mismatches during early byte-trie testing until corrected (`0 / 600,072`).
 
-### Optimization 3: Pure-ASCII Fast Path & Direct-to-`out` Write (Spike 010 — `c_v4` Layering)
+### Optimization 3: Pure-ASCII Fast Path & Direct-to-`out` Write (`c_v4` Layering)
 - **Inline Pure-ASCII Path**: Track `int is_ascii = 1;` during Stage 0 (cleared whenever any byte `>= 0x80` is encountered). On pure-ASCII inputs (~99% of English, most of French/Dutch/etc.):
   - Stage 0 lowers bytes branchlessly via `b | (((unsigned)(b - 'A') < 26u) << 5)`.
   - Cutting `cut` characters at Stage 3.5 reduces to a single subtraction `keep_byte_len = active_utf8_len - cut` without the continuation-byte loop.
-  - Even better, a tight ASCII specialization loop (Spike `010` `c_v4`) avoids UTF-8 decoding branches completely when the whole word is `< 0x80`, reaching **75.5M–81.5M w/s** on English `hot-10` and **32M–34M w/s** on `zipf-200k` (**2.27x faster than Snowball**). Keeping V5's unified single-pass loop with `is_ascii` tracking (or bailing only on `len` without restarting from index `0`) captures both V4's English peak (`75M+ w/s`) and V5's Polish/Czech peak without V4's mid-word diacritic restart penalty.
+  - Even better, a tight ASCII specialization loop (`c_v4`) avoids UTF-8 decoding branches completely when the whole word is `< 0x80`, reaching **75.5M–81.5M w/s** on English `hot-10` and **32M–34M w/s** on `zipf-200k` (**2.27x faster than Snowball**). Keeping V5's unified single-pass loop with `is_ascii` tracking (or bailing only on `len` without restarting from index `0`) captures both V4's English peak (`75M+ w/s`) and V5's Polish/Czech peak without V4's mid-word diacritic restart penalty.
 - **Direct-to-`out` Write (E5)**: Copy `active_utf8[0..keep_byte_len)` and `add[0..add_len)` straight into caller-provided `out`, running Stage 3.5 bridge lookup and Stage 4 tail substitution in place instead of maintaining an intermediate `stem_buf[512]`.
 
-### Optimization 4: Loop-Invariant Hoisting & `restrict` Specialization (Spike 008 — `c_v2`)
+### Optimization 4: Loop-Invariant Hoisting & `restrict` Specialization (`c_v2`)
 - Separate `next16` (`int16_t`) and `next32` (`int32_t`) trie loops outside the `for` loop instead of branching on `m->next16 ? ... : ...` inside every character step.
 - Qualify `word`, `out`, `m`, `ht`, and trie table pointers with C99 `restrict` so the compiler keeps loop accumulators and trie tables free of store-to-load aliasing hazards against writes into `w_utf8` / `out`.
 
-### Optimization 5: Optional Double-Array Trie (DAT) Compression (`--compact`, Spike 009 — `c_v3`)
+### Optimization 5: Optional Double-Array Trie (DAT) Compression (`--compact`, `c_v3`)
 For multi-language binaries, mobile/embedded targets, or L2/L3-cache-constrained servers where dense `2^shift`-strided tables (`80.5 MB` across 12 models, `16.1–20.2 MB` for `pl-stem`/`es-stem`) are too large:
 - Pack `(base, check, need, op)` into a single interleaved 12-byte `lj_dat_node_t` array using BFS first-fit packing (**1.00x slot utilization**: `pl-stem` packs `63,245` states into `63,248` slots — only 3 wasted slots!).
 - **`.rodata` Shrinkage**: **17.2x smaller overall** (`80,481 KB -> 4,677 KB`; `pl-stem`: `16,120 KB -> 741 KB`, `es-stem`: `20,164 KB -> 927 KB`, `en-stem`: `856 KB -> 149 KB`).
@@ -71,8 +71,8 @@ For multi-language binaries, mobile/embedded targets, or L2/L3-cache-constrained
   - On typical cloud/indexing **Intel/AMD x86-64 servers** (`1–2 MB` private L2 per core shared across worker processes), multi-megabyte dense tables spill to L3/DRAM (`~40–70 ns` miss penalty), whereas DAT fits multiple full models concurrently inside L2/L3.
   - Therefore, **keep Dense Byte-Trie (`V5`) as the high-throughput default and offer DAT Byte-Trie as an emitter `--compact` profile**.
 
-### Optimization 6: Compile-Time Length Precomputation vs `op_cut_bytes` (Spike 013 — `c_v6`, Partial)
-Spike `013` evaluated statically precomputing exact UTF-8 byte cut lengths (`op_cut_bytes` in the suffix trie via DAG meet-over-all-paths analysis, `pfx_op_bytes` in Stage 2, Stage 2 `pfx_min_need` guard, and Stage 4 arithmetic `stem_cp_len`) on top of V5:
+### Optimization 6: Compile-Time Length Precomputation vs `op_cut_bytes` (`c_v6`, Partial)
+We evaluated statically precomputing exact UTF-8 byte cut lengths (`op_cut_bytes` in the suffix trie via DAG meet-over-all-paths analysis, `pfx_op_bytes` in Stage 2, Stage 2 `pfx_min_need` guard, and Stage 4 arithmetic `stem_cp_len`) on top of V5:
 - **Outcome (`0 / 600,072` mismatches, `0.94x–1.09x` vs V5 — break-even within noise)**:
   - Precomputing `op_cut_bytes` requires splitting code-point ops whenever two states share `(cut_cp, add)` over different-width UTF-8 characters (`pl-stm` ops `803 -> 1,179`, `es-stm` ops `1,152 -> 1,577`), adds an 8-byte `lj_v6_op_t` struct + `255` sentinel branch (needed on ambiguous DAG/shallow rules, e.g., `4,307` in `es-stem`), and replaces direct scalar arrays with an `add_blob` offset indirection.
   - Because V5's backward UTF-8 continuation scan costs `< 1 ns` on L1-resident `w_utf8` (0–3 bytes), `op_cut_bytes` adds slightly more op-table pressure than it saves.
@@ -84,8 +84,8 @@ Spike `013` evaluated statically precomputing exact UTF-8 byte cut lengths (`op_
 
 ## 3. Ideas Evaluated & Rejected for ANSI C
 
-### Rejected Idea A: Runtime Direct-Mapped Token Cache (Spike 012 — `INVALIDATED`)
-Adding a `131,072`-entry hash cache gave Python `3.9x–7.6x` and JS `2.9x–4.4x` Zipfian speedups, so Spike `012` tested a cache-line-aligned **64-byte direct-mapped slot cache** (`4096` slots = `256 KB`, `8192` slots = `512 KB`) wrapping V5:
+### Rejected Idea A: Runtime Direct-Mapped Token Cache (`INVALIDATED`)
+Adding a `131,072`-entry hash cache gave Python `3.9x–7.6x` and JS `2.9x–4.4x` Zipfian speedups, so we tested a cache-line-aligned **64-byte direct-mapped slot cache** (`4096` slots = `256 KB`, `8192` slots = `512 KB`) wrapping V5:
 - **Cold-50k (0% hit rate)**: **-5% to -19% regression** (`0.81x–0.95x`) due to `256–512 KB` cache-line misses + probing + slot writes.
 - **Zipf-200k**: Only **0.93x–1.34x** (`cs-stm` regressed `21.9M -> 20.5M`, `pl-stm` barely moved `17.4M -> 17.9M`, `en-stm` `31.1M -> 41.5M`).
 - **Why Token Caching Works in Managed Runtimes but Fails in Native C**:
@@ -108,7 +108,7 @@ To support all 35+ Snowball languages (`ar`, `hy`, `eu`, `ca`, `cs`, `da`, `nl`,
 2. **No `max_code` Limit with `byte_cid[256]`**:
    - Replacing `cid[0..max_code]` with `byte_cid[256]` means high Unicode code points (Devanagari `U+0900+`, Tamil `U+0B80+`, Arabic `U+0600+`) expand into 2–3 UTF-8 bytes in the byte trie with fixed `256`-entry alphabet lookup regardless of script range.
 3. **Generated `LJ_SNOWBALL_LIST` Registry**:
-   - Emit `lemmajet_registry.h` from [`scripts/build_pkg.py`](../../scripts/build_pkg.py) rather than hardcoding a 6-language list in `lemmajet.h:661`.
+   - Emit `lemmajet_registry.h` from `uv run lemmajet package` rather than hardcoding a 6-language list in `lemmajet.h:661`.
 4. **C99 Strict Compliance (`-std=c99 -Wall -Wextra -Werror -pedantic`)**:
    - Wrap `sb_symbol` and Snowball compatibility wrappers in `#ifdef LEMMAJET_ENABLE_SNOWBALL_COMPAT`.
    - Emit byte blobs (`exc_blob`, `add_blob`) as `static const uint8_t ...[]` arrays instead of string literals (`-Woverlength-strings`).
@@ -142,7 +142,7 @@ To support all 35+ Snowball languages (`ar`, `hy`, `eu`, `ca`, `cs`, `da`, `nl`,
 | **`cs`** | `cold-50k` | `21.4M` | `9.2–9.5M` | `17.6M` | `16.5M` | `16.6–17.1M` | **`17.0–17.3M`** | `17.5M` |
 | **`cs`** | `zipf-200k` | `27.6M` | `11.0–11.3M` | `22.6M` | — | `21.3–22.2M` | **`21.8–23.0M`** | `22.6M` |
 
-*(Note: `V4` and `V5` columns span values measured cleanly across Spikes `010`, `011`, and `013`. Notice `en-lem hot-10` peaks at `81.5M w/s` in V4, and `cs-lem hot-10` peaks at `63.2M w/s` in V6.)*
+*(Note: `V4` and `V5` columns span values measured cleanly across the `c_v4`, `c_v5`, and `c_v6` benchmarks. Notice `en-lem hot-10` peaks at `81.5M w/s` in V4, and `cs-lem hot-10` peaks at `63.2M w/s` in V6.)*
 
 ### Binary Footprint: Snowball C `.o` vs LemmaJet Dense vs LemmaJet DAT (`stemmer`, `md_balanced`)
 

@@ -108,6 +108,24 @@ mod = lemmajet.load("es", mode="stemmer", size="sm", variant="balanced")
 print(mod.stem("estudiantes"))
 ```
 
+### 5. Package & `ModelInfo` Metadata (`0.9.0`)
+
+Every compiled model module exports `MODEL_INFO` (a primitive metadata dictionary) and `info()` (returning a shallow copy of `MODEL_INFO`), alongside package-level constants in `lemmajet`:
+
+```python
+import lemmajet
+from lemmajet.lemmatizer.pl import MODEL_INFO, info
+
+print(lemmajet.__version__)  # "0.9.0"
+print(lemmajet.SUPPORTED_LANGUAGES)
+print(lemmajet.DEFAULT_PROFILE)  # "md_balanced"
+
+meta = info()  # shallow copy of MODEL_INFO
+print(meta["language"], meta["mode"], meta["version"], meta["f1"])
+```
+
+`MODEL_INFO` keys: `name`, `language`, `language_name`, `mode`, `size`, `variant`, `version`, `created_at`, `vocabulary_size`, `unique_exceptions`, `precision`, `recall`, and `f1` (optional metrics/timestamps may be `None`).
+
 ---
 
 ## Supported Languages & Profiles

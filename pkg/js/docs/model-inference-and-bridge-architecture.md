@@ -15,7 +15,7 @@ LemmaJet compiles both **stemmers** (`target_mode = "stem"`) and **lemmatizers**
 
 | Property | Stemmer (`target_mode = "stem"`) | Lemmatizer (`target_mode = "lemma"`) |
 | :--- | :--- | :--- |
-| **Goal** | Map all inflected forms of a lexeme to a shared equivalence-class string (ADR-01). The output does not need to be a dictionary word (e.g. `running, runs, ran -> run`; `kobiety, kobietom -> kobiet`). | Map every inflected form to its exact dictionary citation form / lemma (e.g. `running, runs, ran -> run`; `kobiety, kobietom -> kobieta`; `widziałem, widzieli -> widzieć`). |
+| **Goal** | Map all inflected forms of a lexeme to a shared equivalence-class string. The output does not need to be a dictionary word (e.g. `running, runs, ran -> run`; `kobiety, kobietom -> kobiet`). | Map every inflected form to its exact dictionary citation form / lemma (e.g. `running, runs, ran -> run`; `kobiety, kobietom -> kobieta`; `widziałem, widzieli -> widzieć`). |
 | **Dominant Trie Rules** | **~80–96% pure truncations** (`cut = k, add = ""`). Drops inflectional suffixes down to the invariant root. | **~65–70% `(cut, add)` alternations** (`cut = k, add = s`). Strips inflectional endings and appends the canonical lemma ending (`-a`, `-ć`, `-ować`, `-y`). |
 | **Role of `_EXC`** | Captures suppletive roots (`went -> go`, `byli -> być`) and stem alternations not handled by the pruned trie. | Captures both irregular surface words AND **post-trie synthetic stem bridges** (e.g. `widziać -> widzieć`). |
 
@@ -260,9 +260,9 @@ This is the **Synthetic Stem-Bridge** mechanism implemented in the compiler's ex
      2. Stage 3 trie applies `cut=3 ("łem"), add="ć"` $\to$ produces `"widziać"`.
      3. **Stage 3.5** checks `_EXC["widziać"]` $\to$ hits `"widzieć"` and returns `"widzieć"`!
 
-> **Compile-Time Exception Filtering Invariant**: Surface-junk filtering (pure-Hunspell OOV identity, `en_US` foreign leakage, multi-doc `df == 1` hapax, and indexed ED-1 typo gates) and guarded `NONWORD_EXCEPTION_BOOST` apply **exclusively** to surface candidates inside `ExceptionsExtractor` (`lemma` mode). Stage 3.5 stem bridges (`bridge_keys`), `lemmas.parquet` training records (Custom-Jargon Invariant), and runtime inference across all emitters remain completely untouched.
+> **Compile-Time Exception Filtering & Bridge Crowding Invariant**: Surface-junk filtering (pure-Hunspell OOV identity, `en_US` foreign leakage, multi-doc `df == 1` hapax, and indexed ED-1 typo gates) and guarded `NONWORD_EXCEPTION_BOOST` apply **exclusively** to surface candidates inside `ExceptionsExtractor` (`lemma` mode). To prevent large multi-form bridge families from crowding out high-frequency irregular surface entries (`la -> el`, `był -> być`, `psa -> pies`, `tam -> tam`), the compiler applies sublinear bridge tail damping beyond `BRIDGE_UNPENALIZED_FORMS = 3` (`BRIDGE_TAIL_ALPHA = 0.25`) and two-pass bounded bridge allocation (`DEFAULT_MAX_BRIDGE_SHARE = 0.55`, backfilling unused surface slots in Pass 2). Stage 3.5 stem bridges (`bridge_keys`), `lemmas.parquet` training records (Custom-Jargon Invariant), and runtime inference across all emitters remain completely untouched.
 
-### Empirical Proof of Stem-Bridge Efficiency (`md-balanced`, 450 exceptions)
+### Empirical Proof of Stem-Bridge Efficiency (Historical `md-balanced`, 450-exception baseline)
 
 Across the full 473,361-word Polish vocabulary and 98,749-word English vocabulary:
 
