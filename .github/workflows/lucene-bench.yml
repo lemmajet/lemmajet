@@ -4,12 +4,6 @@ on:
   push:
     tags:
       - 'v*'
-    branches:
-      - main
-      - master
-    paths:
-      - 'pkg/java/lemmajet-lucene-bench/**'
-      - '.github/workflows/lucene-bench.yml'
   pull_request:
     paths:
       - 'pkg/java/lemmajet-lucene-bench/**'
